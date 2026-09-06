@@ -474,31 +474,31 @@ Für jede Temperaturstufe ist ein fester PWM-Prozentwert definiert:
 
 | CPU-Temperatur | PWM |
 |---:|---:|
-| < 45 °C | 0 % |
-| ab 45 °C | 20 % |
-| ab 50 °C | 30 % |
-| ab 55 °C | 40 % |
-| ab 60 °C | 50 % |
-| ab 65 °C | 60 % |
-| ab 70 °C | 70 % |
-| ab 75 °C | 80 % |
-| ab 80 °C | 90 % |
-| ab 85 °C | 100 % |
+| < 50 °C | 0 % |
+| ab 50 °C | 20 % |
+| ab 55 °C | 30 % |
+| ab 60 °C | 40 % |
+| ab 65 °C | 50 % |
+| ab 70 °C | 60 % |
+| ab 75 °C | 70 % |
+| ab 80 °C | 80 % |
+| ab 85 °C | 90 % |
+| ab 90 °C | 100 % |
 
 Es findet keine lineare Interpolation zwischen den Temperaturpunkten statt.
 
 Beispiel:
 
 ```text
-45 °C → 20 %
-52 °C → 30 %
-58 °C → 40 %
-63 °C → 50 %
-68 °C → 60 %
-73 °C → 70 %
-77 °C → 80 %
-82 °C → 90 %
-87 °C → 100 %
+50 °C → 20 %
+57 °C → 30 %
+62 °C → 40 %
+68 °C → 50 %
+73 °C → 60 %
+78 °C → 70 %
+82 °C → 80 %
+87 °C → 90 %
+92 °C → 100 %
 ```
 
 Der jeweils gültige PWM-Wert wird anhand der höchsten erreichten Temperaturstufe bestimmt.
@@ -1314,20 +1314,25 @@ Folgende Funktionen bleiben bewusst außerhalb der permanenten Lüftersteuerung:
 
 - RPM-Regelung,
 - konstante RPM-Sollwerte,
-- permanente RPM-Auswertung als Hintergrunddienst,
 - hochfrequentes GPIO-Polling,
 - zusätzlicher Monitoring-Stack,
 - separater MQTT-Broker ausschließlich für die Lüftersteuerung.
 
-Die RPM-Erfassung ist bereits als separates Diagnosewerkzeug umgesetzt:
+Die RPM-Erfassung ist als separater dauerhafter Dienst umgesetzt:
 
 ```text
-src/utilities/fan_rpm.py
+fan-rpm.service
 ```
 
-Sie wird nur bei Bedarf ausgeführt und ist nicht Bestandteil von `pi-fan.service`.
+Sie ist vollständig von `pi-fan.service` und der eigentlichen Temperaturregelung getrennt.
 
-Eine spätere Dashboard-Integration kann dieses Werkzeug bzw. dessen Messlogik verwenden.
+Der zuletzt ermittelte RPM-Wert wird unter
+
+```text
+/run/otterpi/fan-rpm
+```
+
+im RAM bereitgestellt und vom Status-Dashboard ausschließlich ausgelesen.
 
 Die eigentliche Lüfterregelung bleibt bewusst auf die CPU-Temperatur als Führungsgröße beschränkt.
 
@@ -1383,16 +1388,16 @@ Folgende Entscheidungen sind festgelegt:
     alleinige Führungsgröße der Regelung
 
 16. Temperaturbereich:
-    zunächst 40–85 °C
+    zunächst 50–90 °C
 
-17. PWM unter 40 °C:
+17. PWM unter 50 °C:
     zunächst 0 %
 
 18. GPIO-Chip:
     `gpiochip0`
 
 19. Tacho-Flankenerfassung:
-    `libgpiod / gpiomon`
+    `libgpiod`
 
 20. Tacho-Funktion:
     Monitoring / separate RPM-Diagnose
@@ -1403,50 +1408,38 @@ Folgende Entscheidungen sind festgelegt:
 22. Temperatur:
     alleinige Führungsgröße der Regelung
 
-23. Temperaturbereich:
-    zunächst 45–85 °C
-
-24. PWM unter 45 °C:
-    zunächst 0 %
-
-25. GPIO-Chip:
-    `gpiochip0`
-
-26. Tacho-Flankenerfassung:
-    `libgpiod`
-
-27. RPM-Auswertung:
+23. RPM-Auswertung:
     separates Diagnosewerkzeug `fan_rpm.py`
 
-28. RPM-Messfenster:
+24. RPM-Messfenster:
     2 Sekunden
 
-29. RPM-Regelung:
+25. RPM-Regelung:
     nicht vorgesehen
 
-30. Ressourcenverbrauch:
+26. Ressourcenverbrauch:
     so gering wie praktisch möglich
 
-31. Regelungsintervall:
+27. Regelungsintervall:
     ca. 5 Sekunden
 
-32. Automatischer Start:
+28. Automatischer Start:
     `systemd / pi-fan.service`
 
-33. PWM-Initialisierung:
+29. PWM-Initialisierung:
     beim Start des Dienstes, `pwm0` bei Bedarf exportieren
 
-34. Logging:
+30. Logging:
     im normalen Betrieb deaktiviert
 
-35. Temperaturkennlinie:
+31. Temperaturkennlinie:
     feste Stufenwerte, keine Interpolation
 
-36. PWM-Regelung:
+32. PWM-Regelung:
     kein RPM-Regelkreis
 
-37. Dashboard:
-    RPM später über separate Status-/Abfragefunktion
+33. Dashboard:
+    RPM-Anzeige über separaten fan-rpm.service
 
 ---
 
@@ -1487,7 +1480,7 @@ systemd-Service                ✓
       ↓
 automatischer Start            ✓
       ↓
-Dashboard-Integration          offen
+Dashboard-Integration          ✓
 ```
 
 Die permanente Regelung arbeitet nach folgendem Prinzip:
@@ -1527,5 +1520,3 @@ Das produktive Diagnosewerkzeug befindet sich unter:
 ```text
 src/utilities/fan_rpm.py
 ```
-
-Der aktuelle nächste Schritt ist damit nicht mehr die RPM-Kalibrierung, sondern die Entscheidung, **wie und wie selten die bereits funktionierende RPM-Diagnose später in das bestehende Dashboard eingebunden werden soll.**

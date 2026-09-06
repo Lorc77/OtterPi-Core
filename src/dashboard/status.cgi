@@ -81,17 +81,6 @@ TEMP=$(awk "BEGIN {printf \"%.1f\", $TEMP_RAW/1000}")
 TEMP_PERCENT=$(awk "BEGIN {printf \"%.0f\", $TEMP_RAW/1000}")
 
 
-# Position des aktuellen Temperatur-Istwertes
-# auf der 45–85 °C Kennlinienachse.
-if [ "$TEMP_RAW" -le 45000 ]; then
-    CURVE_POS=0
-elif [ "$TEMP_RAW" -ge 85000 ]; then
-    CURVE_POS=100
-else
-    CURVE_POS=$(( (TEMP_RAW - 45000) * 100 / 40000 ))
-fi
-
-
 if [ "$TEMP_RAW" -lt 65000 ]; then
     TEMP_STATUS="ok"
 
