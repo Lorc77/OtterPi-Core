@@ -12,15 +12,15 @@ INTERVAL = 5            # Temperaturprüfung alle 5 s
 HYSTERESIS = 3          # °C
 
 STEPS = (
-    (45, 20),
-    (50, 30),
-    (55, 40),
-    (60, 50),
-    (65, 60),
-    (70, 70),
-    (75, 80),
-    (80, 90),
-    (85, 100),
+    (50, 20),
+    (55, 30),
+    (60, 40),
+    (65, 50),
+    (70, 60),
+    (75, 70),
+    (80, 80),
+    (85, 90),
+    (90, 100),
 )
 
 def handle_signal(signum, frame):
@@ -66,8 +66,8 @@ def main():
 
     # print("OtterPi Lüftersteuerung gestartet")
     # print("PWM: GPIO18 / 25 kHz")
-    # print("Kennlinie: 45 °C / 20 % bis 85 °C / 100 %")
-    # print("Hysterese: 3 °C")
+    # print("Kennlinie: z.B. 45 °C / 20 % bis 85 °C / 100 %")
+    # print("Hysterese: z.B. 3 °C")
     # print()
 
     try:
@@ -76,8 +76,8 @@ def main():
 
             # Lüfter ist aus
             if pwm == 0:
-                if temp >= 45:
-                    pwm = 20
+                if temp >= STEPS[0][0]:
+                    pwm = STEPS[0][1]
                     set_pwm(pwm)
 
             # Lüfter läuft

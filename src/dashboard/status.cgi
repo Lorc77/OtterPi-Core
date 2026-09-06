@@ -81,6 +81,17 @@ TEMP=$(awk "BEGIN {printf \"%.1f\", $TEMP_RAW/1000}")
 TEMP_PERCENT=$(awk "BEGIN {printf \"%.0f\", $TEMP_RAW/1000}")
 
 
+# Position des aktuellen Temperatur-Istwertes
+# auf der 45–85 °C Kennlinienachse.
+if [ "$TEMP_RAW" -le 45000 ]; then
+    CURVE_POS=0
+elif [ "$TEMP_RAW" -ge 85000 ]; then
+    CURVE_POS=100
+else
+    CURVE_POS=$(( (TEMP_RAW - 45000) * 100 / 40000 ))
+fi
+
+
 if [ "$TEMP_RAW" -lt 65000 ]; then
     TEMP_STATUS="ok"
 
@@ -630,6 +641,8 @@ TIMESYNC_STATUS=$(service_state systemd-timesyncd)
 
 FAN_SERVICE_STATUS=$(service_state pi-fan.service)
 
+FAN_RPM_SERVICE_STATUS=$(service_state fan-rpm.service)
+
 SERVICE_OK=0
 SERVICE_TOTAL=0
 SERVICE_WARNINGS=0
@@ -645,7 +658,8 @@ for S in \
 "$SSH_STATUS" \
 "$NETWORKMANAGER_STATUS" \
 "$TIMESYNC_STATUS" \
-"$FAN_SERVICE_STATUS"
+"$FAN_SERVICE_STATUS" \
+"$FAN_RPM_SERVICE_STATUS"
 
 do
 
@@ -677,6 +691,79 @@ done
 # Kühlung / Lüfter
 # ==========================================
 
+# Einstellungen aus der aktiven Lüftersteuerung übernehmen.
+FAN_CONTROL="/usr/local/lib/otterpi/fan_control.py"
+
+FAN_INTERVAL=$(awk -F= '
+/^[[:space:]]*INTERVAL[[:space:]]*=/ {
+    value=$2
+    sub(/#.*/, "", value)
+    gsub(/[[:space:]]/, "", value)
+    print value
+    exit
+}' "$FAN_CONTROL" 2>/dev/null)
+
+FAN_HYSTERESIS=$(awk -F= '
+/^[[:space:]]*HYSTERESIS[[:space:]]*=/ {
+    value=$2
+    sub(/#.*/, "", value)
+    gsub(/[[:space:]]/, "", value)
+    print value
+    exit
+}' "$FAN_CONTROL" 2>/dev/null)
+
+[ -n "$FAN_INTERVAL" ] || FAN_INTERVAL="?"
+[ -n "$FAN_HYSTERESIS" ] || FAN_HYSTERESIS="?"
+
+
+# Kennlinie direkt aus fan_control.py lesen.
+# Dadurch bleibt die Anzeige automatisch synchron mit der Lüftersteuerung.
+
+CURVE_DATA=$(awk '
+/^[[:space:]]*\([0-9]+,[[:space:]]*[0-9]+\),?/ {
+    line=$0
+
+    gsub(/[()]/, "", line)
+    gsub(/,/, " ", line)
+    gsub(/[[:space:]]+/, " ", line)
+
+    sub(/^[[:space:]]*/, "", line)
+    sub(/[[:space:]]*,?[[:space:]]*$/, "", line)
+
+    print line
+}
+' "$FAN_CONTROL" 2>/dev/null)
+
+set -- $CURVE_DATA
+
+CURVE1_TEMP=$1
+CURVE1_PWM=$2
+
+CURVE2_TEMP=$3
+CURVE2_PWM=$4
+
+CURVE3_TEMP=$5
+CURVE3_PWM=$6
+
+CURVE4_TEMP=$7
+CURVE4_PWM=$8
+
+CURVE5_TEMP=$9
+CURVE5_PWM=${10}
+
+CURVE6_TEMP=${11}
+CURVE6_PWM=${12}
+
+CURVE7_TEMP=${13}
+CURVE7_PWM=${14}
+
+CURVE8_TEMP=${15}
+CURVE8_PWM=${16}
+
+CURVE9_TEMP=${17}
+CURVE9_PWM=${18}
+
+
 FAN_PWM_PERIOD=$(cat /sys/class/pwm/pwmchip0/pwm0/period 2>/dev/null)
 
 FAN_PWM_DUTY=$(cat /sys/class/pwm/pwmchip0/pwm0/duty_cycle 2>/dev/null)
@@ -691,6 +778,54 @@ else
     FAN_PWM_PERCENT=0
 
 fi
+
+
+# Aktuellen PWM-Wert für die Kennlinienanzeige.
+# Die Kennlinie läuft von 0 % bis 100 %.
+CURVE_PWM=$FAN_PWM_PERCENT
+
+
+CURVE_MIN_TEMP=$CURVE1_TEMP
+CURVE_MAX_TEMP=$CURVE9_TEMP
+
+CURVE1_POS=$CURVE1_PWM
+CURVE2_POS=$CURVE2_PWM
+CURVE3_POS=$CURVE3_PWM
+CURVE4_POS=$CURVE4_PWM
+CURVE5_POS=$CURVE5_PWM
+CURVE6_POS=$CURVE6_PWM
+CURVE7_POS=$CURVE7_PWM
+CURVE8_POS=$CURVE8_PWM
+CURVE9_POS=$CURVE9_PWM
+
+CURVE_LEFT_LABEL="<$CURVE_MIN_TEMP °C"
+CURVE_RIGHT_LABEL=">$CURVE_MAX_TEMP °C"
+
+
+# Aktuellen PWM-Wert in der Kennlinie markieren.
+CURVE_LEFT_CLASS=""
+CURVE1_CLASS=""
+CURVE2_CLASS=""
+CURVE3_CLASS=""
+CURVE4_CLASS=""
+CURVE5_CLASS=""
+CURVE6_CLASS=""
+CURVE7_CLASS=""
+CURVE8_CLASS=""
+CURVE9_CLASS=""
+
+case "$CURVE_PWM" in
+    "$CURVE1_PWM") CURVE1_CLASS="curve-current" ;;
+    "$CURVE2_PWM") CURVE2_CLASS="curve-current" ;;
+    "$CURVE3_PWM") CURVE3_CLASS="curve-current" ;;
+    "$CURVE4_PWM") CURVE4_CLASS="curve-current" ;;
+    "$CURVE5_PWM") CURVE5_CLASS="curve-current" ;;
+    "$CURVE6_PWM") CURVE6_CLASS="curve-current" ;;
+    "$CURVE7_PWM") CURVE7_CLASS="curve-current" ;;
+    "$CURVE8_PWM") CURVE8_CLASS="curve-current" ;;
+    "$CURVE9_PWM") CURVE9_CLASS="curve-current" ;;
+	0) CURVE_LEFT_CLASS="curve-current" ;;
+esac
 
 
 FAN_RPM=""
@@ -1238,7 +1373,7 @@ margin:0 0 0 0;
 
 display:grid;
 
-grid-template-columns:170px 130px auto;
+grid-template-columns:170px 110px auto;
 
 margin:0 0 12px 0;
 
@@ -1338,7 +1473,7 @@ height:100%;
 
 display:grid;
 
-grid-template-columns:170px 130px auto;
+grid-template-columns:170px 110px auto;
 
 margin-bottom:10px;
 
@@ -1477,6 +1612,82 @@ background:rgba(255,255,255,.35);
 
 z-index:3;
 
+}
+
+
+.fan-curve {
+    margin-left:20px;
+    margin-right:20px;
+}
+
+.fan-curve-axis {
+    position:relative;
+    height:38px;
+    font-size:.8rem;
+    color:#d1d5db;
+}
+
+.fan-curve-point {
+    position:absolute;
+    transform:translateX(-50%);
+    text-align:center;
+    white-space:nowrap;
+}
+
+.fan-curve-point-temp {
+    top:0;
+}
+
+.fan-curve-point-pwm {
+    top:18px;
+}
+
+.fan-curve-point.curve-current {
+    color:#38bdf8;
+    font-weight:700;
+}
+
+.fan-curve-bar {
+    position:relative;
+    height:18px;
+    background:#374151;
+    border-radius:10px;
+    overflow:visible;
+}
+
+.fan-curve-marker {
+    position:absolute;
+    top:-2px;
+    bottom:-2px;
+    width:3px;
+    background:#38bdf8;
+    transform:translateX(-50%);
+    z-index:2;
+    box-shadow:0 0 7px rgba(56,189,248,.85);
+}
+
+.fan-curve-current {
+    position:relative;
+    height:52px;
+    font-size:.8rem;
+    color:#38bdf8;
+    font-weight:700;
+}
+
+.fan-curve-arrow {
+    position:absolute;
+    top:0;
+    transform:translateX(-50%);
+    line-height:16px;
+}
+
+.fan-curve-current-value {
+    position:absolute;
+    top:16px;
+    transform:translateX(-50%);
+    white-space:nowrap;
+    text-align:center;
+    line-height:16px;
 }
 
 
@@ -1991,9 +2202,9 @@ $MAC
 <div class="services-column">
 
 <div class="service-head">
-<span>Dienst</span>
-<span>Status</span>
-<span>Zweck</span>
+<span><b>Dienst</b></span>
+<span><b>Status</b></span>
+<span><b>Zweck</b></span>
 </div>
 
 
@@ -2002,11 +2213,11 @@ $MAC
 <span>nginx</span>
 
 <span>
-<span class="lamp $(service_lamp "$NGINX_STATUS")"></span>
+<span class="lamp-small $(service_lamp "$NGINX_STATUS")"></span>
 $(service_text "$NGINX_STATUS")
 </span>
 
-<span>Webserver</span>
+<span class="small">Webserver</span>
 
 </div>
 
@@ -2016,11 +2227,11 @@ $(service_text "$NGINX_STATUS")
 <span>MeshCentral</span>
 
 <span>
-<span class="lamp $(service_lamp "$MESH_STATUS")"></span>
+<span class="lamp-small $(service_lamp "$MESH_STATUS")"></span>
 $(service_text "$MESH_STATUS")
 </span>
 
-<span>Fernwartung</span>
+<span class="small">Fernwartung</span>
 
 </div>
 
@@ -2030,11 +2241,11 @@ $(service_text "$MESH_STATUS")
 <span>pihole-FTL</span>
 
 <span>
-<span class="lamp $(service_lamp "$PIHOLE_STATUS")"></span>
+<span class="lamp-small $(service_lamp "$PIHOLE_STATUS")"></span>
 $(service_text "$PIHOLE_STATUS")
 </span>
 
-<span>DNS / Filter</span>
+<span class="small">DNS / Filter</span>
 
 </div>
 
@@ -2044,11 +2255,11 @@ $(service_text "$PIHOLE_STATUS")
 <span>fcgiwrap</span>
 
 <span>
-<span class="lamp $(service_lamp "$FCGI_STATUS")"></span>
+<span class="lamp-small $(service_lamp "$FCGI_STATUS")"></span>
 $(service_text "$FCGI_STATUS")
 </span>
 
-<span>CGI-Ausführung</span>
+<span class="small">CGI-Ausführung</span>
 
 </div>
 
@@ -2058,9 +2269,9 @@ $(service_text "$FCGI_STATUS")
 <div class="services-column">
 
 <div class="service-head">
-<span>Dienst</span>
-<span>Status</span>
-<span>Zweck</span>
+<span><b>Dienst</b></span>
+<span><b>Status</b></span>
+<span><b>Zweck</b></span>
 </div>
 
 
@@ -2069,11 +2280,24 @@ $(service_text "$FCGI_STATUS")
 <span>pi-fan</span>
 
 <span>
-<span class="lamp $(service_lamp "$FAN_SERVICE_STATUS")"></span>
+<span class="lamp-small $(service_lamp "$FAN_SERVICE_STATUS")"></span>
 $(service_text "$FAN_SERVICE_STATUS")
 </span>
 
-<span>PWM-Lüftersteuerung</span>
+<span class="small">PWM-Lüftersteuerung</span>
+
+</div>
+
+
+<div class="service-line">
+
+<span>fan-rpm</span>
+<span>
+<span class="lamp-small $(service_lamp "$FAN_RPM_SERVICE_STATUS")"></span>
+$(service_text "$FAN_RPM_SERVICE_STATUS")
+</span>
+
+<span class="small">Lüfterdrehzahl / Tacho</span>
 
 </div>
 
@@ -2083,11 +2307,11 @@ $(service_text "$FAN_SERVICE_STATUS")
 <span>ssh</span>
 
 <span>
-<span class="lamp $(service_lamp "$SSH_STATUS")"></span>
+<span class="lamp-small $(service_lamp "$SSH_STATUS")"></span>
 $(service_text "$SSH_STATUS")
 </span>
 
-<span>Administration</span>
+<span class="small">Administration</span>
 
 </div>
 
@@ -2097,11 +2321,11 @@ $(service_text "$SSH_STATUS")
 <span>NetworkManager</span>
 
 <span>
-<span class="lamp $(service_lamp "$NETWORKMANAGER_STATUS")"></span>
+<span class="lamp-small $(service_lamp "$NETWORKMANAGER_STATUS")"></span>
 $(service_text "$NETWORKMANAGER_STATUS")
 </span>
 
-<span>Netzwerkverwaltung</span>
+<span class="small">Netzwerkverwaltung</span>
 
 </div>
 
@@ -2111,11 +2335,11 @@ $(service_text "$NETWORKMANAGER_STATUS")
 <span>systemd-timesyncd</span>
 
 <span>
-<span class="lamp $(service_lamp "$TIMESYNC_STATUS")"></span>
+<span class="lamp-small $(service_lamp "$TIMESYNC_STATUS")"></span>
 $(service_text "$TIMESYNC_STATUS")
 </span>
 
-<span>Zeitsynchronisation</span>
+<span class="small">Zeitsynchronisation</span>
 
 </div>
 
@@ -2271,17 +2495,106 @@ style="width:${FAN_RPM_BAR}%">
 
 </div>
 
-<p class="small">
+<p class="small" style="text-align:right; margin-top:-8px;">
 5000 RPM max.
 </p>
 
 
 <p>
+<b>Lüfterkennlinie:</b>
+</p>
 
-<b>PWM:</b><br>
+<div class="fan-curve">
 
-$FAN_PWM_PERCENT %
+    <div class="fan-curve-axis">
 
+		<span class="fan-curve-point fan-curve-point-temp $CURVE_LEFT_CLASS"
+			  style="left:0%">$CURVE_LEFT_LABEL</span>
+		<span class="fan-curve-point fan-curve-point-pwm $CURVE_LEFT_CLASS"
+			  style="left:0%">0 %</span>
+
+        <span class="fan-curve-point fan-curve-point-temp $CURVE1_CLASS"
+              style="left:${CURVE1_POS}%">$CURVE1_TEMP °C</span>
+        <span class="fan-curve-point fan-curve-point-pwm $CURVE1_CLASS"
+              style="left:${CURVE1_POS}%">$CURVE1_PWM %</span>
+
+        <span class="fan-curve-point fan-curve-point-temp $CURVE2_CLASS"
+              style="left:${CURVE2_POS}%">$CURVE2_TEMP °C</span>
+        <span class="fan-curve-point fan-curve-point-pwm $CURVE2_CLASS"
+              style="left:${CURVE2_POS}%">$CURVE2_PWM %</span>
+
+        <span class="fan-curve-point fan-curve-point-temp $CURVE3_CLASS"
+              style="left:${CURVE3_POS}%">$CURVE3_TEMP °C</span>
+        <span class="fan-curve-point fan-curve-point-pwm $CURVE3_CLASS"
+              style="left:${CURVE3_POS}%">$CURVE3_PWM %</span>
+
+        <span class="fan-curve-point fan-curve-point-temp $CURVE4_CLASS"
+              style="left:${CURVE4_POS}%">$CURVE4_TEMP °C</span>
+        <span class="fan-curve-point fan-curve-point-pwm $CURVE4_CLASS"
+              style="left:${CURVE4_POS}%">$CURVE4_PWM %</span>
+
+        <span class="fan-curve-point fan-curve-point-temp $CURVE5_CLASS"
+              style="left:${CURVE5_POS}%">$CURVE5_TEMP °C</span>
+        <span class="fan-curve-point fan-curve-point-pwm $CURVE5_CLASS"
+              style="left:${CURVE5_POS}%">$CURVE5_PWM %</span>
+
+        <span class="fan-curve-point fan-curve-point-temp $CURVE6_CLASS"
+              style="left:${CURVE6_POS}%">$CURVE6_TEMP °C</span>
+        <span class="fan-curve-point fan-curve-point-pwm $CURVE6_CLASS"
+              style="left:${CURVE6_POS}%">$CURVE6_PWM %</span>
+
+        <span class="fan-curve-point fan-curve-point-temp $CURVE7_CLASS"
+              style="left:${CURVE7_POS}%">$CURVE7_TEMP °C</span>
+        <span class="fan-curve-point fan-curve-point-pwm $CURVE7_CLASS"
+              style="left:${CURVE7_POS}%">$CURVE7_PWM %</span>
+
+        <span class="fan-curve-point fan-curve-point-temp $CURVE8_CLASS"
+              style="left:${CURVE8_POS}%">$CURVE8_TEMP °C</span>
+        <span class="fan-curve-point fan-curve-point-pwm $CURVE8_CLASS"
+              style="left:${CURVE8_POS}%">$CURVE8_PWM %</span>
+
+        <span class="fan-curve-point fan-curve-point-temp $CURVE9_CLASS"
+              style="left:${CURVE9_POS}%">$CURVE_RIGHT_LABEL</span>
+        <span class="fan-curve-point fan-curve-point-pwm $CURVE9_CLASS"
+              style="left:${CURVE9_POS}%">$CURVE9_PWM %</span>
+
+    </div>
+
+    <div class="fan-curve-bar">
+		
+		<div class="bar-marker" style="left:${CURVE1_POS}%;"></div>
+		<div class="bar-marker" style="left:${CURVE2_POS}%;"></div>
+		<div class="bar-marker" style="left:${CURVE3_POS}%;"></div>
+		<div class="bar-marker" style="left:${CURVE4_POS}%;"></div>
+		<div class="bar-marker" style="left:${CURVE5_POS}%;"></div>
+		<div class="bar-marker" style="left:${CURVE6_POS}%;"></div>
+		<div class="bar-marker" style="left:${CURVE7_POS}%;"></div>
+		<div class="bar-marker" style="left:${CURVE8_POS}%;"></div>
+		
+        <div class="fan-curve-marker"
+             style="left:${FAN_PWM_PERCENT}%">
+        </div>
+
+    </div>
+
+    <div class="fan-curve-current"
+         style="left:${FAN_PWM_PERCENT}%">
+
+        <span class="fan-curve-arrow">▲</span>
+        <span class="fan-curve-current-value">
+            $TEMP °C<br>
+			$FAN_PWM_PERCENT % PWM<br>
+			$FAN_RPM RPM
+        </span>
+
+    </div>
+
+</div>
+
+<br>
+
+<p class="small">
+<b>Regelung:</b> Hysterese $FAN_HYSTERESIS °C · <b>Intervall:</b> $FAN_INTERVAL s
 </p>
 
 
@@ -2365,9 +2678,9 @@ $SWAP_USED MB genutzt / $SWAP_AVAILABLE MB verfügbar
 
 <div class="inode-info">
 
-Swap-Gerät: $SWAP_DEVICE ·
-Typ: $SWAP_TYPE ·
-Status: $SWAP_STATE
+<b>Swap-Gerät:</b> $SWAP_DEVICE ·
+<b>Typ:</b> $SWAP_TYPE ·
+<b>Status:</b> $SWAP_STATE
 
 </div>
 
@@ -2384,7 +2697,7 @@ Status: $SWAP_STATE
 
 <b>Modell: $SD_MODEL · Typ: $SD_TYPE ($DISK_SIZE gesamt)</b>
 
-<span class="small">Herstellung: $SD_DATE</span>
+<span class="small"><b>Herstellung:</b> $SD_DATE</span>
 
 </div>
 
@@ -2451,9 +2764,9 @@ $INODE_USED_FMT genutzt / $INODE_FREE_FMT verfügbar
 
 <div class="inode-info">
 
-Root-Partition: $ROOT_DEVICE ·
-Dateisystem: $FILESYSTEM ·
-Status: $ROOT_WRITE_STATUS
+<b>Root-Partition:</b> $ROOT_DEVICE ·
+<b>Dateisystem:</b> $FILESYSTEM ·
+<b>Status:</b> $ROOT_WRITE_STATUS
 
 </div>
 
