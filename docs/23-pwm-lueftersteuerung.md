@@ -675,43 +675,53 @@ Die bisher gemessenen Frequenzen werden als Referenzwerte für die spätere RPM-
 
 ## 11. RPM-Auswertung
 
-Die RPM-Erfassung ist bewusst nicht Bestandteil der permanent laufenden Temperaturregelung.
+Die RPM-Erfassung ist vollständig von der eigentlichen Temperaturregelung getrennt.
 
-`fan_control.py` benötigt für die eigentliche Regelung weder die Tacho-Flanken noch einen RPM-Sollwert.
+`fan_control.py` benötigt weder Tacho-Flanken noch einen RPM-Sollwert.
 
-Die separate RPM-Auswertung ist als Diagnosewerkzeug umgesetzt:
+Die RPM-Erfassung läuft als separater dauerhafter Dienst:
 
-```text
-src/utilities/fan_rpm.py
-```
+`fan-rpm.service`
 
-Das Skript verwendet die Linux GPIO Event API über `libgpiod` und wertet Rising Edges auf GPIO17 aus.
+Der Dienst verwendet:
 
-Die RPM-Berechnung basiert auf:
+`/usr/local/lib/otterpi/fan_rpm.py`
 
-```text
-2 Tachoimpulse pro Umdrehung
-```
+Die Erfassung erfolgt über:
 
-Formel:
+`/dev/gpiochip0`
 
-```text
-RPM = Frequenz × 60 / 2
-```
+GPIO:
 
-Die Messung verwendet ein zweisekündiges Messfenster.
+`17`
 
-Damit ist die RPM-Abfrage:
+Flanke:
 
-- ereignisbasiert,
-- ohne hochfrequentes Python-Polling,
-- unabhängig von `fan_control.py`,
-- nicht dauerhaft aktiv,
-- für Diagnosezwecke ausreichend ressourcenschonend.
+`Rising Edge`
 
-Die RPM-Erfassung wird später bei Bedarf in die Dashboard-Architektur integriert.
+Tachoauflösung:
 
-Eine Rückkopplungsregelung anhand der RPM ist weiterhin ausdrücklich nicht vorgesehen.
+`2 Impulse pro Umdrehung`
+
+Die Messung erfolgt ereignisbasiert über libgpiod.
+
+Der Dienst wartet auf GPIO-Edge-Events und zählt die innerhalb eines fünfsekündigen Messfensters eintreffenden Tachoimpulse.
+
+Anschließend wird daraus die Drehzahl berechnet.
+
+Der zuletzt berechnete RPM-Wert wird ausschließlich im RAM bereitgestellt:
+
+`/run/otterpi/fan-rpm`
+
+Das Status-Dashboard liest diesen Wert lediglich aus.
+
+Das Dashboard startet keinen Python-Prozess zur RPM-Ermittlung.
+
+Damit kann eine fehlerhafte oder ausgefallene RPM-Erfassung das CGI nicht blockieren.
+
+Die RPM-Erfassung dient ausschließlich Diagnose und Statusanzeige.
+
+Eine RPM-Rückkopplung auf die PWM-Regelung findet nicht statt.
 
 Die CPU-Temperatur bleibt die alleinige Führungsgröße der Lüfterregelung.
 
@@ -838,63 +848,45 @@ Für die normale Temperaturregelung ist daher kein dauerhaftes Logging vorgesehe
 
 ---
 
-## 13.2 Repository und Deployment
+### 13.2 Repository und Deployment
 
 Die Quellversion der Lüftersteuerung befindet sich im Repository unter:
 
-```text
-src/utilities/fan_control.py
-```
+`src/utilities/fan_control.py`
 
-Auf dem OtterPi wird die aktuell verwendete Version unter:
+Auf dem OtterPi wird die produktive Version unter:
 
-```text
-/home/makki/fan_control.py
-```
+`/usr/local/lib/otterpi/fan_control.py`
 
 ausgeführt.
 
-Der systemd-Service verwendet derzeit direkt diese lokale Datei:
+Der systemd-Service verwendet:
 
-```text
-/usr/bin/python3 /home/makki/fan_control.py
-```
+`/usr/bin/python3 /usr/local/lib/otterpi/fan_control.py`
 
-Damit ist zwischen Repository-Quelle und auf dem Gerät ausgeführter Datei zu unterscheiden.
+Die frühere Ausführung direkt aus:
 
-Zusätzlich existiert ein separates Diagnosewerkzeug:
+`/home/makki/fan_control.py`
 
-```text
-src/utilities/fan_rpm.py
-```
+ist nicht mehr produktiv.
 
-`fan_rpm.py` übernimmt ausschließlich die bedarfsgesteuerte RPM-Messung.
+Das Benutzer-Home-Verzeichnis wird damit nicht mehr als Ablageort für die produktive Lüftersteuerung verwendet.
 
-Es ist ausdrücklich kein Bestandteil von `pi-fan.service` und läuft nicht dauerhaft im Hintergrund.
+Zusätzlich existiert:
 
-Damit bleiben Regelung und Diagnose sauber getrennt:
+`src/utilities/fan_rpm.py`
 
-```text
-pi-fan.service
-      ↓
-fan_control.py
-      ↓
-CPU-Temperatur → PWM
-```
+Auf dem OtterPi wird die produktive RPM-Erfassung unter:
 
-und bei Bedarf:
+`/usr/local/lib/otterpi/fan_rpm.py`
 
-```text
-fan_rpm.py
-      ↓
-GPIO17 Tacho
-      ↓
-libgpiod Edge Events
-      ↓
-Frequenz
-      ↓
-RPM
-```
+ausgeführt.
+
+Die RPM-Erfassung läuft als separater systemd-Dienst:
+
+`fan-rpm.service`
+
+Damit bleiben Temperaturregelung und RPM-Diagnose vollständig getrennt.
 
 ---
 
@@ -1292,9 +1284,8 @@ Zum aktuellen Stand sind folgende Punkte noch offen:
 
 1. endgültige PWM-Kennlinie nach längerem Praxisbetrieb beurteilen,
 2. sinnvollen minimalen Dauerbetriebswert ggf. weiter optimieren,
-3. RPM-Diagnosedaten in das bestehende Dashboard integrieren,
-4. sinnvolle Anlauf- und Stillstandserkennung für die spätere Statusbewertung festlegen,
-5. optional eine maschinenlesbare Statusbereitstellung für Temperatur, PWM, RPM und Lüfterstatus ergänzen.
+3. sinnvolle Anlauf- und Stillstandserkennung für die Statusbewertung weiter beobachten,
+4. optional eine maschinenlesbare Statusbereitstellung für Temperatur, PWM, RPM und Lüfterstatus ergänzen.
 
 Bereits verifiziert bzw. umgesetzt sind:
 
@@ -1305,16 +1296,15 @@ Bereits verifiziert bzw. umgesetzt sind:
 - Tacho-Erfassung über libgpiod,
 - 2 Tachoimpulse pro Umdrehung,
 - RPM-Berechnung,
-- separates Diagnosewerkzeug `fan_rpm.py`,
+- separater dauerhafter `fan-rpm.service`,
+- RPM-Runtime unter `/run/otterpi/fan-rpm`,
+- Integration der RPM-Daten in das Status-Dashboard,
 - temperaturabhängige Lüfterregelung,
 - einfache Stufenkennlinie ohne Interpolation,
 - Hysterese,
 - PWM-Initialisierung nach Bedarf,
 - automatischer Start über systemd,
-- automatischer Neustart des Dienstes bei Fehler,
-- Abschalten des Lüfters beim regulären Beenden,
-- keine permanenten Logausgaben,
-- keine RPM-Rückkopplung in der Temperaturregelung.
+- automatischer Neustart der Dienste bei Fehler.
 
 ---
 

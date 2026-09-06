@@ -344,15 +344,32 @@ Backups liegen unter:
 
 Das produktive Dashboard liegt unter:
 
-```text
-/var/www/status/cgi-bin/status.cgi
-```
+`/var/www/status/cgi-bin/status.cgi`
 
 Die aktuelle dokumentierte Version ist:
 
-```text
-otterpi Status Dashboard v3.3
-```
+`otterpi Status Dashboard v3.4`
+
+Das Dashboard bleibt:
+
+- leichtgewichtig
+- schnell
+- stateless
+- ohne Datenbank
+- ohne historische Datenspeicherung
+- ressourcenschonend
+
+Die RPM-Anzeige wird durch `fan-rpm.service` bereitgestellt.
+
+Der Dienst schreibt den zuletzt berechneten Wert nach:
+
+`/run/otterpi/fan-rpm`
+
+Diese Runtime-Datei befindet sich im RAM.
+
+Das CGI liest den Wert lediglich aus und führt keine RPM-Messung selbst durch.
+
+Bei fehlender RPM-Datei oder ausgefallenem RPM-Dienst muss das Dashboard weiterhin vollständig funktionieren.
 
 Die Entwicklungsrichtung für die nächste Version ist eine stärkere aktive Diagnose.
 

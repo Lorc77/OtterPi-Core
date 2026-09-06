@@ -1,10 +1,16 @@
 # 🦦 OtterPi Status Dashboard – Roadmap
 
-Stand: August 2026
+Stand: September 2026
 
 Aktuelle produktive Version:
 
-**otterpi Status Dashboard v3.3**
+`otterpi Status Dashboard v3.4`
+
+Die v3.4-Version wurde produktiv umgesetzt.
+
+Zusätzlich wurde die RPM-Erfassung aus dem CGI herausgelöst und als separater, dauerhaft laufender `fan-rpm.service` umgesetzt.
+
+Noch nicht umgesetzte Roadmap-Punkte bleiben ausdrücklich als zukünftige Entwicklung gekennzeichnet.
 
 Ziel der nächsten Ausbaustufen:
 
@@ -142,6 +148,28 @@ Geplant, sofern die jeweilige Information verfügbar ist:
 - weitere sinnvolle `vcgencmd`-Informationen
 
 Es sollen keine Informationen künstlich ergänzt werden, wenn sie auf der vorhandenen Hardware oder Firmware nicht zuverlässig verfügbar sind.
+
+## Bereits umgesetzt: RPM-Diagnose
+
+Die RPM-Erfassung ist produktiv integriert.
+
+Architektur:
+
+```text
+GPIO17
+  ↓
+fan-rpm.service
+  ↓
+/run/otterpi/fan-rpm
+  ↓
+status.cgi
+```
+
+Die RPM-Messung findet nicht mehr innerhalb des CGI statt.
+
+Der aktuelle RPM-Wert wird ausschließlich im RAM bereitgestellt.
+
+Die Lösung erzeugt keine dauerhafte RPM-Historie.
 
 ---
 

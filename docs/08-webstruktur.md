@@ -141,19 +141,31 @@ LAN only
 
 Produktiver Pfad:
 
-/var/www/status/cgi-bin/
+`/var/www/status/cgi-bin/`
 
 Produktive Datei:
 
-/var/www/status/cgi-bin/status.cgi
+`/var/www/status/cgi-bin/status.cgi`
 
 Aktuelle Version:
 
-otterpi · Status Dashboard v3.3
+`otterpi · Status Dashboard v3.4`
 
-Entwicklungsdatei:
+Das Dashboard läuft als klassische Shell-CGI-Anwendung über nginx und fcgiwrap.
 
-~/status.cgi-dashboard-v3.3-dev
+Es verwendet keine Datenbank und keine historische Messwertspeicherung.
+
+Die RPM-Anzeige verwendet den von `fan-rpm.service` bereitgestellten Runtime-Wert:
+
+`/run/otterpi/fan-rpm`
+
+Eine RPM-Messung wird beim CGI-Aufruf nicht gestartet.
+
+Die frühere Entwicklungsdatei:
+
+`~/status.cgi-dashboard-v3.3-dev`
+
+ist kein Bestandteil des produktiven Systems.
 
 ## Dashboard-Prinzip
 

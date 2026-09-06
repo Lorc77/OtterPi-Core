@@ -81,7 +81,7 @@ Produktiver Pfad:
 
 Aktuelle Version:
 
-**otterpi Status Dashboard v3.3**
+`otterpi Status Dashboard v3.4`
 
 Das Dashboard ist bewusst als leichtgewichtiger Appliance Health Monitor aufgebaut.
 
@@ -91,8 +91,21 @@ Es verwendet:
 - HTML
 - CSS
 - lokale Linux-Systeminformationen
+- einen separaten RPM-Dienst für die Lüfterdiagnose
 
-Es verwendet bewusst keine Datenbank und kein dauerhaft laufendes Monitoring-System.
+Die RPM-Erfassung läuft unabhängig vom CGI über:
+
+`fan-rpm.service`
+
+Der zuletzt ermittelte RPM-Wert wird ausschließlich im RAM unter:
+
+`/run/otterpi/fan-rpm`
+
+bereitgestellt.
+
+Das CGI startet keinen eigenen RPM-Messprozess.
+
+Es gibt weiterhin keine Datenbank und keine dauerhafte historische Monitoring-Speicherung.
 
 ---
 
@@ -274,9 +287,15 @@ Sondern:
 
 > „Ich erkenne aktuelle Probleme und erkläre sie.“
 
-Geplante nächste Ausbaustufe:
+# Aktueller Entwicklungsstand
 
-**Status Dashboard v3.4**
+Status Dashboard v3.4 ist produktiv.
+
+Die v3.4-Version enthält unter anderem die entkoppelte RPM-Erfassung für den Lüfter.
+
+Die weitere Entwicklung bleibt auf schlanke Selbstdiagnose und aktuelle Zustandsinformationen fokussiert.
+
+Historische Monitoring-Infrastruktur, Datenbanken und unnötige permanente Dienste bleiben ausdrücklich außerhalb des Projektziels.
 
 Priorität:
 

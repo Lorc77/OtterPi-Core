@@ -5,7 +5,7 @@ echo "Cache-Control: no-store"
 echo ""
 
 # ==========================================
-# otterpi Status Dashboard v3.3
+# otterpi Status Dashboard v3.4
 # ==========================================
 
 
@@ -578,7 +578,6 @@ esac
 }
 
 
-
 # ==========================================
 # Dienste
 # ==========================================
@@ -629,6 +628,7 @@ NETWORKMANAGER_STATUS=$(service_state NetworkManager)
 
 TIMESYNC_STATUS=$(service_state systemd-timesyncd)
 
+FAN_SERVICE_STATUS=$(service_state pi-fan.service)
 
 SERVICE_OK=0
 SERVICE_TOTAL=0
@@ -644,7 +644,8 @@ for S in \
 "$FCGI_STATUS" \
 "$SSH_STATUS" \
 "$NETWORKMANAGER_STATUS" \
-"$TIMESYNC_STATUS"
+"$TIMESYNC_STATUS" \
+"$FAN_SERVICE_STATUS"
 
 do
 
@@ -670,6 +671,60 @@ do
     esac
 
 done
+
+
+# ==========================================
+# Kühlung / Lüfter
+# ==========================================
+
+FAN_PWM_PERIOD=$(cat /sys/class/pwm/pwmchip0/pwm0/period 2>/dev/null)
+
+FAN_PWM_DUTY=$(cat /sys/class/pwm/pwmchip0/pwm0/duty_cycle 2>/dev/null)
+
+
+if [ -n "$FAN_PWM_PERIOD" ] && [ "$FAN_PWM_PERIOD" -gt 0 ] 2>/dev/null; then
+
+    FAN_PWM_PERCENT=$((FAN_PWM_DUTY*100/FAN_PWM_PERIOD))
+
+else
+
+    FAN_PWM_PERCENT=0
+
+fi
+
+
+FAN_RPM=""
+
+if [ -r /run/otterpi/fan-rpm ]; then
+    FAN_RPM=$(cat /run/otterpi/fan-rpm 2>/dev/null)
+fi
+
+case "$FAN_RPM" in
+    ''|*[!0-9]*)
+        FAN_RPM=0
+        ;;
+esac
+
+FAN_RPM_BAR=$((FAN_RPM*100/5000))
+
+if [ "$FAN_RPM_BAR" -gt 100 ]; then
+    FAN_RPM_BAR=100
+fi
+
+
+if [ "$FAN_RPM" -gt 0 ]; then
+
+    FAN_STATUS="ok"
+
+elif [ "$FAN_SERVICE_STATUS" = "active" ] && [ "$FAN_PWM_PERCENT" -gt 0 ]; then
+
+    FAN_STATUS="critical"
+
+else
+
+    FAN_STATUS="ok"
+
+fi
 
 
 # ==========================================
@@ -983,7 +1038,7 @@ cat <<EOF
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>🦦 otterpi System Status</title>
+<title>🦦 otterpi System Status v3.4</title>
 
 
 <style>
@@ -1296,6 +1351,29 @@ opacity:.8;
 }
 
 
+.grid > .services-card {
+    grid-column:1 / -1;
+}
+
+.services-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:30px;
+}
+
+.services-column {
+    min-width:0;
+}
+
+@media(max-width:700px){
+
+    .services-grid {
+        grid-template-columns:1fr;
+    }
+
+}
+
+
 @media(max-width:700px){
 
 .integrity-grid {
@@ -1306,7 +1384,6 @@ grid-template-columns:1fr;
 
 
 }
-
 
 
 .lamp {
@@ -1639,6 +1716,18 @@ Temperatur-Limit
 </p>
 
 
+<p class="integrity-subline">
+
+<span>
+<span class="lamp-small $(lamp "$FAN_STATUS")"></span>
+Lüfter
+</span>
+
+<span>$(status_text "$FAN_STATUS")</span>
+
+</p>
+
+
 <br>
 
 
@@ -1698,6 +1787,18 @@ CPU-Last
 </span>
 
 <span>$LOAD</span>
+
+</p>
+
+
+<p class="integrity-line">
+
+<span>
+<span class="lamp-small $(lamp "$FAN_STATUS")"></span>
+Lüfter
+</span>
+
+<span>$FAN_RPM RPM</span>
 
 </p>
 
@@ -1862,8 +1963,8 @@ $MAC
 </p>
 
 <p style="margin-top:28px;">
-
 <b>Interfaces:</b><br>
+</p>
 
 <div class="network-line">
 <span>LAN (eth0):</span>
@@ -1881,16 +1982,18 @@ $MAC
 </div>
 
 
-<div class="card">
+<div class="card services-card">
 
 <h2>🔧 Dienste</h2>
 
-<div class="service-head">
+<div class="services-grid">
 
+<div class="services-column">
+
+<div class="service-head">
 <span>Dienst</span>
 <span>Status</span>
 <span>Zweck</span>
-
 </div>
 
 
@@ -1949,6 +2052,31 @@ $(service_text "$FCGI_STATUS")
 
 </div>
 
+</div>
+
+
+<div class="services-column">
+
+<div class="service-head">
+<span>Dienst</span>
+<span>Status</span>
+<span>Zweck</span>
+</div>
+
+
+<div class="service-line">
+
+<span>pi-fan</span>
+
+<span>
+<span class="lamp $(service_lamp "$FAN_SERVICE_STATUS")"></span>
+$(service_text "$FAN_SERVICE_STATUS")
+</span>
+
+<span>PWM-Lüftersteuerung</span>
+
+</div>
+
 
 <div class="service-line">
 
@@ -1991,6 +2119,9 @@ $(service_text "$TIMESYNC_STATUS")
 
 </div>
 
+</div>
+
+</div>
 
 </div>
 
@@ -2113,6 +2244,51 @@ $PROCESS_COUNT gesamt
 </div>
 
 
+
+<div class="card">
+
+<h2>❄️ Kühlung</h2>
+
+
+<p>
+<b>Lüfterdrehzahl:</b>
+</p>
+
+<div class="usage-line">
+
+<div class="bar">
+
+<div class="bar-marker" style="left:50%;"></div>
+<div class="bar-marker" style="left:80%;"></div>
+
+<div class="fill fill-$FAN_STATUS"
+style="width:${FAN_RPM_BAR}%">
+</div>
+
+</div>
+
+<span>$FAN_RPM RPM</span>
+
+</div>
+
+<p class="small">
+5000 RPM max.
+</p>
+
+
+<p>
+
+<b>PWM:</b><br>
+
+$FAN_PWM_PERCENT %
+
+</p>
+
+
+</div>
+
+
+
 <div class="card">
 
 <h2>🧠 RAM</h2>
@@ -2144,6 +2320,7 @@ style="width:${RAM_PERCENT}%">
 
 </div>
 
+<p>
 
 $RAM_USED_MB MB genutzt / $RAM_AVAILABLE_MB MB verfügbar
 
@@ -2305,7 +2482,7 @@ href="http://makki.route64.de">
 
 <span class="small">
 
-🦦 otterpi · Status Dashboard v3.3
+🦦 otterpi · Status Dashboard v3.4
 
 </span>
 

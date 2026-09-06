@@ -575,21 +575,33 @@ Bei einer Wiederherstellung muss die bestehende Verzeichnisstruktur erhalten ble
 
 Das produktive Dashboard befindet sich unter:
 
-```text
-/var/www/status/cgi-bin/status.cgi
-```
+`/var/www/status/cgi-bin/status.cgi`
 
 Aktueller Stand:
 
-```text
-otterpi · Status Dashboard v3.3
-```
+`otterpi · Status Dashboard v3.4`
 
-Die Entwicklungsfassung befand sich zuletzt unter:
+Das Dashboard benötigt keine Datenbank und keine historische Datenspeicherung.
 
-```text
-~/status.cgi-dashboard-v3.3-dev
-```
+Für die v3.4-Änderung wurde vor der produktiven RPM-Integration ein Backup erstellt:
+
+`/var/www/status/backups/status.cgi.v3.4-before-rpm-20260906-130207`
+
+Die RPM-Runtime befindet sich unter:
+
+`/run/otterpi/fan-rpm`
+
+Diese Datei liegt im RAM und muss bei einer Wiederherstellung nicht aus einem Backup wiederhergestellt werden.
+
+Der RPM-Dienst wird durch:
+
+`fan-rpm.service`
+
+bereitgestellt.
+
+Die eigentliche RPM-Software befindet sich unter:
+
+`/usr/local/lib/otterpi/fan_rpm.py`
 
 Das Dashboard selbst benötigt keine Datenbank und keine historische Datenspeicherung.
 

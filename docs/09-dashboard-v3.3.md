@@ -1,3 +1,7 @@
+> **Historisches Dokument:** Dieses Dokument beschreibt den produktiven Stand des Status-Dashboards v3.3.
+> Für den aktuellen Produktionsstand siehe `docs/24-dashboard-v3.4.md`.
+
+
 # OtterPi Core – Status Dashboard v3.3
 
 Stand: August 2026

@@ -126,6 +126,68 @@ Produktive Dashboard-Datei:
 
 /var/www/status/cgi-bin/status.cgi
 
+## pi-fan.service
+
+Zweck:
+
+Temperaturabhängige PWM-Lüftersteuerung.
+
+Produktive Software:
+
+`/usr/local/lib/otterpi/fan_control.py`
+
+GPIO:
+
+`GPIO18` – PWM
+
+PWM:
+
+`25 kHz`
+
+Führungsgröße:
+
+CPU-Temperatur
+
+Der Dienst verwendet keine RPM-Rückkopplung.
+
+Der Dienst ist aktiviert und startet automatisch beim Systemstart.
+
+## fan-rpm.service
+
+Zweck:
+
+Permanente, ereignisbasierte Erfassung der Lüfterdrehzahl für Diagnose und Statusanzeige.
+
+Produktive Software:
+
+`/usr/local/lib/otterpi/fan_rpm.py`
+
+GPIO:
+
+`GPIO17` – Tacho
+
+Schnittstelle:
+
+Linux GPIO Event API / libgpiod
+
+Tachoauflösung:
+
+`2 Impulse pro Umdrehung`
+
+Messintervall:
+
+`5 Sekunden`
+
+Runtime-Ausgabe:
+
+`/run/otterpi/fan-rpm`
+
+Die Runtime-Datei liegt auf `/run` und damit im RAM.
+
+Der Dienst ist aktiviert und startet automatisch beim Systemstart.
+
+Die RPM-Erfassung ist vollständig vom `pi-fan.service` getrennt.
+
 ## SSH
 
 Zweck:

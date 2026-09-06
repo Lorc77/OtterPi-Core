@@ -1,10 +1,10 @@
 # OtterPi-Core – Dashboard Technik
 
-**Dokument:** 15-dashboard-technik.md  
-**Projekt:** OtterPi-Core  
-**Dashboard:** otterpi Status Dashboard v3.3  
-**Produktivdatei:** `/var/www/status/cgi-bin/status.cgi`  
-**Stand:** August 2026
+Dokument: 15-dashboard-technik.md
+Projekt: OtterPi-Core
+Dashboard: otterpi Status Dashboard v3.4
+Produktivdatei: `/var/www/status/cgi-bin/status.cgi`
+Stand: September 2026
 
 ---
 
@@ -44,13 +44,28 @@ status.cgi
    +-- Netzwerkbefehle
    +-- Raspberry-Pi-Hardwareinformationen
    |
+   +-- /run/otterpi/fan-rpm
+   |
    v
 HTML-Ausgabe
+
+
+GPIO17
+   |
+   v
+fan-rpm.service
+   |
+   v
+/run/otterpi/fan-rpm
+   |
+   +---------------------> status.cgi
 ```
 
-Die CGI-Datei erzeugt die komplette HTML-Seite dynamisch bei jedem Aufruf.
+Die RPM-Erfassung läuft außerhalb des CGI.
 
-Es gibt keine separate Backend-Anwendung und keine Datenbank.
+Das CGI startet keinen Python-Prozess für die RPM-Ermittlung und wartet nicht auf eine Messung.
+
+Dadurch bleibt die Statusseite unabhängig von der Laufzeit und Funktionsfähigkeit des RPM-Dienstes.
 
 ---
 
@@ -178,6 +193,38 @@ who
 ```
 
 Dadurch werden die Werte direkt vom laufenden System ermittelt.
+
+## RPM / Lüfter
+
+Die aktuelle Lüfterdrehzahl wird nicht innerhalb des CGI gemessen.
+
+Das Dashboard liest ausschließlich:
+
+`/run/otterpi/fan-rpm`
+
+Die Datei wird von:
+
+`fan-rpm.service`
+
+bereitgestellt.
+
+Der RPM-Dienst verwendet GPIO17 und libgpiod Edge Events.
+
+Die RPM-Datei befindet sich unter `/run` und liegt damit auf dem RAM-basierten tmpfs.
+
+Fehlt die Datei oder enthält sie keinen gültigen numerischen Wert, verwendet das Dashboard einen sicheren Fallback.
+
+Die RPM-Erfassung kann das CGI dadurch weder blockieren noch einen GPIO-Prozess innerhalb des CGI erzeugen.
+
+Die RPM-Runtime-Datei unter:
+
+`/run/otterpi/fan-rpm`
+
+ist keine historische Datenhaltung.
+
+Sie enthält ausschließlich den zuletzt ermittelten aktuellen RPM-Wert und liegt im RAM.
+
+Es werden keine RPM-History-Dateien, CSV-Dateien oder Datenbanken erzeugt.
 
 ---
 
@@ -1009,21 +1056,28 @@ Ressourcenanzeige           OK
 Netzwerkstatus              OK
 Dienststatus                OK
 Hardwareintegrität          OK
+RPM-Anzeige                 OK
+RPM-Dienst                  OK
+RPM-Runtime                 OK
 Gesamtstatus                OK
 Cache-Control               no-store
 ```
 
 Version:
 
-```text
-otterpi Status Dashboard v3.3
-```
+`otterpi Status Dashboard v3.4`
 
 Produktive Datei:
 
-```text
-/var/www/status/cgi-bin/status.cgi
-```
+`/var/www/status/cgi-bin/status.cgi`
+
+RPM-Dienst:
+
+`fan-rpm.service`
+
+RPM-Runtime:
+
+`/run/otterpi/fan-rpm`
 
 ---
 

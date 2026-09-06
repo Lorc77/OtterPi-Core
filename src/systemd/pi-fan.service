@@ -1,0 +1,15 @@
+[Unit]
+Description=OtterPi PWM fan control
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/pinctrl set 17 pu
+ExecStart=/usr/bin/python3 /usr/local/lib/otterpi/fan_control.py
+Restart=on-failure
+RestartSec=5
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

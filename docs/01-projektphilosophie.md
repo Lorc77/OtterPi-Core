@@ -90,7 +90,11 @@ Produktiver Pfad:
 
 Aktuelle Version:
 
-`v3.3`
+`v3.4`
+
+Die RPM-Diagnose wird dabei bewusst außerhalb des CGI als separater systemd-Dienst betrieben.
+
+Der aktuelle RPM-Wert wird ausschließlich als flüchtige Runtime-Information unter `/run` bereitgestellt.
 
 ### Eigentliche Dienste
 

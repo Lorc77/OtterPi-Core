@@ -1,0 +1,12 @@
+[Unit]
+Description=OtterPi Fan RPM Monitor
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/lib/otterpi/fan_rpm.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

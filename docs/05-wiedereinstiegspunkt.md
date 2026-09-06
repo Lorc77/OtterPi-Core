@@ -79,9 +79,25 @@ Produktiver Pfad:
 
 Aktuelle Version:
 
-`otterpi Status Dashboard v3.3`
+`otterpi Status Dashboard v3.4`
 
 Das Dashboard ist CGI-basiert und arbeitet ohne Datenbank.
+
+Die RPM-Erfassung erfolgt nicht mehr innerhalb des CGI.
+
+Dafür läuft:
+
+`fan-rpm.service`
+
+Die zuletzt berechnete Drehzahl wird unter:
+
+`/run/otterpi/fan-rpm`
+
+im RAM bereitgestellt.
+
+Das Dashboard liest diesen Wert ausschließlich aus.
+
+Der RPM-Dienst darf bei einem Fehler das Dashboard nicht blockieren.
 
 ---
 
@@ -445,13 +461,38 @@ Das produktive Dashboard zeigt derzeit unter anderem:
 
 ---
 
-# Nächster Entwicklungsschritt
+# Nächster Wiedereinstiegspunkt
 
-Geplant ist zunächst eine Weiterentwicklung des Dashboards.
+Der aktuelle Produktionsstand ist Status Dashboard v3.4.
 
-Arbeitsrichtung:
+Die RPM-Erfassung wurde aus dem CGI herausgelöst und als permanenter systemd-Dienst umgesetzt.
 
-**Status Dashboard v3.4**
+Produktive Komponenten:
+
+```text
+pi-fan.service
+    ↓
+/usr/local/lib/otterpi/fan_control.py
+    ↓
+CPU-Temperatur → PWM GPIO18
+
+
+fan-rpm.service
+    ↓
+/usr/local/lib/otterpi/fan_rpm.py
+    ↓
+GPIO17 Tacho
+    ↓
+/run/otterpi/fan-rpm
+    ↓
+status.cgi
+```
+
+Beide Dienste sind aktiviert.
+
+Der Reboot-Test wurde erfolgreich durchgeführt.
+
+Vor der nächsten größeren Änderung ist erneut ein Snapshot des funktionierenden Zustands zu erstellen.
 
 Priorität:
 

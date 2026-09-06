@@ -2,6 +2,7 @@
 
 import os
 import time
+import signal
 
 PWMCHIP = "/sys/class/pwm/pwmchip0"
 PWM = f"{PWMCHIP}/pwm0"
@@ -22,6 +23,12 @@ STEPS = (
     (85, 100),
 )
 
+def handle_signal(signum, frame):
+    raise SystemExit(0)
+
+
+signal.signal(signal.SIGTERM, handle_signal)
+signal.signal(signal.SIGINT, handle_signal)
 
 def write(path, value):
     with open(path, "w") as f:
