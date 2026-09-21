@@ -2271,8 +2271,6 @@ $(service_text "$SSH_STATUS")
 
 </div>
 
-</div>
-
 
 <div class="services-column">
 
