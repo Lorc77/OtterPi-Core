@@ -126,6 +126,16 @@ Produktive Dashboard-Datei:
 
 /var/www/status/cgi-bin/status.cgi
 
+## otterpi.observer.service
+
+Zweck:
+
+Betrieb des ZOOLOGY-Observer-Dienstes für Monitoring und Messwerte.
+
+Dashboard-Anzeige:
+
+Der Dienst wird im Status-Dashboard als `ZOOLOGY-Observer` geführt.
+
 ## pi-fan.service
 
 Zweck:

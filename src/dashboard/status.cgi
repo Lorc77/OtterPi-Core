@@ -628,6 +628,8 @@ NETWORKMANAGER_STATUS=$(service_state NetworkManager)
 
 TIMESYNC_STATUS=$(service_state systemd-timesyncd)
 
+OBSERVER_STATUS=$(service_state otterpi.observer.service)
+
 FAN_SERVICE_STATUS=$(service_state pi-fan.service)
 
 FAN_RPM_SERVICE_STATUS=$(service_state fan-rpm.service)
@@ -647,6 +649,7 @@ for S in \
 "$SSH_STATUS" \
 "$NETWORKMANAGER_STATUS" \
 "$TIMESYNC_STATUS" \
+"$OBSERVER_STATUS" \
 "$FAN_SERVICE_STATUS" \
 "$FAN_RPM_SERVICE_STATUS"
 
@@ -2252,6 +2255,22 @@ $(service_text "$FCGI_STATUS")
 
 </div>
 
+
+<div class="service-line">
+
+<span>ssh</span>
+
+<span>
+<span class="lamp-small $(service_lamp "$SSH_STATUS")"></span>
+$(service_text "$SSH_STATUS")
+</span>
+
+<span class="small">Administration</span>
+
+</div>
+
+</div>
+
 </div>
 
 
@@ -2293,14 +2312,14 @@ $(service_text "$FAN_RPM_SERVICE_STATUS")
 
 <div class="service-line">
 
-<span>ssh</span>
+<span>ZOOLOGY-Observer</span>
 
 <span>
-<span class="lamp-small $(service_lamp "$SSH_STATUS")"></span>
-$(service_text "$SSH_STATUS")
+<span class="lamp-small $(service_lamp "$OBSERVER_STATUS")"></span>
+$(service_text "$OBSERVER_STATUS")
 </span>
 
-<span class="small">Administration</span>
+<span class="small">Monitoring</span>
 
 </div>
 
