@@ -139,6 +139,54 @@ status=0/SUCCESS
 
 Das ist normal und kein Fehler.
 
+### Journal-Größe
+
+Das systemd-Journal wurde auf 100 MB erhöht:
+
+```bash
+# /etc/systemd/journald.conf
+SystemMaxUse=100M
+```
+
+Grund:
+
+- Der SHA384-Hash wird nur beim Start von MeshCentral geloggt
+- Das Standard-Journal (ca. 15 MB) rotiert nach einigen Tagen
+- Dadurch konnte der Zertifikatsmonitor den Hash nicht mehr finden
+- Mit 100 MB bleiben die Logs deutlich länger erhalten
+
+Nach Änderung der Konfiguration:
+
+```bash
+sudo systemctl restart systemd-journald
+```
+
+### Wöchentlicher MeshCentral-Neustart
+
+Zusätzlich existiert ein wöchentlicher Neustart von MeshCentral.
+
+Grund:
+
+- Der SHA384-Hash wird nur beim Start von MeshCentral geloggt
+- Das Journal rotiert nach einigen Tagen
+- Ohne regelmäßigen Neustart kann der Zertifikatsmonitor den Hash nicht mehr finden
+
+Der Neustart ist als Cronjob in der Root-Crontab eingetragen:
+
+```bash
+sudo crontab -l
+```
+
+Eintrag:
+
+```
+0 5 * * 0 systemctl restart meshcentral
+```
+
+Der Neustart erfolgt jeden **Sonntag um 05:00 Uhr**.
+
+Nach dem Neustart loggt MeshCentral den frischen SHA384-Hash, sodass der Zertifikatsmonitor ihn wieder finden kann.
+
 ---
 
 ## 7. Statusdateien
@@ -421,6 +469,8 @@ Geprüft wurden:
 - Zertifikat wird nach Neustart erneut geladen
 - erneute Prüfung funktioniert
 - Agenten verbinden sich nach dem Neustart wieder
+- wöchentlicher MeshCentral-Neustart (Cronjob) eingerichtet
+- Zertifikatsmonitor nach MeshCentral-Neustart erfolgreich getestet (27.09.2026)
 
 Status:
 
