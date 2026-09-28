@@ -634,6 +634,15 @@ FAN_SERVICE_STATUS=$(service_state pi-fan.service)
 
 FAN_RPM_SERVICE_STATUS=$(service_state fan-rpm.service)
 
+BLAST_STATUS=$(service_state otterpi-blast.service)
+
+CERT_CHECK_STATUS=$(service_state meshcentral-cert-check.service)
+
+# oneshot-Dienst: inactive ist normal (wird vom Timer gestartet)
+if [ "$CERT_CHECK_STATUS" = "stopped" ]; then
+    CERT_CHECK_STATUS="active"
+fi
+
 SERVICE_OK=0
 SERVICE_TOTAL=0
 SERVICE_WARNINGS=0
@@ -651,7 +660,9 @@ for S in \
 "$TIMESYNC_STATUS" \
 "$OBSERVER_STATUS" \
 "$FAN_SERVICE_STATUS" \
-"$FAN_RPM_SERVICE_STATUS"
+"$FAN_RPM_SERVICE_STATUS" \
+"$BLAST_STATUS" \
+"$CERT_CHECK_STATUS"
 
 do
 
@@ -2255,72 +2266,57 @@ $MAC
 
 
 <div class="service-line">
-
 <span>nginx</span>
-
 <span>
 <span class="lamp-small $(service_lamp "$NGINX_STATUS")"></span>
 $(service_text "$NGINX_STATUS")
 </span>
-
 <span class="small">Webserver</span>
-
 </div>
 
-
 <div class="service-line">
-
-<span>MeshCentral</span>
-
-<span>
-<span class="lamp-small $(service_lamp "$MESH_STATUS")"></span>
-$(service_text "$MESH_STATUS")
-</span>
-
-<span class="small">Fernwartung</span>
-
-</div>
-
-
-<div class="service-line">
-
 <span>pihole-FTL</span>
-
 <span>
 <span class="lamp-small $(service_lamp "$PIHOLE_STATUS")"></span>
 $(service_text "$PIHOLE_STATUS")
 </span>
-
 <span class="small">DNS / Filter</span>
-
 </div>
 
-
 <div class="service-line">
-
 <span>fcgiwrap</span>
-
 <span>
 <span class="lamp-small $(service_lamp "$FCGI_STATUS")"></span>
 $(service_text "$FCGI_STATUS")
 </span>
-
 <span class="small">CGI-Ausführung</span>
-
 </div>
 
-
 <div class="service-line">
-
 <span>ssh</span>
-
 <span>
 <span class="lamp-small $(service_lamp "$SSH_STATUS")"></span>
 $(service_text "$SSH_STATUS")
 </span>
-
 <span class="small">Administration</span>
+</div>
 
+<div class="service-line">
+<span>NetworkManager</span>
+<span>
+<span class="lamp-small $(service_lamp "$NETWORKMANAGER_STATUS")"></span>
+$(service_text "$NETWORKMANAGER_STATUS")
+</span>
+<span class="small">Netzwerkverwaltung</span>
+</div>
+
+<div class="service-line">
+<span>systemd-timesyncd</span>
+<span>
+<span class="lamp-small $(service_lamp "$TIMESYNC_STATUS")"></span>
+$(service_text "$TIMESYNC_STATUS")
+</span>
+<span class="small">Zeitsynchronisation</span>
 </div>
 
 </div>
@@ -2336,71 +2332,57 @@ $(service_text "$SSH_STATUS")
 
 
 <div class="service-line">
-
 <span>pi-fan</span>
-
 <span>
 <span class="lamp-small $(service_lamp "$FAN_SERVICE_STATUS")"></span>
 $(service_text "$FAN_SERVICE_STATUS")
 </span>
-
 <span class="small">PWM-Lüftersteuerung</span>
-
 </div>
 
-
 <div class="service-line">
-
 <span>fan-rpm</span>
 <span>
 <span class="lamp-small $(service_lamp "$FAN_RPM_SERVICE_STATUS")"></span>
 $(service_text "$FAN_RPM_SERVICE_STATUS")
 </span>
-
 <span class="small">Lüfterdrehzahl / Tacho</span>
-
 </div>
 
+<div class="service-line">
+<span>MeshCentral</span>
+<span>
+<span class="lamp-small $(service_lamp "$MESH_STATUS")"></span>
+$(service_text "$MESH_STATUS")
+</span>
+<span class="small">Fernwartung</span>
+</div>
 
 <div class="service-line">
+<span>mesh-cert-check</span>
+<span>
+<span class="lamp-small $(service_lamp "$CERT_CHECK_STATUS")"></span>
+$(service_text "$CERT_CHECK_STATUS")
+</span>
+<span class="small">Zertifikatsprüfung</span>
+</div>
 
+<div class="service-line">
 <span>ZOOLOGY-Observer</span>
-
 <span>
 <span class="lamp-small $(service_lamp "$OBSERVER_STATUS")"></span>
 $(service_text "$OBSERVER_STATUS")
 </span>
-
 <span class="small">Monitoring</span>
-
 </div>
 
-
 <div class="service-line">
-
-<span>NetworkManager</span>
-
+<span>ZOOLOGY-Blast</span>
 <span>
-<span class="lamp-small $(service_lamp "$NETWORKMANAGER_STATUS")"></span>
-$(service_text "$NETWORKMANAGER_STATUS")
+<span class="lamp-small $(service_lamp "$BLAST_STATUS")"></span>
+$(service_text "$BLAST_STATUS")
 </span>
-
-<span class="small">Netzwerkverwaltung</span>
-
-</div>
-
-
-<div class="service-line">
-
-<span>systemd-timesyncd</span>
-
-<span>
-<span class="lamp-small $(service_lamp "$TIMESYNC_STATUS")"></span>
-$(service_text "$TIMESYNC_STATUS")
-</span>
-
-<span class="small">Zeitsynchronisation</span>
-
+<span class="small">BLAST-Server</span>
 </div>
 
 </div>
