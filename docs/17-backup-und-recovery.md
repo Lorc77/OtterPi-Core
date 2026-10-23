@@ -789,24 +789,30 @@ Nach dem Update wurden folgende Prüfungen erfolgreich durchgeführt:
 
 ### Bekannte Vulnerabilities
 
-Nach dem Update meldet `npm audit` 9 Vulnerabilities:
+Nach dem Update meldete `npm audit` zunächst 9 Vulnerabilities (3 moderate, 4 high, 2 critical).
+
+Durch `npm audit fix` (ohne `--force`) wurden 4 Vulnerabilities behoben:
+
+- `brace-expansion` (high) – behoben
+- `handlebars` (critical) – behoben
+- `proxy-addr` (critical) – behoben
+- `body-parser` / `qs` (moderate) – behoben
+
+Verbleibende Vulnerabilities nach dem Fix: **5** (2 moderate, 3 high)
 
 | Severity | Anzahl |
 |---|---|
-| moderate | 3 |
-| high | 4 |
-| critical | 2 |
+| moderate | 2 |
+| high | 3 |
+| critical | 0 |
 
-Betroffene Pakete:
+Verbleibende betroffene Pakete:
 
-- `brace-expansion` (high)
-- `compression` (high)
-- `handlebars` (critical)
-- `node-forge` (high)
-- `proxy-addr` (critical)
-- `qs` (moderate)
+- `compression` (high) – nur mit `--force` behebbar
+- `node-forge` (high) – nur mit `--force` behebbar
+- `qs` in express (moderate) – nur mit `--force` behebbar
 
-**Wichtig:** `npm audit fix --force` würde MeshCentral auf v1.1.12 zurückstufen und ist daher **nicht** auszuführen. Die Vulnerabilities sollen durch zukünftige MeshCentral-Updates behoben werden.
+**Wichtig:** `npm audit fix --force` würde MeshCentral auf v1.1.12 zurückstufen und ist daher **nicht** auszuführen. Die verbleibenden Vulnerabilities sollen durch zukünftige MeshCentral-Updates behoben werden.
 
 ---
 

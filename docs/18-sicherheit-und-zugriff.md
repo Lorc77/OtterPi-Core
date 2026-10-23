@@ -796,22 +796,23 @@ Folgende Punkte bleiben bewusst für eine spätere Sicherheitsausbaustufe offen:
 
 ## 36.1 Bekannte Vulnerabilities (Stand: 23.10.2026)
 
-Nach dem Update auf MeshCentral v1.3.1 meldet `npm audit` 9 Vulnerabilities:
+Nach dem Update auf MeshCentral v1.3.1 meldete `npm audit` zunächst 9 Vulnerabilities.
+
+Durch `npm audit fix` (ohne `--force`) wurden 4 Vulnerabilities behoben.
+
+Verbleibende Vulnerabilities: **5** (2 moderate, 3 high)
 
 | Severity | Anzahl |
 |---|---|
-| moderate | 3 |
-| high | 4 |
-| critical | 2 |
+| moderate | 2 |
+| high | 3 |
+| critical | 0 |
 
-Betroffene Pakete:
+Verbleibende betroffene Pakete:
 
-- `brace-expansion` (high) – DoS
 - `compression` (high) – DoS (Memory Leak)
-- `handlebars` (critical) – JS Injection
 - `node-forge` (high) – RSA Signature
-- `proxy-addr` (critical) – IP Spoofing
-- `qs` (moderate) – DoS
+- `qs` in express (moderate) – DoS
 
 **Bewertung:**
 
