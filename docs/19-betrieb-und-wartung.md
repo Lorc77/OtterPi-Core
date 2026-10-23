@@ -210,6 +210,29 @@ journalctl -u meshcentral -n 100 --no-pager
 
 Insbesondere nach einem Zertifikatswechsel sollte geprüft werden, ob MeshCentral das Zertifikat erneut über `certUrl` geladen hat.
 
+### Update vom 23.10.2026
+
+Am 23.10.2026 wurde MeshCentral von v1.2.4 auf v1.3.1 aktualisiert.
+
+Vorgehen:
+
+1. MeshCentral gestoppt
+2. Manuelles Backup erstellt (`pre-update-20261023-2210.tar.gz`)
+3. Update mit `sudo -u meshcentral npm install meshcentral@1.3.1` durchgeführt
+4. MeshCentral gestartet
+5. Dienststatus geprüft: `active (running)`
+6. Version bestätigt: `1.3.1`
+7. Zertifikat geprüft: Hash identisch mit CDN
+8. Zertifikatsmonitor ausgeführt: `OK`
+9. Agent-Dateien geladen: 31 Dateien (119 MiB)
+10. Weboberfläche getestet: Login funktioniert
+
+### Bekannte Vulnerabilities
+
+Nach dem Update meldet `npm audit` 9 Vulnerabilities (3 moderate, 4 high, 2 critical).
+
+**Wichtig:** `npm audit fix --force` würde MeshCentral auf v1.1.12 zurückstufen und ist daher **nicht** auszuführen. Die Vulnerabilities sollen durch zukünftige MeshCentral-Updates behoben werden.
+
 ---
 
 ## 8. Zertifikatsmonitor

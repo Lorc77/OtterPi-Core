@@ -794,6 +794,32 @@ Folgende Punkte bleiben bewusst für eine spätere Sicherheitsausbaustufe offen:
 6. Optional lokale Firewall einführen.
 7. Update-Status automatisiert anzeigen.
 
+## 36.1 Bekannte Vulnerabilities (Stand: 23.10.2026)
+
+Nach dem Update auf MeshCentral v1.3.1 meldet `npm audit` 9 Vulnerabilities:
+
+| Severity | Anzahl |
+|---|---|
+| moderate | 3 |
+| high | 4 |
+| critical | 2 |
+
+Betroffene Pakete:
+
+- `brace-expansion` (high) – DoS
+- `compression` (high) – DoS (Memory Leak)
+- `handlebars` (critical) – JS Injection
+- `node-forge` (high) – RSA Signature
+- `proxy-addr` (critical) – IP Spoofing
+- `qs` (moderate) – DoS
+
+**Bewertung:**
+
+- Die Vulnerabilities betreffen Abhängigkeiten von MeshCentral, nicht MeshCentral selbst.
+- `npm audit fix --force` würde MeshCentral auf v1.1.12 zurückstufen und ist daher **nicht** auszuführen.
+- Die Lücken sollen durch zukünftige MeshCentral-Updates behoben werden.
+- Die tatsächliche Gefährdung ist durch die Netzwerkarchitektur begrenzt (MeshCentral läuft hinter nginx, nicht direkt exponiert).
+
 ---
 
 ## 37. Grundsatz für zukünftige Änderungen

@@ -175,7 +175,7 @@ Die genaue öffentliche Erreichbarkeit wird durch die vorgeschaltete Netzwerk-/R
 Version:
 
 ```text
-MeshCentral v1.2.4
+MeshCentral v1.3.1
 ```
 
 Installationspfad:
@@ -793,7 +793,7 @@ Für eine spätere Weiterarbeit genügt grundsätzlich folgende Kurzbeschreibung
 Wir arbeiten am OtterPi / Makki Heimserver.
 
 Der Raspberry Pi otterpi ist produktiv.
-MeshCentral v1.2.4 läuft hinter Nginx.
+MeshCentral v1.3.1 läuft hinter Nginx.
 Das MeshCentral-Zertifikat wird über certUrl von
 cert.makki.route64.de bezogen.
 

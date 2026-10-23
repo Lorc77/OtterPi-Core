@@ -113,7 +113,7 @@ Es gibt weiterhin keine Datenbank und keine dauerhafte historische Monitoring-Sp
 
 Version:
 
-`1.2.4`
+`1.3.1`
 
 Betriebsmodus:
 

@@ -754,6 +754,60 @@ config.json syntaktisch gültig   OK
 
 Das Backup-Konzept ist damit für den aktuellen Produktionsstand funktionsfähig.
 
+## 29.1 Update vom 23.10.2026
+
+Am 23.10.2026 wurde MeshCentral von v1.2.4 auf v1.3.1 aktualisiert.
+
+Vor dem Update wurde ein manuelles Backup erstellt:
+
+```text
+/opt/meshcentral/meshcentral-backups/pre-update-20261023-2210.tar.gz
+```
+
+Das Backup enthält:
+
+- `meshcentral-data/`
+- `meshcentral-files/`
+- `package.json`
+- `package-lock.json`
+
+Das Update wurde mit folgendem Befehl durchgeführt:
+
+```bash
+cd /opt/meshcentral
+sudo -u meshcentral npm install meshcentral@1.3.1
+```
+
+Nach dem Update wurden folgende Prüfungen erfolgreich durchgeführt:
+
+- Dienststatus: `active (running)`
+- Version: `1.3.1`
+- Zertifikat: `SHA384 cert hash: 62041685bba50191780ffdfaa4bffd2185095e8f7b00e5ea5df074c698cb47b34e782191eb325e591c10b04394caa1fb`
+- Zertifikatsmonitor: `OK: CDN und MeshCentral Zertifikat identisch`
+- Agent-Dateien: 31 Dateien (119 MiB) erfolgreich geladen
+- Weboberfläche: Login funktioniert
+
+### Bekannte Vulnerabilities
+
+Nach dem Update meldet `npm audit` 9 Vulnerabilities:
+
+| Severity | Anzahl |
+|---|---|
+| moderate | 3 |
+| high | 4 |
+| critical | 2 |
+
+Betroffene Pakete:
+
+- `brace-expansion` (high)
+- `compression` (high)
+- `handlebars` (critical)
+- `node-forge` (high)
+- `proxy-addr` (critical)
+- `qs` (moderate)
+
+**Wichtig:** `npm audit fix --force` würde MeshCentral auf v1.1.12 zurückstufen und ist daher **nicht** auszuführen. Die Vulnerabilities sollen durch zukünftige MeshCentral-Updates behoben werden.
+
 ---
 
 ## 30. Zusammenfassung

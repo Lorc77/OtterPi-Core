@@ -33,7 +33,7 @@ Ports:
 
 Version:
 
-MeshCentral v1.2.4
+MeshCentral v1.3.1
 
 Zweck:
 

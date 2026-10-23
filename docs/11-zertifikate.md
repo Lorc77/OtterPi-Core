@@ -88,9 +88,11 @@ Zusätzlich überwacht ein eigener systemd-Dienst die Übereinstimmung.
 
 ## 6. Aktueller Zertifikats-Hash
 
-Zum dokumentierten Stand:
+Zum dokumentierten Stand (nach Update auf v1.3.1 am 23.10.2026):
 
-c02a613bc7b5538ddb8161d5c76cc983152883ce272ee5f2f7e0d42adee969c4cbda3fc6778c0746040a0e07d6b50c7d
+```text
+62041685bba50191780ffdfaa4bffd2185095e8f7b00e5ea5df074c698cb47b34e782191eb325e591c10b04394caa1fb
+```
 
 Dieser Wert ist eine Momentaufnahme.
 

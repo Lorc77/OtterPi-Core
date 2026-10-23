@@ -206,7 +206,7 @@ Pi-hole
 
 Version:
 
-`1.2.4`
+`1.3.1`
 
 Installationspfad:
 
@@ -564,7 +564,7 @@ Folgender Text kann als Einstieg für zukünftige Arbeiten verwendet werden:
 >
 > Das Service-Portal v1.0 und das Status Dashboard v3.3 sind produktiv.
 >
-> MeshCentral v1.2.4 läuft im Hybrid-Modus hinter nginx.
+> MeshCentral v1.3.1 läuft im Hybrid-Modus hinter nginx.
 >
 > Das Zertifikatskonzept mit `certUrl` und dem automatischen systemd-Zertifikatsmonitor ist produktiv und getestet.
 >
