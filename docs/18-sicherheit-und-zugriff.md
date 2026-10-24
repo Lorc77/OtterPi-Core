@@ -794,13 +794,10 @@ Folgende Punkte bleiben bewusst für eine spätere Sicherheitsausbaustufe offen:
 6. Optional lokale Firewall einführen.
 7. Update-Status automatisiert anzeigen.
 
-## 36.1 Bekannte Vulnerabilities (Stand: 23.10.2026)
+## 36.1 Bekannte Vulnerabilities (Stand: 24.10.2026)
 
-Nach dem Update auf MeshCentral v1.3.1 meldete `npm audit` zunächst 9 Vulnerabilities.
-
-Durch `npm audit fix` (ohne `--force`) wurden 4 Vulnerabilities behoben.
-
-Verbleibende Vulnerabilities: **5** (2 moderate, 3 high)
+Nach dem Update auf MeshCentral v1.3.1 und `npm audit fix` verbleiben
+5 Vulnerabilities:
 
 | Severity | Anzahl |
 |---|---|
@@ -820,6 +817,15 @@ Verbleibende betroffene Pakete:
 - `npm audit fix --force` würde MeshCentral auf v1.1.12 zurückstufen und ist daher **nicht** auszuführen.
 - Die Lücken sollen durch zukünftige MeshCentral-Updates behoben werden.
 - Die tatsächliche Gefährdung ist durch die Netzwerkarchitektur begrenzt (MeshCentral läuft hinter nginx, nicht direkt exponiert).
+
+### Node.js-Sicherheit
+
+Am 21.10.2026 veröffentlichte das Node.js-Projekt Sicherheitsupdates für
+die unterstützten Versionen 22, 24 und 26. Node.js 20 erhielt keinen Patch,
+da diese Version End of Life ist.
+
+Der OtterPi wurde am 24.10.2026 auf Node.js 24.22.1 aktualisiert, um die
+Sicherheitslücke zu schließen.
 
 ---
 

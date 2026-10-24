@@ -502,3 +502,249 @@ Insbesondere sollen spätere Änderungen am:
 gegen diesen Zustand verglichen werden können.
 
 Vor größeren Änderungen soll erneut ein Snapshot erstellt werden.
+
+
+
+# 🦦 OtterPi – Systemsnapshot
+
+Stand: 24.10.2026, 03:20 CEST
+
+Dieser Snapshot beschreibt den dokumentierten Systemzustand nach dem
+MeshCentral- und Node.js-Update.
+
+## 1. Systembasis
+
+### Host
+
+Hostname:
+
+```text
+otterpi
+```
+
+System:
+
+```text
+Linux auf Raspberry Pi
+```
+
+Architektur:
+
+```text
+arm64
+```
+
+Hardware:
+
+```text
+Raspberry Pi 4 Model B Rev 1.5
+```
+
+CPU:
+
+```text
+4 Kerne
+```
+
+RAM:
+
+```text
+1 GB
+```
+
+### Netzwerk
+
+#### LAN
+
+Interface:
+
+```text
+eth0
+```
+
+IPv4:
+
+```text
+192.168.178.100/24
+```
+
+Gateway:
+
+```text
+192.168.178.1
+```
+
+#### IPv6
+
+Globales IPv6:
+
+```text
+aktiv
+```
+
+ULA IPv6:
+
+```text
+aktiv
+```
+
+#### WLAN
+
+Interface:
+
+```text
+wlan0
+```
+
+Status:
+
+```text
+DOWN
+```
+
+## 2. MeshCentral
+
+Installationspfad:
+
+```text
+/opt/meshcentral
+```
+
+Version:
+
+```text
+MeshCentral v1.3.1
+```
+
+Betriebsmodus:
+
+```text
+Hybrid (LAN + WAN)
+```
+
+Service:
+
+```text
+meshcentral
+```
+
+Status:
+
+```text
+running
+```
+
+### Node.js
+
+Installierte Version:
+
+```text
+Node.js v24.22.1
+```
+
+Installationspfad:
+
+```text
+/opt/node-v24.22.1/
+```
+
+Symlink:
+
+```text
+/opt/node-current -> /opt/node-v24.22.1
+```
+
+Service-Konfiguration:
+
+```text
+ExecStart=/opt/node-current/bin/node /opt/meshcentral/node_modules/meshcentral
+```
+
+### Ports
+
+Interne Ports:
+
+```text
+4430   MeshCentral HTTP
+4433   Intel AMT
+1024   HTTP Redirect
+```
+
+Agent:
+
+```text
+16989
+```
+
+Öffentliche Bereitstellung:
+
+```text
+nginx :443
+        ↓
+MeshCentral :4430
+```
+
+## 3. Zertifikatsmonitor
+
+Script:
+
+```text
+/usr/local/sbin/check-mesh-cert.sh
+```
+
+Version:
+
+```text
+2.0 (mit Timeout- und Validierungsverbesserungen)
+```
+
+Änderungen am 24.10.2026:
+
+- Timeout von 10 Sekunden für den Zertifikatsabruf
+- `pipefail` für zuverlässige Fehlererkennung
+- Validierung auf genau 96 hexadezimale Zeichen
+- Backup: `/usr/local/sbin/check-mesh-cert.sh.bak-20261024`
+
+## 4. Bekannte Vulnerabilities
+
+Nach `npm audit fix` verbleiben 5 Vulnerabilities:
+
+| Severity | Anzahl |
+|---|---|
+| moderate | 2 |
+| high | 3 |
+| critical | 0 |
+
+Betroffene Pakete:
+
+- `compression` (high)
+- `node-forge` (high)
+- `qs` in express (moderate)
+
+**Wichtig:** `npm audit fix --force` würde MeshCentral auf v1.1.12 zurückstufen und ist daher **nicht** auszuführen.
+
+## 5. Backups
+
+Manuell erstellte Backups:
+
+```text
+/opt/meshcentral/meshcentral-backups/pre-update-20261023-2210.tar.gz
+/etc/systemd/system/meshcentral.service.bak-node20
+/usr/local/sbin/check-mesh-cert.sh.bak-20261024
+```
+
+## 6. Aktueller Zertifikatshash
+
+```text
+62041685bba50191780ffdfaa4bffd2185095e8f7b00e5ea5df074c698cb47b34e782191eb325e591c10b04394caa1fb
+```
+
+## 7. CDN-Status
+
+Zum Zeitpunkt des Snapshots:
+
+```text
+CDN-Server nicht erreichbar
+```
+
+MeshCentral läuft trotzdem korrekt mit dem bereits geladenen Zertifikat.

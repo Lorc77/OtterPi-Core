@@ -754,15 +754,20 @@ config.json syntaktisch gültig   OK
 
 Das Backup-Konzept ist damit für den aktuellen Produktionsstand funktionsfähig.
 
-## 29.1 Update vom 23.10.2026
+## 29.1 Update vom 23./24.10.2026
 
 Am 23.10.2026 wurde MeshCentral von v1.2.4 auf v1.3.1 aktualisiert.
+Am 24.10.2026 wurde Node.js von v20.19.2 auf v24.22.1 aktualisiert.
 
-Vor dem Update wurde ein manuelles Backup erstellt:
+### Erstellte Backups
 
 ```text
 /opt/meshcentral/meshcentral-backups/pre-update-20261023-2210.tar.gz
+/etc/systemd/system/meshcentral.service.bak-node20
+/usr/local/sbin/check-mesh-cert.sh.bak-20261024
 ```
+
+### MeshCentral-Backup
 
 Das Backup enthält:
 
@@ -771,48 +776,14 @@ Das Backup enthält:
 - `package.json`
 - `package-lock.json`
 
-Das Update wurde mit folgendem Befehl durchgeführt:
+### Node.js-Backup
 
-```bash
-cd /opt/meshcentral
-sudo -u meshcentral npm install meshcentral@1.3.1
-```
+Die alte Node.js 20 unter `/usr/bin/node` bleibt vorerst installiert.
+Die Service-Datei wurde als `meshcentral.service.bak-node20` gesichert.
 
-Nach dem Update wurden folgende Prüfungen erfolgreich durchgeführt:
+### Zertifikatsmonitor-Backup
 
-- Dienststatus: `active (running)`
-- Version: `1.3.1`
-- Zertifikat: `SHA384 cert hash: 62041685bba50191780ffdfaa4bffd2185095e8f7b00e5ea5df074c698cb47b34e782191eb325e591c10b04394caa1fb`
-- Zertifikatsmonitor: `OK: CDN und MeshCentral Zertifikat identisch`
-- Agent-Dateien: 31 Dateien (119 MiB) erfolgreich geladen
-- Weboberfläche: Login funktioniert
-
-### Bekannte Vulnerabilities
-
-Nach dem Update meldete `npm audit` zunächst 9 Vulnerabilities (3 moderate, 4 high, 2 critical).
-
-Durch `npm audit fix` (ohne `--force`) wurden 4 Vulnerabilities behoben:
-
-- `brace-expansion` (high) – behoben
-- `handlebars` (critical) – behoben
-- `proxy-addr` (critical) – behoben
-- `body-parser` / `qs` (moderate) – behoben
-
-Verbleibende Vulnerabilities nach dem Fix: **5** (2 moderate, 3 high)
-
-| Severity | Anzahl |
-|---|---|
-| moderate | 2 |
-| high | 3 |
-| critical | 0 |
-
-Verbleibende betroffene Pakete:
-
-- `compression` (high) – nur mit `--force` behebbar
-- `node-forge` (high) – nur mit `--force` behebbar
-- `qs` in express (moderate) – nur mit `--force` behebbar
-
-**Wichtig:** `npm audit fix --force` würde MeshCentral auf v1.1.12 zurückstufen und ist daher **nicht** auszuführen. Die verbleibenden Vulnerabilities sollen durch zukünftige MeshCentral-Updates behoben werden.
+Das ursprüngliche Skript wurde als `check-mesh-cert.sh.bak-20261024` gesichert.
 
 ---
 

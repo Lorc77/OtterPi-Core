@@ -220,6 +220,20 @@ HTTP Redirect:
 mesh.makki.route64.de
 ```
 
+### Node.js
+
+Version:
+
+```text
+Node.js v24.22.1
+```
+
+Pfad:
+
+```text
+/opt/node-current/bin/node
+```
+
 ---
 
 ## 8. MeshCentral-Zertifikatskonzept

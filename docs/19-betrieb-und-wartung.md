@@ -210,9 +210,12 @@ journalctl -u meshcentral -n 100 --no-pager
 
 Insbesondere nach einem Zertifikatswechsel sollte geprüft werden, ob MeshCentral das Zertifikat erneut über `certUrl` geladen hat.
 
-### Update vom 23.10.2026
+### Update vom 23./24.10.2026
 
 Am 23.10.2026 wurde MeshCentral von v1.2.4 auf v1.3.1 aktualisiert.
+Am 24.10.2026 wurde Node.js von v20.19.2 auf v24.22.1 aktualisiert.
+
+#### MeshCentral-Update
 
 Vorgehen:
 
@@ -227,18 +230,38 @@ Vorgehen:
 9. Agent-Dateien geladen: 31 Dateien (119 MiB)
 10. Weboberfläche getestet: Login funktioniert
 
-### Bekannte Vulnerabilities
+#### Node.js-Update
 
-Nach dem Update meldete `npm audit` zunächst 9 Vulnerabilities (3 moderate, 4 high, 2 critical).
+Vorgehen:
 
-Durch `npm audit fix` (ohne `--force`) wurden 4 Vulnerabilities behoben:
+1. Node.js 24.22.1 für ARM64 heruntergeladen
+2. Offizielle Prüfsumme verifiziert
+3. Parallel unter `/opt/node-v24.22.1` entpackt
+4. Symlink `/opt/node-current` eingerichtet
+5. Service-Datei auf `/opt/node-current/bin/node` umgestellt
+6. MeshCentral neu gestartet
+7. Dienststatus geprüft: `active (running)`
+8. Zertifikat geprüft: Hash identisch mit CDN
+9. Zertifikatsmonitor ausgeführt: `OK`
 
-- `brace-expansion` (high) – behoben
-- `handlebars` (critical) – behoben
-- `proxy-addr` (critical) – behoben
-- `body-parser` / `qs` (moderate) – behoben
+#### Zertifikatsmonitor-Verbesserung
 
-Verbleibende Vulnerabilities nach dem Fix: **5** (2 moderate, 3 high)
+Am 24.10.2026 wurde der Zertifikatsmonitor verbessert:
+
+- Timeout von 10 Sekunden für den Zertifikatsabruf
+- `pipefail` für zuverlässige Fehlererkennung
+- Validierung auf genau 96 hexadezimale Zeichen
+
+Damit bricht das Skript bei einem CDN-Ausfall nach 10 Sekunden sauber ab,
+statt endlos zu hängen.
+
+#### Bekannte Vulnerabilities
+
+Nach dem Update meldete `npm audit` zunächst 9 Vulnerabilities.
+
+Durch `npm audit fix` (ohne `--force`) wurden 4 Vulnerabilities behoben.
+
+Verbleibende Vulnerabilities: **5** (2 moderate, 3 high, 0 critical)
 
 | Severity | Anzahl |
 |---|---|
@@ -252,7 +275,8 @@ Verbleibende betroffene Pakete:
 - `node-forge` (high) – nur mit `--force` behebbar
 - `qs` in express (moderate) – nur mit `--force` behebbar
 
-**Wichtig:** `npm audit fix --force` würde MeshCentral auf v1.1.12 zurückstufen und ist daher **nicht** auszuführen. Die verbleibenden Vulnerabilities sollen durch zukünftige MeshCentral-Updates behoben werden.
+**Wichtig:** `npm audit fix --force` würde MeshCentral auf v1.1.12
+zurückstufen und ist daher **nicht** auszuführen.
 
 ---
 

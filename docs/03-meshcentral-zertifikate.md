@@ -223,6 +223,57 @@ Vergleich
                  OK
 ```
 
+## 9.1 Timeout- und Validierungsverbesserungen (24.10.2026)
+
+Am 24.10.2026 wurde der Zertifikatsmonitor verbessert, um bei einem
+CDN-Ausfall nicht mehr endlos zu hängen.
+
+### Änderungen
+
+1. **Timeout:** Der Zertifikatsabruf bricht nach 10 Sekunden ab.
+2. **pipefail:** Die Pipeline schlägt fehl, wenn irgendein Befehl fehlschlägt.
+3. **Hash-Validierung:** Es wird auf genau 96 hexadezimale Zeichen geprüft.
+
+### Neuer Abruf
+
+```bash
+EXTERNAL_HASH=\$(timeout 10 bash -o pipefail -c '
+    openssl s_client \
+        -connect "\$1:\$2" \
+        -servername "$1" \
+        </dev/null 2>/dev/null \
+    | openssl x509 -outform der 2>/dev/null \
+    | sha384sum \
+    | awk "{print \$1}"
+' _ "$CERT_HOST" "$CERT_PORT")
+```
+
+### Neue Validierung
+
+```bash
+if ! [[ "$EXTERNAL_HASH" =~ ^[a-fA-F0-9]{96}\$ ]]; then
+    log "ERROR: CDN Zertifikat fehlt, ungültig oder Timeout"
+    exit 1
+fi
+```
+
+### Verhalten bei CDN-Ausfall
+
+Vorher:
+
+```text
+Skript hing endlos
+```
+
+Nachher:
+
+```text
+2026-10-24 03:14:49 MeshCentral Cert Check Version 2.0
+2026-10-24 03:14:59 ERROR: CDN Zertifikat fehlt, ungültig oder Timeout
+```
+
+Das Skript bricht nach 10 Sekunden sauber ab.
+
 ---
 
 ## 10. Statusspeicher

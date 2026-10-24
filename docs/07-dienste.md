@@ -66,6 +66,20 @@ Zertifikatsquelle:
 
 https://cert.makki.route64.de
 
+### Node.js
+
+Version:
+
+```text
+Node.js v24.22.1
+```
+
+Pfad:
+
+```text
+/opt/node-current/bin/node
+```
+
 ## Pi-hole
 
 Zweck:

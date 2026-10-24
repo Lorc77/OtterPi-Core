@@ -140,6 +140,40 @@ Anzeige:
 MeshCentral
 ```
 
+### Node.js
+
+Version:
+
+```text
+Node.js v24.22.1
+```
+
+Installationspfad:
+
+```text
+/opt/node-v24.22.1/
+```
+
+Symlink:
+
+```text
+/opt/node-current -> /opt/node-v24.22.1
+```
+
+Die alte Node.js 20 unter `/usr/bin/node` ist noch installiert, wird aber
+von keinem aktiven Dienst mehr verwendet.
+
+### Update-Strategie für Node.js
+
+Bei einem zukünftigen Node.js-Update:
+
+1. Neue Version nach `/opt/node-vXX.Y.Z` entpacken
+2. Symlink umhängen: `sudo ln -sfn /opt/node-vXX.Y.Z /opt/node-current`
+3. MeshCentral neu starten
+4. Bei Problemen: Symlink zurück auf alte Version
+
+Die Service-Datei muss dabei **nicht** geändert werden.
+
 ---
 
 ## ZOOLOGY-Observer
