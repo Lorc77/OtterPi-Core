@@ -285,9 +285,13 @@ Congratulations, all simulated renewals succeeded:
 
 ## 9. Querverweise
 
-- DNS-Architektur: `docs/…` (Pi-hole, Split-DNS, Upstream)
-- Zertifikatskonzept: `docs/…` (certUrl, Monitor, Recovery)
-- Backup und Recovery: `docs/…`
+- DNS-Architektur: `docs/16-netzwerk-und-zugang.md` (Pi-hole, Split-DNS, Upstream)
+- Zertifikate und TLS:
+  - `docs/03-meshcentral-zertifikate.md` (MeshCentral, CDN, certUrl)
+  - `docs/11-zertifikate.md` (TLS, Zertifikatsprüfung)
+  - `docs/21-zertifikatskonzept.md` (Gesamtkonzept, Monitor, Recovery)
+- Backup und Recovery: `docs/20-backup-und-recovery.md`
+- Backup-Clone-Prozedur: `docs/25-BACKUP_CLONE.md`
 
 ---
 
