@@ -1,0 +1,176 @@
+# ─────────────────────────────────────────────────────────────────────
+# OtterPi-Core · System
+#
+# Was der OtterPi ist: Knoten, Geräte, Schwellen, Darstellungsgruppen.
+# Kein Anwendungswissen – das steht in den jeweiligen Projekten.
+#
+# Gelesen von: Gateway, Statusseite, Audit
+# ─────────────────────────────────────────────────────────────────────
+
+[meta]
+version = 1
+schema  = "otterpi-core/1"
+updated = "2026-12-15"
+
+# ── Darstellung ──────────────────────────────────────────────────────
+# Gruppen sind reine Anzeige. Die fachliche Bedeutung liegt in `kind`.
+
+[groups]
+dienstlich = { title = "🏢 Dienstlich · Zoology", order = 1 }
+privat     = { title = "🏠 Privat",              order = 2 }
+plattform  = { title = "🛡 Plattform",           order = 3 }
+
+# ── Schwellen ────────────────────────────────────────────────────────
+# Jedes Maß hat ein Urteil. Die Grenzen gelten global, nicht pro Dienst.
+
+[thresholds]
+ram_warn         = 70
+ram_crit         = 85
+temp_warn        = 65
+temp_crit        = 80
+disk_warn        = 75
+disk_crit        = 90
+load_warn        = 50
+load_crit        = 87
+journal_min_days = 7
+
+# ── Knoten ───────────────────────────────────────────────────────────
+
+[nodes.otterpi]
+role     = "Hauptserver"
+host     = "otterpi"
+hw       = "Raspberry Pi 4 Model B Rev 1.5"
+arch     = "aarch64"
+ram_mb   = 927
+swap     = "zram, 926 MB"
+os       = "Debian 13 (trixie)"
+kernel   = "6.18.65+rpt-rpi-v8"
+ip_lan   = "192.168.178.100"
+ip_v6    = "2a02:908:1a66:ecc0:da3a:ddff:fe91:f971"
+access   = "lan"
+critical = true
+
+[nodes.otterpi.system]
+network = "NetworkManager"
+logging = "journald"
+time    = "systemd-timesyncd"
+desktop = "lightdm"
+remote  = "MeshCentral (Server)"
+units   = [
+  "ssh.service",
+  "NetworkManager.service",
+  "systemd-timesyncd.service",
+  "lightdm.service",
+]
+
+[nodes.observer]
+role     = "Datensammler (Uni-Netz)"
+host     = "observer"
+hw       = "Raspberry Pi 3 Model B Rev 1.2"
+arch     = "armv7l"
+ram_mb   = 944
+swap     = "kein Swap"
+os       = "Raspbian 11 (bullseye)"
+kernel   = "6.1.21-v7+"
+ip_lan   = "141.51.190.103"
+ip_v6    = "keine globale Adresse"
+access   = "meshcentral"
+critical = true
+notes    = "OS-Support seit 08/2026 abgelaufen; kein Backup-Timer; 32-Bit"
+
+[nodes.observer.system]
+network = "dhcpcd"
+logging = "rsyslog + journald"
+time    = "systemd-timesyncd"
+desktop = "lightdm"
+remote  = "meshagent"
+units   = [
+  "ssh.service",
+  "dhcpcd.service",
+  "rsyslog.service",
+  "systemd-timesyncd.service",
+  "meshagent.service",
+  "lightdm.service",
+]
+notes   = "Bluetooth aktiv, aber ungenutzt; bthelper@hci0.service dauerhaft failed"
+
+# ── Geräte ───────────────────────────────────────────────────────────
+# `node = "extern"` bedeutet: nicht von uns administriert,
+# aber Teil des Weges.
+
+[devices.freezer-m80]
+node        = "observer"
+type        = "Laborgerät"
+model       = "Thermo Scientific HFC"
+connection  = "usb-serial"
+address     = "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A9NX8YRE-if00-port0"
+params      = "1200 baud, 2 stopbits"
+role        = "Temperaturüberwachung"
+interval    = "60m"
+stale_after = "90m"
+critical    = true
+docs        = "loggerpi-otterpi: freezer.py, freezer_config.py"
+
+[devices.memmert-ipp300-links]
+node       = "observer"
+type       = "Laborgerät"
+model      = "Memmert IPP300"
+connection = "usb-serial"
+address    = "/dev/memmert_ipp300_links"
+params     = "2400 baud, 8N1, NAMUR, Adresse 1"
+role       = "Klimaschrank"
+docs       = "loggerpi-otterpi: memmert.py, memmert_config.py"
+
+[devices.memmert-ipp300-rechts]
+node       = "observer"
+type       = "Laborgerät"
+model      = "Memmert IPP300"
+connection = "usb-serial"
+address    = "/dev/memmert_ipp300_rechts"
+params     = "2400 baud, 8N1, NAMUR, Adresse 2"
+role       = "Klimaschrank"
+docs       = "loggerpi-otterpi: memmert.py, memmert_config.py"
+
+[devices.atmoweb-101]
+node       = "observer"
+type       = "Laborgerät"
+model      = "Memmert HPP260 (AtmoWEB)"
+connection = "http"
+address    = "141.51.190.101:80"
+role       = "Klimaschrank"
+docs       = "loggerpi-otterpi: atmoweb.py, atmoweb_config.py"
+
+[devices.atmoweb-102]
+node       = "observer"
+type       = "Laborgerät"
+model      = "Memmert HPP260 (AtmoWEB)"
+connection = "http"
+address    = "141.51.190.102:80"
+role       = "Klimaschrank"
+docs       = "loggerpi-otterpi: atmoweb.py, atmoweb_config.py"
+
+[devices.weatherhub-gateway]
+node       = "observer"
+type       = "Funkgateway"
+model      = "WeatherHub Gateway"
+connection = "http-listener"
+address    = "141.51.190.121 → 141.51.190.103:3778"
+security   = "IP-Allowlist"
+role       = "Funksensoren"
+docs       = "loggerpi-otterpi: weatherhub_gateway_listener.py"
+
+[devices.fritzbox]
+node       = "extern"
+type       = "Router"
+model      = "FRITZ!Box 6690 Cable"
+connection = "lan"
+address    = "192.168.178.1"
+role       = "Anschluss (DS-Lite), Portfreigaben, NAS-Freigabe"
+notes      = "NAS: //192.168.178.1/Otterbox → /mnt/otterbox"
+
+[devices.cdn]
+node       = "extern"
+type       = "Relay"
+provider   = "ipv64.net"
+connection = "https"
+role       = "IPv4→IPv6-Brücke für MeshCentral und LoggerPi-Zustellung"
