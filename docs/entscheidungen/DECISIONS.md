@@ -290,16 +290,19 @@ Rettungswegs ist höher.
 weg. Auf dem Otter bedeutete das: 11 Stunden Historie, und bis zu 92 MB
 RAM belegt.
 
-**Entscheidung:** Override in `/etc/systemd/journald.conf.d/99-otterpi.conf`
-mit `Storage=persistent`, `SystemMaxUse=100M`. Der Logger bleibt, wie er
+**Entscheidung:** Override in `/etc/systemd/journald.conf.d/zz-otterpi.conf`
+mit `Storage=persistent`, `SystemMaxUse=300M`. Der Logger bleibt, wie er
 ist – dort ist es bereits persistent.
 
 **Alternativen:** Volatile lassen. Verworfen, weil eine Diagnose ohne
 Historie nur den aktuellen Boot kennt – und weil das Journal im RAM
 Speicher kostet, den die Dienste brauchen.
 
-**Konsequenzen:** Rund 11 MB Schreiblast pro Tag auf der SD-Karte
-(~4 GB/Jahr). Dafür etwa neun Tage Historie und bis zu 92 MB freier RAM.
+**Konsequenzen:** 11–30 MB Schreiblast pro Tag auf der SD-Karte
+(4–11 GB/Jahr). Dafür 10–27 Tage Historie und bis zu 92 MB freier RAM.
+Die 300 MB statt 100 MB sind bewusst gewählt: Der Zertifikatsmonitor
+liest den MeshCentral-Hash aus dem Journal und braucht mindestens vier
+Tage Reichweite – bei 100 MB wären es nur 3–9 Tage gewesen.
 Die Paket-Datei in `/usr/lib` bleibt unangetastet und kommt bei Updates
 zurück – der Override in `/etc` gewinnt trotzdem.
 
@@ -319,6 +322,4 @@ Noch keine Entscheidung. Gehören in die Inbox oder auf die Agenda.
 | **ipv64: Relay zu IPv6? UDP oder nur TCP?** | nicht recherchiert |
 | **Warum `certUrl`, wenn der CDN terminiert?** | Mechanik klar, Notwendigkeit nicht |
 | **Pi-hole DNSSEC – warum deaktiviert?** | Grund nicht festgehalten |
-| **Ist `SystemMaxUse=100M` aktiv?** | Messung spricht dagegen (15,8 MB, 2,5 Tage) |
-| **Journal vergrößern?** | Größe kostet keine Schreiblast – Entscheidung offen |
 | **cert-check: gelb von rot trennen?** | Designfehler erkannt, nicht behoben |

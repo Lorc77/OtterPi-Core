@@ -34,7 +34,7 @@ Umgesetzt:
 - `noatime`
 - zram statt SD-Swap
 - Pi-hole Query Logging aus
-- kleines Journal
+- Journal persistent, aber begrenzt (300 MB)
 - `logrotate`
 - `fstrim`
 - DynDNS ohne Logdatei

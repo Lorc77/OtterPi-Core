@@ -135,22 +135,27 @@ oder den Neustart auf 04:00.
 
 ## Das Journal-Problem
 
-Die Doku nennt `SystemMaxUse=100M` für das Journal – begründet damit, dass
-der Hash sonst zu schnell rotiert.
+Der Monitor liest den MeshCentral-Hash aus dem Journal. Damit hängt er
+davon ab, dass das Journal den letzten MeshCentral-Start noch enthält.
 
-Gemessen im Dezember 2026:
+**Gefunden im Dezember 2026:** Das Journal lag im RAM
+(`Storage=volatile`, gesetzt von
+`/usr/lib/systemd/journald.conf.d/40-rpi-volatile-storage.conf`). Es
+deckte nur den aktuellen Boot ab und war nach jedem Reboot weg. Die
+Angabe `SystemMaxUse=100M` galt nur für persistente Journale und war
+wirkungslos.
 
-| | |
-|---|---|
-| Journal-Belegung | **15,8 MB** |
-| Abgedeckter Zeitraum | **2,5 Tage** |
-| Uptime | 3,7 Tage |
+**Behoben:** Override in `/etc/systemd/journald.conf.d/zz-otterpi.conf`
+mit `Storage=persistent`. Siehe `entscheidungen/DECISIONS.md`, ADR-017.
 
-Das passt nicht zusammen. Bei 100 MB Grenze und 15,8 MB Belegung müsste
-das Journal den ganzen Boot abdecken – es fehlen aber 28 Stunden.
+**Was bleibt:** Der Monitor hängt weiterhin am Journal. Bei 300 MB und
+gemessenen 11–30 MB/Tag sind das 10–27 Tage. MeshCentral startet Sonntag
+und Mittwoch neu – der Abstand ist also höchstens vier Tage. Mit 100 MB
+wäre das knapp geworden (3–9 Tage), deshalb 300 MB.
 
-Entweder ist die Einstellung nicht aktiv, oder es wurde manuell
-aufgeräumt. **Offene Frage.**
+**Die eigentliche Lösung** wäre, den Hash direkt aus MeshCentrals
+Zertifikatsdatei zu lesen statt aus dem Journal. Das ist ein
+Skript-Umbau und steht noch aus.
 
 ## Offene Fragen
 
@@ -158,6 +163,3 @@ aufgeräumt. **Offene Frage.**
   Es hängt an der Journal-Größe, an einem wöchentlichen Neustart und an
   der Reihenfolge der Ereignisse. Ein direkter Blick in MeshCentrals
   Konfiguration oder Zertifikatsdatei wäre robuster.
-- **Ist `SystemMaxUse=100M` aktiv?** Die Messung spricht dagegen.
-- **Warum gibt es drei Fassungen des Skripts** (`.sh`, `.backup`,
-  `.bak-v2.0`)? Welche läuft?

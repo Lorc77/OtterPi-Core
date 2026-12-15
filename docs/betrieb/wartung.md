@@ -95,11 +95,20 @@ gelten die Timer.
 
 ## Journal
 
-Das Journal ist bewusst klein. **Aber:** Die Größe kostet keine
-zusätzliche Schreiblast – sie entscheidet nur, wie lange aufbewahrt wird.
-Aktuell deckt es rund 2,5 Tage bei 3,7 Tagen Uptime.
+Das Journal liegt **persistent** in `/var/log/journal/`. Die Größe kostet
+keine zusätzliche Schreiblast – sie entscheidet nur, wie lange aufbewahrt
+wird.
 
-Offene Frage: vergrößern? Siehe `plattform/zertifikate.md`.
+| | Otter | Logger |
+|---|---|---|
+| Grenze | 300 MB | 100 MB |
+| Lograte | 11–30 MB/Tag | ~3 MB/Tag |
+| Historie | 10–27 Tage | ~31 Tage |
+
+Der Otter loggt deutlich mehr – mehr Dienste, mehr Aktivität, der
+Desktop. Die 300 MB sind kein Luxus: Der Zertifikatsmonitor liest den
+MeshCentral-Hash aus dem Journal und braucht mindestens vier Tage
+Reichweite. Siehe `plattform/zertifikate.md`.
 
 ## Nach einem Neustart
 
