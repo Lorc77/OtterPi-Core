@@ -1,0 +1,278 @@
+# Entscheidungen
+
+Warum etwas so ist. Eine Entscheidung, die nicht hier steht, ist keine
+Entscheidung – sie ist eine Absicht.
+
+**Status:** `entschieden` · `offen` · `verworfen`
+
+---
+
+## ADR-001 · Core dokumentiert den Server, nicht die Anwendungen
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Die alte Doku (01–26) vermischte Serverbetrieb mit
+Anwendungswissen. Ergebnis: drei Backup-Dokumente, drei
+Zertifikatsdokumente, fünf Fassungen derselben Architektur.
+
+**Entscheidung:** Core beschreibt Maschine, Plattform und Betrieb.
+Anwendungen erscheinen nur als Steckbrief – wo, welcher Port, welche
+Unit, welche Daten. Interna bleiben im Projekt-Repo.
+
+**Alternativen:** Alles zentral sammeln. Verworfen, weil die Kopie
+niemand pflegt und still veraltet.
+
+**Konsequenzen:** Core bleibt klein. Jedes Projekt muss für sich
+lebensfähig bleiben. Die Grenze steht im README unter „Nicht zuständig".
+
+---
+
+## ADR-002 · Ein Guss: Gateway und Statusseite werden eine Seite
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Portal (`index.html`) und Statusseite (`status.cgi`) sind
+unabhängig voneinander entstanden. Beide pflegen eine eigene
+Dienstliste, beide sind unvollständig, keine kennt die andere.
+
+**Entscheidung:** Eine Seite, ein Register, ein CSS, ein Deploy. Das
+Portal wird die Startseite, die Statusseite die Tiefe darunter.
+
+**Alternativen:** Getrennt lassen. Verworfen – zwei Listen, zwei
+Wahrheiten, doppelte Pflege.
+
+**Konsequenzen:** `index.html` wird abgelöst. `status.cgi` bleibt
+produktiv, bis die neue Fassung bewiesen ist.
+
+---
+
+## ADR-003 · Drei Etagen: Gateway, System, Diagnose
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Eine Seite, die alles zeigt, zeigt nichts. Die alte
+Statusseite hat acht gleichrangige Karten.
+
+**Entscheidung:** Drei Ebenen mit klarer Aufgabe.
+1. **Gateway** – Kacheln mit Lämpchen, öffentlich
+2. **System** – die Maschine: Hardware, Netz, Leistung, Kühlung, RAM, SD
+3. **Diagnose** – nur was nicht grün ist
+
+**Konsequenzen:** Tabs sind Etagen, keine Gleichrangigen. Die Startseite
+ist das Gateway, nicht die Diagnose.
+
+---
+
+## ADR-004 · Rein lesend
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Aktionen aus der Oberfläche (Dienst neu starten, Backup
+auslösen) brauchen sudo, können das System lahmlegen und öffnen einen
+zweiten Angriffsweg.
+
+**Entscheidung:** Die Seite liest nur. Keine Aktionen, kein sudo.
+
+**Alternativen:** Aktionen mit Bestätigungsdialog. Verworfen – Risiko
+größer als Nutzen.
+
+**Konsequenzen:** Kein „Dienst neu starten" aus dem Browser. Wer
+eingreifen will, nutzt SSH.
+
+---
+
+## ADR-005 · Lampe ja, Detail nein
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Das Gateway ist öffentlich. Details wie „letzter Batch vor
+12 min" verraten Betriebsrhythmus und Datenlage.
+
+**Entscheidung:** Öffentlich nur der Zustand als Lampe. Zahlen erst in
+der System- und Diagnose-Etage.
+
+**Konsequenzen:** Die Kachel bleibt ruhig. Wer mehr will, geht eine
+Etage tiefer.
+
+---
+
+## ADR-006 · Drei Zustände, gelb heißt „läuft, tut aber nichts"
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** `systemctl is-active` sagt nichts darüber, ob ein Dienst
+seine Arbeit tut. Ein Prozess kann laufen und seit Tagen keine Daten
+liefern.
+
+**Entscheidung:** Jeder Dienst hat einen Heartbeat.
+- **grün** – läuft und arbeitet
+- **gelb** – läuft, Heartbeat zu alt
+- **rot** – läuft nicht
+
+**Konsequenzen:** Das Register braucht `heartbeat`,
+`heartbeat_target`, `max_age`. Gelb ist die interessante Farbe.
+
+---
+
+## ADR-007 · Register in TOML, drei Feldgruppen, Prüftypen statt Shell
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Drei Verbraucher – Gateway, Statusseite, Doku – pflegten
+drei Listen mit unterschiedlichem Inhalt.
+
+**Entscheidung:** Ein Register in TOML. Drei Feldgruppen mit je genau
+einem Abnehmer: **Darstellung** (Gateway), **Prüfung** (Statusseite),
+**Betrieb** (Doku). Prüfungen werden als Typ benannt – `file_age`,
+`log_age`, `sqlite_max`, `http` –, nicht als Kommando.
+
+**Alternativen:** YAML (nicht in der Standardbibliothek), JSON (keine
+Kommentare), Markdown-Tabellen (nicht maschinenlesbar).
+
+**Konsequenzen:** Keine Shell in der Konfiguration. Ein neuer Dienst ist
+eine Zeile. Tippfehler fallen nur auf, wenn der Audit unbekannte Felder
+meldet.
+
+---
+
+## ADR-008 · Soll und Ist getrennt, der Audit findet die Differenz
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Dokumentation verrottet, weil nichts ihr widerspricht.
+
+**Entscheidung:** Das Register ist der Soll-Zustand, die Inventur der
+Ist-Zustand. Der Audit meldet drei Dinge:
+- **Waise** – läuft, steht nicht im Register
+- **Geist** – steht im Register, existiert nicht
+- **Tippfehler** – unbekanntes Feld
+
+**Konsequenzen:** `audit_registry.py` ist kein Komfort, sondern der
+Grund, warum die Doku aktuell bleibt.
+
+---
+
+## ADR-009 · Knoten, Geräte, Dienste – Core kennt die Wege, nicht die Messwerte
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Der LoggerPi und seine Laborgeräte sind Infrastruktur. Die
+einzelnen Sensoren sind Anwendungsdaten.
+
+**Entscheidung:** Drei Ebenen.
+- **Knoten** – Maschinen (otterpi, observer)
+- **Geräte** – Freezer, Memmert, AtmoWEB, WeatherHub-Gateway, Fritzbox, CDN
+- **Dienste** – was auf den Knoten läuft
+
+Sensoren bleiben in den Projekten.
+
+**Konsequenzen:** Core spiegelt keine Messdaten. Ein neuer Knoten ist
+ein Eintrag, kein Umbau.
+
+---
+
+## ADR-010 · Öffentlich nur das Gateway
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Heute schützt jeder Dienst sich selbst – `.htpasswd`,
+Rate-Limits, IP-Filter.
+
+**Entscheidung:** Öffentlich ist nur das Gateway. Die Tiefe liegt hinter
+LAN, später VPN. Das Register trägt dafür `access`
+(`public` / `lan` / `vpn` / `meshcentral`).
+
+**Konsequenzen:** Mit VPN entfallen `.htpasswd` und Rate-Limits für
+interne Dienste. Bis dahin bleibt alles, wie es ist.
+
+---
+
+## ADR-011 · Ideen-Inbox mit Datum, Lebenszyklus beim Sichten
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Gute Gedanken entstehen im falschen Moment und gehen
+verloren. Struktur beim Erfassen verhindert das Erfassen.
+
+**Entscheidung:** Eine Datei, eine Zeile, ein Datum. Keine Struktur.
+Beim Sichten: `idee` → `geplant` → `entschieden` → `verworfen` (mit Grund).
+
+**Konsequenzen:** Erfassen kostet nichts. Das Alter ist das Signal,
+nicht der Status. „Verworfen mit Grund" ist wertvoller als „vergessen".
+
+---
+
+## ADR-012 · Quad9 statt Unbound
+
+**Status:** entschieden · 2026-09
+
+**Kontext:** Ein rekursiver Resolver wäre ein weiterer Dauerdienst auf
+einem 1-GB-System.
+
+**Entscheidung:** Pi-hole nutzt Quad9 mit Filterung und DNSSEC, ohne
+ECS. Unbound bleibt draußen.
+
+**Konsequenzen:** Ein Dienst weniger. Abhängigkeit von einem
+Fremdanbieter. Jederzeit neu bewertbar.
+
+---
+
+## ADR-013 · Kein Datenbank-Monitoring, keine Historie
+
+**Status:** entschieden · 2026-09
+
+**Kontext:** Das Dashboard sollte nicht zum Monitoring-System ausgebaut
+werden.
+
+**Entscheidung:** Wenige aussagekräftige Werte statt vieler Messwerte.
+Keine InfluxDB, kein Grafana, keine historische Datenspeicherung.
+
+**Konsequenzen:** Das Journal ist die einzige Historie. Deshalb ist
+seine Größe relevant – siehe offene Fragen.
+
+---
+
+## ADR-014 · nginx-Konfigurationen bleiben außerhalb des Repos
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** Konfigurationen enthalten Namen, Pfade und teils
+Zugangsdaten.
+
+**Entscheidung:** nginx-Configs werden von Hand gepflegt, nicht
+versioniert. Das Register dokumentiert die Soll-Vhosts, damit sie
+prüfbar sind.
+
+**Konsequenzen:** Ein Neuaufbau holt sie nicht aus Git. Dafür liegt
+keine Angriffsfläche im Repo.
+
+---
+
+## ADR-015 · Alte Doku wird archiviert, nicht gelöscht
+
+**Status:** entschieden · 2026-12-14
+
+**Kontext:** 26 Dokumente mit Redundanz – aber auch mit Wissen
+(Lüftersteuerung, Clone-Verfahren, Vorfallbericht).
+
+**Entscheidung:** `docs/archiv/` behält 01–26 unverändert. Die neue
+Struktur steht daneben.
+
+**Konsequenzen:** Nichts geht verloren. Das Archiv ist ausdrücklich
+nicht mehr gültig.
+
+---
+
+# Offene Fragen
+
+Noch keine Entscheidung. Gehören in die Inbox oder auf die Agenda.
+
+| Frage | Stand |
+|---|---|
+| **MeshCentral 1.3.1 → 1.3.2?** | Änderungen noch nicht geprüft |
+| **ipv64: Relay zu IPv6? UDP oder nur TCP?** | nicht recherchiert |
+| **Warum `certUrl`, wenn der CDN terminiert?** | Mechanik klar, Notwendigkeit nicht |
+| **Pi-hole DNSSEC – warum deaktiviert?** | Grund nicht festgehalten |
+| **Ist `SystemMaxUse=100M` aktiv?** | Messung spricht dagegen (15,8 MB, 2,5 Tage) |
+| **Journal vergrößern?** | Größe kostet keine Schreiblast – Entscheidung offen |
+| **cert-check: gelb von rot trennen?** | Designfehler erkannt, nicht behoben |
