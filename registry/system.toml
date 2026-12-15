@@ -49,6 +49,7 @@ ip_lan   = "192.168.178.100"
 ip_v6    = "2a02:908:1a66:ecc0:da3a:ddff:fe91:f971"
 access   = "lan"
 critical = true
+cooling  = "PWM-geregelt (Noctua NF-A4x10, GPIO18/17)"
 
 [nodes.otterpi.system]
 network = "NetworkManager"
@@ -73,9 +74,10 @@ swap     = "kein Swap"
 os       = "Raspbian 11 (bullseye)"
 kernel   = "6.1.21-v7+"
 ip_lan   = "141.51.190.103"
-ip_v6    = "keine globale Adresse"
+ip_v6    = "keine – Segment ohne IPv6 (RAs kommen nicht an)"
 access   = "meshcentral"
 critical = true
+cooling  = "Lüfter fest an 5 V, keine Regelung"
 notes    = "OS-Support seit 08/2026 abgelaufen; kein Backup-Timer; 32-Bit"
 
 [nodes.observer.system]

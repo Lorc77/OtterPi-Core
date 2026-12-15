@@ -29,7 +29,7 @@ SERVICE_REQUIRED = ("name", "group", "kind", "node")
 
 NODE_KEYS = {
     "role", "host", "hw", "arch", "ram_mb", "swap", "os", "kernel",
-    "ip_lan", "ip_v6", "access", "critical", "notes", "system",
+    "ip_lan", "ip_v6", "access", "critical", "cooling", "notes", "system",
 }
 
 DEVICE_KEYS = {
