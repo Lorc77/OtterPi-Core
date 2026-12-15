@@ -247,7 +247,8 @@ def collect_cron():
     user = os.environ.get("SUDO_USER") or os.environ.get("USER") or "root"
     for label, who in (("user", user), ("root", "root")):
         rc, out = run(["crontab", "-l", "-u", who])
-        result[label] = [l for l in lines(out) if not l.strip().startswith("#")]
+        result[label] = [redact(l) for l in lines(out)
+                         if not l.strip().startswith("#")]
     if Path("/etc/crontab").exists():
         result["files"].append({
             "file": "/etc/crontab",

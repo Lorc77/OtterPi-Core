@@ -67,7 +67,7 @@ path     = "/opt/meshcentral"
 data     = "/opt/meshcentral/meshcentral-data"
 backup   = "MeshCentral AutoBackup (24 h, 10 Tage)"
 critical = true
-notes    = "Zusätzlich 4433 (Intel AMT) – vermutlich ungenutzt"
+notes    = "Zusätzlich 4433 (Intel AMT) – vermutlich ungenutzt. Version steht als Dependency in package.json, nicht maschinenlesbar"
 
 [services.meshcentral-cert-check]
 name     = "Zertifikatsprüfung"
@@ -398,6 +398,7 @@ bind     = "127.0.0.1"
 vhosts   = ["decalendar.makki.route64.de"]
 path     = "/opt/otterpi-decalendar"
 config   = "/etc/otterpi-decalendar/decalendar.env"
+version_file = "/opt/otterpi-decalendar/pyproject.toml"
 repo     = "https://github.com/Lorc77/OtterPi-Decalendar"
 
 [services.otterpi-ofb-admin]

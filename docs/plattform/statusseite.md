@@ -45,6 +45,9 @@ Browser → nginx → fcgiwrap → status.cgi → HTML
 Ein Shell-Skript, ein Aufruf, eine HTML-Seite. Der Prozess startet, liest,
 rendert, stirbt. Kein Dauer-RAM, kein Hintergrunddienst.
 
+Ausgeliefert wird mit `Cache-Control: no-store` – ein zwischengespeicherter
+Zustand wäre ein falscher Zustand.
+
 Die RPM-Erfassung ist **ausgelagert**: `fan-rpm.service` schreibt den
 letzten Wert nach `/run/otterpi/fan-rpm`, das CGI liest ihn nur. Dadurch
 blockiert eine fehlende Messung nie die Seite.
@@ -63,6 +66,15 @@ Das ist der eigentliche Wert der Seite: **Jedes Maß hat ein Urteil.**
 Dazu die globale Ampel, die alle Einzelurteile zusammenfasst, und das
 Integritätsgitter für die Pi-spezifischen Hardware-Warnungen
 (Unterspannung, Drosselung, Temperatur-Limit).
+
+Vier Zustände, nicht drei:
+
+| | Bedeutung |
+|---|---|
+| 🟢 grün | in Ordnung |
+| 🟡 gelb | Warnung |
+| 🔴 rot | kritisch |
+| ⚪ grau | nicht aktiv, deaktiviert oder nicht verfügbar |
 
 ## Was gut ist
 

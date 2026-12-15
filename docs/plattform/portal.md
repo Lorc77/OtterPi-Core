@@ -47,3 +47,25 @@ Siehe `entscheidungen/DECISIONS.md`, ADR-002, und
 `plattform/statusseite.md`, Abschnitt „Der Plan".
 
 Bis dahin bleibt `index.html` produktiv.
+
+## Die zweite Einstiegsseite
+
+Neben dem privaten Portal gibt es `zoology.makki.route64.de` – die
+dienstliche Einstiegsseite der Arbeitsgruppe.
+
+Sie zeigt **nur** Observer und BLAST, nicht das private Portal.
+
+**Der Cookie-Mechanismus:** Der Link zum privaten Portal steht im Footer,
+aber versteckt. Er erscheint erst, wenn das Cookie `zoology_me=1` gesetzt
+ist – einmal `https://zoology.makki.route64.de/?me=1` aufrufen, dann
+bleibt es ein Jahr.
+
+**Sie wird nicht abgelöst.** Andere Zielgruppe, andere Inhalte, kein
+Monitoring. Das Gateway ersetzt nur den privaten Eingang.
+
+Quelle: `src/index/zoology-index.html`. Der produktive Pfad ist noch zu
+prüfen:
+
+```
+grep -E "root|alias" /etc/nginx/sites-available/zoology
+```

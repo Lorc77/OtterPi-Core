@@ -83,6 +83,15 @@ Die Datenbanken sind eigenständige SQLite-Dateien ohne Abhängigkeiten.
 `meshcentral-data/` legen, Dienst starten. Das ZIP-Passwort steht in der
 MeshCentral-Konfiguration.
 
+**Prüfen:** Ein Backup lässt sich testen, ohne es zu entpacken:
+
+```
+7z t meshcentral-autobackup-YYYY-MM-DD-HH-MM.zip
+```
+
+Das Passwort wird abgefragt. „Everything is Ok" heißt: lesbar und
+vollständig.
+
 **System:** Clone einspielen – siehe `recovery-clone.md`.
 
 ## Offene Punkte

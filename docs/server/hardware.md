@@ -11,7 +11,8 @@ Inventur.
 | Modell | Raspberry Pi 4 Model B Rev 1.5 |
 | CPU | 4 Kerne, arm64 |
 | RAM | 1 GB |
-| Speicher | microSD, 58 GB |
+| Speicher | microSD, 58 GB (Root) |
+| Boot-Partition | `/dev/mmcblk0p1`, 505 MB, `/boot/firmware` |
 | Netzwerk | Ethernet (WLAN vorhanden, ungenutzt) |
 
 **Warum 1 GB reicht:** Die Dienste sind klein, es gibt keine Datenbank

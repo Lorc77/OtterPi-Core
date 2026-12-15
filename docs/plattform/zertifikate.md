@@ -97,6 +97,12 @@ Ablauf:
 5. Bei Unterschied: MeshCentral neu starten
 6. Nach dem Neustart erneut prüfen
 
+**Timeout:** Der Zertifikatsabruf bricht nach 10 Sekunden ab. Danach wird
+geprüft, ob das Ergebnis genau 96 Hexadezimalzeichen hat (SHA384). Ist
+das nicht der Fall, gilt das Zertifikat als „nicht abrufbar" – und der
+Check endet mit `exit 1`, obwohl nichts kaputt ist. Das ist der
+Designfehler, der am 13.12. zum Fehlalarm führte.
+
 Statusdateien: `external_hash`, `meshcentral_hash`, `last_status`.
 
 ## Der wöchentliche Neustart
@@ -116,7 +122,7 @@ Jeden **Sonntag und Mittwoch um 04:00**.
 Ursprünglich stand hier 05:00 – dieselbe Minute wie die Zertifikatsprüfung.
 Das führte zweimal pro Woche zu einem garantierten Fehlschlag.
 
-## Der Fehler, der daraus folgt
+## Der Fehler vom 13. Dezember 2026
 
 Am **Sonntag, 13. Dezember 2026, 05:00:01** schlug die Prüfung fehl:
 
@@ -125,13 +131,16 @@ WARN: kein MeshCentral Zertifikat gefunden
 Failed to start meshcentral-cert-check.service
 ```
 
-Der Grund ist eine **Kollision**: Neustart und Prüfung laufen zur selben
-Minute. Die Prüfung liest den Hash, bevor MeshCentral ihn geschrieben hat.
+Der Grund war eine **Kollision**: Neustart und Prüfung liefen zur selben
+Minute. Die Prüfung las den Hash, bevor MeshCentral ihn geschrieben hatte.
 
-Das passiert **jeden Sonntag**.
+**Behoben:** Der Neustart wurde auf 04:00 vorverlegt, die Prüfung wird
+zusätzlich um 05:05 per Cron erneut angestoßen. Damit liegen eine Stunde
+zwischen Neustart und Prüfung.
 
-**Lösung:** eine der beiden Zeiten verschieben. Die Prüfung auf 05:15,
-oder den Neustart auf 04:00.
+Der Fehlschlag war trotzdem ein **Designfehler**: „nicht prüfbar" wird
+als `exit 1` gemeldet und sieht aus wie „Zertifikat falsch". Siehe
+`entscheidungen/DECISIONS.md`, offene Fragen.
 
 ## Das Journal-Problem
 

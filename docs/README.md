@@ -5,6 +5,31 @@
 Core dokumentiert **den Server**: die Maschine, die Plattform, den Betrieb.
 Nicht die Anwendungen – die dokumentieren sich selbst.
 
+## Grundsätze
+
+Der OtterPi ist bewusst keine Spielwiese. Was hier gebaut wird, folgt
+sechs Regeln:
+
+1. **Wenig Komplexität.** Jeder zusätzliche Dienst erhöht Wartung,
+   Angriffsfläche und Fehlerquellen.
+2. **Keine unnötigen Hintergrunddienste.** Ein Dienst braucht einen
+   klaren Zweck – „technisch möglich" ist keiner.
+3. **SD-Karte schonen.** So wenig dauerhafte Schreiblast wie sinnvoll.
+4. **Keine Datenbank ohne Nutzen.** Kein Monitoring-System, keine
+   Historie ohne konkreten Anlass.
+5. **Wenige aussagekräftige Werte statt vieler Messwerte.** Ein Urteil
+   ist mehr wert als zehn Zahlen.
+6. **Snapshot vor Änderung.** Vor größeren Eingriffen gibt es einen
+   Rückfallpunkt.
+7. **Sparsam, aber nicht asketisch.** RAM, SD-Schreiblast und
+   Abhängigkeiten werden so klein wie möglich gehalten – aber nicht um
+   jeden Preis. Wenn der Nutzen den Aufwand rechtfertigt, ist auch eine
+   Abhängigkeit oder ein zusätzlicher Dienst in Ordnung. Die Frage lautet
+   nicht „geht es ohne?", sondern „lohnt es sich?".
+
+Daraus folgt auch die Abgrenzung: Core beschreibt den Server, nicht die
+Anwendungen. Was eine Anwendung intern tut, gehört in ihr Repo.
+
 ## Einstieg
 
 | Bereich | Inhalt |

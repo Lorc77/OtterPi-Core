@@ -64,6 +64,11 @@ Anwendungsinterna. Wie der Planner rechnet, wie der GEDCOM-Import
 funktioniert, welche API ein Dienst hat – das steht in den Projekt-Repos.
 Siehe `README.md`, Abschnitt „Nicht zuständig".
 
+## Leitgedanke
+
+> Der OtterPi soll Probleme erkennen und verständlich erklären – nicht
+> selbst zum Problem werden.
+
 ## Querverweise
 
 - Anschluss und Zugang: `server/anschluss-und-zugang.md`
