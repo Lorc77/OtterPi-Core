@@ -8,7 +8,7 @@ Nicht die Anwendungen – die dokumentieren sich selbst.
 ## Grundsätze
 
 Der OtterPi ist bewusst keine Spielwiese. Was hier gebaut wird, folgt
-sechs Regeln:
+folgenden Regeln:
 
 1. **Wenig Komplexität.** Jeder zusätzliche Dienst erhöht Wartung,
    Angriffsfläche und Fehlerquellen.
@@ -35,14 +35,14 @@ Anwendungen. Was eine Anwendung intern tut, gehört in ihr Repo.
 | Bereich | Inhalt |
 |---|---|
 | `registry/` | **Das Register** – Knoten, Geräte, Dienste. Die Quelle der Wahrheit. |
-| `server/` | Hardware, Betriebssystem, Netzwerk, Speicher |
-| `plattform/` | Was selbst gebaut wurde: Lüfter, Statusseite, Portal, Zertifikate |
-| `betrieb/` | Deployment, Backup, Recovery, Sicherheit, Wartung |
+| `server/` | Die Maschine: Hardware, System, Netzwerk, Anbindung |
+| `plattform/` | Die Dienste: Lüfter, Portal, Statusseite, MeshCentral, Zertifikate |
+| `betrieb/` | Der Betrieb: Deployment, Backup, Recovery, Sicherheit, Wartung |
 | `entscheidungen/` | Warum etwas so ist (ADRs) |
 | `vorfaelle/` | Was schiefging und was daraus folgte |
 | `archiv/` | Die alte Dokumentation (01–26), unverändert |
 
-## Werkzeuge
+## Register-Werkzeuge
 
 | Skript | Zweck |
 |---|---|

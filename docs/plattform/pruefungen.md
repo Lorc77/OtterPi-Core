@@ -55,6 +55,11 @@ Prozess nicht mit „gesund" verwechselt wird.
 
 - Alter der letzten Sicherung pro Ziel
 
+### Journal
+
+- Deckt das Journal mindestens `journal_min_days` (7) ab?
+  Weniger heißt: Die Historie ist zu kurz für eine Diagnose.
+
 ## Was bewusst nicht geprüft wird
 
 - **Historie** – keine Verläufe, keine Datenbank

@@ -15,7 +15,7 @@ Grundsätze und die Navigation durch die Dokumentation.
 | Pfad | Inhalt |
 |---|---|
 | `registry/` | Das Register – Knoten, Geräte, Dienste. Die Quelle der Wahrheit. |
-| `docs/` | Die Dokumentation, gegliedert nach `server/`, `plattform/`, `betrieb/`, `entscheidungen/`, `vorfaelle/` |
+| `docs/` | Die Dokumentation, gegliedert nach `server/`, `plattform/`, `betrieb/`, `entscheidungen/`, `vorfaelle/`, `archiv/` |
 | `src/` | Was deployt wird, und die Werkzeuge – siehe [`src/README.md`](src/README.md) |
 
 ## Werkzeuge

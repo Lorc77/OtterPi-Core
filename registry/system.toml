@@ -31,7 +31,7 @@ temp_crit        = 80
 disk_warn        = 75
 disk_crit        = 90
 load_warn        = 50
-load_crit        = 87
+load_crit        = 87.5
 journal_min_days = 7
 
 # ── Knoten ───────────────────────────────────────────────────────────
