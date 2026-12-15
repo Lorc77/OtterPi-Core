@@ -1,0 +1,83 @@
+# Prüfungen
+
+Der Katalog: was die neue Statusseite prüfen soll. Das ist die Vorlage
+für die Check-Engine – nicht die Implementierung.
+
+## Drei Zustände
+
+| | Bedeutung |
+|---|---|
+| 🟢 grün | geprüft, in Ordnung |
+| 🟡 gelb | läuft, tut aber nicht seine Arbeit – **oder** nicht prüfbar |
+| 🔴 rot | läuft nicht, oder geprüft und falsch |
+
+Gelb ist die interessante Farbe. Sie ist der Grund, warum ein laufender
+Prozess nicht mit „gesund" verwechselt wird.
+
+## Prüfgruppen
+
+### Dienst
+
+| Prüfung | Typ | Quelle |
+|---|---|---|
+| Unit aktiv | `systemctl is-active` | Register: `unit` |
+| Port lauscht | `ss` | Register: `port`, `bind` |
+| HTTP antwortet | `http` | Register: `health_url` |
+| Version | `version_file` | Register |
+| Heartbeat | `file_age`, `log_age`, `sqlite_max` | Register |
+| Journal-Fehler | `journalctl -p err` | Register: `journal_ignore` |
+
+### Netzwerk
+
+- Gateway erreichbar
+- DNS löst auf
+- Internet erreichbar
+- `eth0` up, `wlan0` erwartet down
+
+### Hardware
+
+- CPU-Temperatur (Schwellen aus `[thresholds]`)
+- `vcgencmd get_throttled`: Unterspannung, Drosselung, Temperatur-Limit
+- SD-Karte: Belegung, Inodes
+
+### Speicher
+
+- RAM, zram-Swap
+- Root-Dateisystem schreibbar
+
+### Sicherheit
+
+- Erwartete Ports offen
+- **Unerwartete** Listener → Warnung
+- Zertifikate gültig, Ablaufdatum
+
+### Backup
+
+- Alter der letzten Sicherung pro Ziel
+
+## Was bewusst nicht geprüft wird
+
+- **Historie** – keine Verläufe, keine Datenbank
+- **Top-Prozesse** – Momentaufnahme ohne Mehrwert für „ist etwas kaputt"
+- **Benachrichtigungen** – die Alarm-Engine läuft in den Projekten
+- **Volltext-Logs** – nur Zähler und die letzte Meldung
+
+## Prüftypen statt Shell
+
+Das Register beschreibt **was** geprüft wird, nicht **wie**:
+
+```
+heartbeat = "sqlite_max"
+heartbeat_target = "/var/lib/…/batches.sqlite3"
+max_age = "30m"
+```
+
+Die Engine kennt `file_age`, `log_age`, `sqlite_max`, `http`. Kein
+Kommando in der Konfiguration, keine Injection, keine unprüfbaren
+Sonderfälle.
+
+## Bezug
+
+- Register: `registry/services.toml`, `registry/system.toml`
+- Schwellen: `[thresholds]` in `system.toml`
+- Bestehende Seite: `plattform/statusseite.md`

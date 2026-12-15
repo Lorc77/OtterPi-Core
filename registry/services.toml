@@ -241,7 +241,7 @@ heartbeat_target = "/var/lib/loggerpi-otterpi/batches.sqlite3"
 max_age  = "30m"
 backup   = "backup.timer (03:30)"
 critical = true
-notes    = "Nimmt die Zustellung vom Logger entgegen: POST /api/v1/batches"
+notes    = "observer = UI, loggerpi = reiner API-Endpunkt (POST /api/v1/batches)"
 
 [services.loggerpi-observer]
 name     = "LoggerPi Observer"

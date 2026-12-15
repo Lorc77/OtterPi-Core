@@ -11,6 +11,7 @@ Kompatibel mit Python 3.9 (keine neueren Sprachfeatures).
 import json
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -233,6 +234,83 @@ def collect_timers():
     rc, out = run(["systemctl", "list-timers", "--all", "--no-legend", "--no-pager"])
     return [l.strip() for l in lines(out)]
 
+def collect_cron():
+    """Crontabs und Cron-Verzeichnisse. systemd-Timer stehen separat."""
+    result = {"user": [], "root": [], "files": []}
+    for label, cmd in (("user", ["crontab", "-l"]),
+                       ("root", ["crontab", "-l", "-u", "root"])):
+        rc, out = run(cmd)
+        result[label] = [l for l in lines(out) if not l.strip().startswith("#")]
+    if Path("/etc/crontab").exists():
+        result["files"].append({
+            "file": "/etc/crontab",
+            "content": [l for l in lines(read("/etc/crontab"))
+                        if not l.strip().startswith("#")],
+        })
+    d = Path("/etc/cron.d")
+    if d.is_dir():
+        for f in sorted(d.iterdir()):
+            if f.is_file():
+                result["files"].append({
+                    "file": str(f),
+                    "content": [l for l in lines(read(str(f)))
+                                if not l.strip().startswith("#")],
+                })
+    for sub in ("hourly", "daily", "weekly", "monthly"):
+        d = Path("/etc/cron." + sub)
+        if d.is_dir():
+            result["files"].append({
+                "file": str(d),
+                "content": sorted(p.name for p in d.iterdir() if p.is_file()),
+            })
+    return result
+
+DOMAIN_TYPES = {0: "whitelist", 1: "blacklist",
+                2: "regex_whitelist", 3: "regex_blacklist"}
+
+def collect_pihole():
+    """Pi-hole-Blocklisten, eigene Regeln und lokale DNS-Einträge."""
+    db = "/etc/pihole/gravity.db"
+    if not Path(db).exists():
+        return None
+    result = {"database": db, "adlists": [], "domainlist": [],
+              "gravity_count": None, "local_dns": []}
+    try:
+        con = sqlite3.connect("file:" + db + "?mode=ro", uri=True)
+        con.row_factory = sqlite3.Row
+        cur = con.cursor()
+        for row in cur.execute("SELECT id, address, enabled, comment "
+                               "FROM adlist ORDER BY id"):
+            result["adlists"].append({
+                "id": row["id"],
+                "address": row["address"],
+                "enabled": bool(row["enabled"]),
+                "comment": row["comment"],
+            })
+        for row in cur.execute("SELECT type, domain, enabled, comment "
+                               "FROM domainlist ORDER BY type, domain"):
+            result["domainlist"].append({
+                "type": DOMAIN_TYPES.get(row["type"], str(row["type"])),
+                "domain": row["domain"],
+                "enabled": bool(row["enabled"]),
+                "comment": row["comment"],
+            })
+        try:
+            result["gravity_count"] = cur.execute(
+                "SELECT COUNT(*) FROM gravity").fetchone()[0]
+        except sqlite3.Error:
+            pass
+        con.close()
+    except sqlite3.Error as exc:
+        result["error"] = str(exc)
+    hosts = "/etc/pihole/hosts/custom.list"
+    if Path(hosts).exists():
+        for line in lines(read(hosts)):
+            parts = line.split()
+            if len(parts) >= 2 and not line.strip().startswith("#"):
+                result["local_dns"].append({"ip": parts[0], "host": parts[1]})
+    return result
+
 def collect_repos():
     result = []
     if Path("/etc/apt/sources.list").exists():
@@ -267,6 +345,8 @@ def main():
         "versions": collect_versions(),
         "databases": collect_databases(),
         "timers": collect_timers(),
+        "cron": collect_cron(),
+        "pihole": collect_pihole(),
         "repos": collect_repos(),
         "manual_packages": sorted(lines(run(["apt-mark", "showmanual"])[1])),
         "failed_units": lines(run(["systemctl", "--failed", "--no-legend",
