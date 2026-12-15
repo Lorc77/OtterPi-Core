@@ -14,6 +14,52 @@ MeshCentral läuft dahinter und hat sein eigenes Zertifikat. Verwendet es
 weiterhin das alte, bekommen Agenten Verbindungsprobleme – sie erwarten
 das Zertifikat, das sie von außen sehen.
 
+## Die Zertifikate auf dem Otter
+
+Elf einzelne Zertifikate, alle ECDSA, alle mit genau einem Namen:
+
+| Zertifikat | Ablauf |
+|---|---|
+| `status.makki.route64.de` | 2027-01-30 |
+| `loggerpi.makki.route64.de` | 2027-02-15 |
+| `zoology.makki.route64.de` | 2027-02-15 |
+| `smarthome.makki.route64.de` | 2027-02-21 |
+| `blast.makki.route64.de` | 2027-02-24 |
+| `mesh.makki.route64.de` | 2027-02-25 |
+| `observer.makki.route64.de` | 2027-02-25 |
+| `hopfgarten.makki.route64.de` | 2027-03-01 |
+| `makki.route64.de` | 2027-03-04 |
+| `foodster.makki.route64.de` | 2027-03-08 |
+| `decalendar.makki.route64.de` | 2027-03-14 |
+
+Stand: Dezember 2026. `certbot renew --dry-run`: 11× success.
+
+**Kein Zertifikat für `pihole`** – der Vhost läuft nur auf Port 80.
+**Kein Zertifikat für `cert.makki.route64.de`** – der Endpunkt liegt auf
+dem CDN.
+
+### Ein Zertifikat pro Name
+
+Elf einzelne Zertifikate statt einem mit elf Namen:
+
+- **Vorteil:** Ein Fehler bei der Erneuerung betrifft nur einen Dienst.
+- **Vorteil:** Gestaffelte Ablaufdaten – keine Erneuerungswelle.
+- **Nachteil:** Elf Konfigurationen, elf Renewals, elf Fehlerquellen.
+
+Ein Wildcard auf dem Otter wäre einfacher, bräuchte aber
+DNS-01-Validierung – also API-Zugriff auf die DNS-Zone. Bewusst nicht
+der Weg.
+
+### Asymmetrie zum CDN
+
+| | Zertifikate |
+|---|---|
+| CDN | **1** Wildcard (`*.makki.route64.de`) |
+| Otter | **11** Einzelzertifikate |
+
+Der Client sieht das eine Wildcard des CDN. Die elf Zertifikate auf dem
+Otter gelten für die Strecke CDN → Otter und für direkte IPv6-Zugriffe.
+
 ## Die Lösung: certUrl
 
 MeshCentral lädt sein Web-Zertifikat beim Start von einem externen Endpunkt:
@@ -105,13 +151,6 @@ das Journal den ganzen Boot abdecken – es fehlen aber 28 Stunden.
 
 Entweder ist die Einstellung nicht aktiv, oder es wurde manuell
 aufgeräumt. **Offene Frage.**
-
-## Was fehlt
-
-**Das Skript ist nicht im Repo.** `/usr/local/sbin/check-mesh-cert.sh`
-existiert produktiv – samt `.backup` und `.bak-v2.0` – aber im
-Repository liegt es nicht. Damit ist die wichtigste Zertifikatslogik
-unversioniert.
 
 ## Offene Fragen
 

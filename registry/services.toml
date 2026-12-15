@@ -137,6 +137,19 @@ heartbeat = "file_age"
 heartbeat_target = "/run/otterpi/fan-rpm"
 max_age  = "2m"
 
+[services.certbot]
+name     = "Let's Encrypt"
+group    = "plattform"
+kind     = "job"
+access   = "lan"
+node     = "otterpi"
+unit     = "certbot.service"
+timer    = "certbot.timer"
+path     = "/etc/letsencrypt"
+schedule = "zweimal täglich"
+critical = true
+notes    = "11 Einzelzertifikate; Erneuerung bei 30 Tagen Restlaufzeit"
+
 # ══ Betrieb (Sicherung und Archivierung) ═════════════════════════════
 
 [services.backup-loggerpi]
