@@ -112,6 +112,15 @@ systemctl list-timers
 Danach: Dashboard öffnen, DNS testen, MeshCentral testen,
 Agent-Verbindung prüfen.
 
+## Aufräumen
+
+**`sites-available/` sauber halten.** Alte Fassungen gehören nach
+`sites-available/backups/`, nicht neben die aktiven Vhosts. Sie werden
+zwar nicht geladen, machen die Liste aber unlesbar.
+
+Dasselbe gilt für Skripte in `/usr/local/sbin/`: eine Fassung, keine
+`.bak`-Dateien daneben.
+
 ## Änderungsprinzip
 
 1. Ausgangszustand dokumentieren

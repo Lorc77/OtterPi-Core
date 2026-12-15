@@ -263,6 +263,52 @@ nicht mehr gültig.
 
 ---
 
+## ADR-016 · GUI bleibt bis auf weiteres auf beiden Knoten installiert
+
+**Status:** entschieden · 2026-12-15
+
+**Kontext:** Beide Knoten sind ohne Monitor nutzbar. Der einzige
+Fernzugang ist SSH (Otter) bzw. MeshCentral (beide). Fällt beides aus,
+gibt es keinen Weg mehr hinein.
+
+**Entscheidung:** Desktop und Display-Manager bleiben installiert –
+als **letzter Zugangsweg** mit Monitor und Tastatur.
+
+**Konsequenzen:** Mehr Pakete, mehr laufende Dienste, mehr
+Angriffsfläche. Bewusst akzeptiert: Der Wert eines physischen
+Rettungswegs ist höher.
+
+---
+
+## ADR-017 · Journal persistent statt volatile
+
+**Status:** entschieden · 2026-12-15
+
+**Kontext:** Raspberry Pi OS liefert
+`/usr/lib/systemd/journald.conf.d/40-rpi-volatile-storage.conf` mit
+`Storage=volatile` – das Journal liegt im RAM und ist nach jedem Reboot
+weg. Auf dem Otter bedeutete das: 11 Stunden Historie, und bis zu 92 MB
+RAM belegt.
+
+**Entscheidung:** Override in `/etc/systemd/journald.conf.d/99-otterpi.conf`
+mit `Storage=persistent`, `SystemMaxUse=100M`. Der Logger bleibt, wie er
+ist – dort ist es bereits persistent.
+
+**Alternativen:** Volatile lassen. Verworfen, weil eine Diagnose ohne
+Historie nur den aktuellen Boot kennt – und weil das Journal im RAM
+Speicher kostet, den die Dienste brauchen.
+
+**Konsequenzen:** Rund 11 MB Schreiblast pro Tag auf der SD-Karte
+(~4 GB/Jahr). Dafür etwa neun Tage Historie und bis zu 92 MB freier RAM.
+Die Paket-Datei in `/usr/lib` bleibt unangetastet und kommt bei Updates
+zurück – der Override in `/etc` gewinnt trotzdem.
+
+**Wichtig:** Der Override heißt `zz-otterpi.conf`, nicht `99-…`.
+`syslog.conf` sortiert alphabetisch **nach** `99-`, aber **vor** `zz-`.
+Mit `99-` hätte `ForwardToSyslog=yes` gewonnen.
+
+---
+
 # Offene Fragen
 
 Noch keine Entscheidung. Gehören in die Inbox oder auf die Agenda.

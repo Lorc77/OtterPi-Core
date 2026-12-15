@@ -44,6 +44,13 @@ def read(path, limit=200000):
 def lines(text):
     return [l for l in text.splitlines() if l.strip()]
 
+SECRET_RE = re.compile(r"(token|key|password|passwd|secret)=([^&\s\"']+)",
+                       re.IGNORECASE)
+
+def redact(text):
+    """Secrets in Kommandozeilen unkenntlich machen."""
+    return SECRET_RE.sub(r"\1=REDACTED", text)
+
 def walk_depth(base, max_depth=3):
     """os.walk mit Tiefenbegrenzung und ohne node_modules/.git."""
     b = Path(base)
@@ -237,14 +244,14 @@ def collect_timers():
 def collect_cron():
     """Crontabs und Cron-Verzeichnisse. systemd-Timer stehen separat."""
     result = {"user": [], "root": [], "files": []}
-    for label, cmd in (("user", ["crontab", "-l"]),
-                       ("root", ["crontab", "-l", "-u", "root"])):
-        rc, out = run(cmd)
+    user = os.environ.get("SUDO_USER") or os.environ.get("USER") or "root"
+    for label, who in (("user", user), ("root", "root")):
+        rc, out = run(["crontab", "-l", "-u", who])
         result[label] = [l for l in lines(out) if not l.strip().startswith("#")]
     if Path("/etc/crontab").exists():
         result["files"].append({
             "file": "/etc/crontab",
-            "content": [l for l in lines(read("/etc/crontab"))
+            "content": [redact(l) for l in lines(read("/etc/crontab"))
                         if not l.strip().startswith("#")],
         })
     d = Path("/etc/cron.d")
@@ -253,7 +260,7 @@ def collect_cron():
             if f.is_file():
                 result["files"].append({
                     "file": str(f),
-                    "content": [l for l in lines(read(str(f)))
+                    "content": [redact(l) for l in lines(read(str(f)))
                                 if not l.strip().startswith("#")],
                 })
     for sub in ("hourly", "daily", "weekly", "monthly"):
