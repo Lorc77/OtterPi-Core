@@ -312,13 +312,39 @@ Mit `99-` hätte `ForwardToSyslog=yes` gewonnen.
 
 ---
 
+## ADR-018 · Das System-Node bleibt installiert
+
+**Status:** entschieden · 2026-12-15
+
+**Kontext:** Debian Trixie liefert Node 20.19.2 als Paket. MeshCentral
+braucht Node 24, das parallel unter `/opt/node-v24.22.1` liegt. Die
+Frage: Soll das System-Node weg?
+
+**Entscheidung:** Es bleibt. Beide Nodes existieren nebeneinander, mit
+klarer Zuständigkeit: `/usr/bin/node` für Debian-Pakete,
+`/opt/node-current` für MeshCentral.
+
+**Alternativen:**
+- *Entfernen* – würde 154 Pakete mitnehmen (`npm`, `handlebars`,
+  `terser`, `webpack`, `eslint` und den ganzen `node-*`-Baum).
+  Verworfen: 50 MB Gewinn gegen ein echtes Risiko.
+- *Node 24 über `/usr/bin/node` legen* – verworfen: Die Debian-Pakete
+  sind gegen Node 20 gebaut, und `apt` überschreibt den Symlink bei
+  jedem Update.
+
+**Konsequenzen:** Rund 50–100 MB bleiben belegt. In der Shell zeigen
+`node` und `npm` auf Node 20 – für MeshCentral ist immer
+`PATH=/opt/node-current/bin:$PATH` nötig. Das steht in
+`plattform/meshcentral.md`.
+
+---
+
 # Offene Fragen
 
 Noch keine Entscheidung. Gehören in die Inbox oder auf die Agenda.
 
 | Frage | Stand |
 |---|---|
-| **MeshCentral 1.3.1 → 1.3.2?** | Änderungen noch nicht geprüft |
 | **ipv64: Relay zu IPv6? UDP oder nur TCP?** | nicht recherchiert |
 | **Warum `certUrl`, wenn der CDN terminiert?** | Mechanik klar, Notwendigkeit nicht |
 | **Pi-hole DNSSEC – warum deaktiviert?** | Grund nicht festgehalten |

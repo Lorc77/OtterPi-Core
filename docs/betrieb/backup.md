@@ -65,6 +65,12 @@ Produktivdaten und Backup gleichzeitig weg.
 Das ist die größte Lücke im Backup-Konzept: Der komplexeste Dienst hat
 als einziger kein externes Ziel.
 
+**Alles in `meshcentral-data/` muss für `meshcentral` lesbar sein.** Ein
+manuell abgelegtes Backup mit falschen Rechten lässt den AutoBackup
+scheitern – am 5. August 2026 passiert (`config.json.backup-2026-08-04`,
+EACCES). Der Fehler landet in `mesherrors.txt`, nicht im Journal. Wer
+dort nicht nachsieht, merkt es nie.
+
 ## Was nicht gesichert wird
 
 - **Konfigurationen** – `/etc/nginx/`, `/etc/systemd/system/`,
