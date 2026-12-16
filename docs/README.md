@@ -34,6 +34,7 @@ Anwendungen. Was eine Anwendung intern tut, gehört in ihr Repo.
 
 | Bereich | Inhalt |
 |---|---|
+| `TODO.md` | **Der Fahrplan** – was ansteht, wie dringend, wie nützlich, zum Abkreuzen |
 | `registry/` | **Das Register** – Knoten, Geräte, Dienste. Die Quelle der Wahrheit. |
 | `server/` | Die Maschine: Hardware, System, RAM, Netzwerk, Anbindung |
 | `plattform/` | Die Dienste: Lüfter, Portal, Statusseite, MeshCentral, Zertifikate |
