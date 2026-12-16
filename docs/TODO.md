@@ -156,6 +156,11 @@ Stand: 2026-12-16
 - [ ] nginx-Vhost zum Testen
 - [ ] `makki.route64.de` umbiegen
 - [ ] Alte `index.html` als `.bak` behalten
+- [x] Statics ins Repo (`src/gateway/static/`)
+- [x] Zoology als statische Datei im Repo
+- [ ] nginx-Vhost Zoology auf `static/` zeigen lassen
+- [ ] `/var/www/makki/` auflösen
+- [ ] `src/index/` aufräumen (nach dem Umstieg)
 
 ---
 

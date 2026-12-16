@@ -10,18 +10,29 @@ Es gibt (noch) kein automatisches Deployment für sie.
 | Repo | Produktion |
 |---|---|
 | `dashboard/status.cgi` | `/var/www/status/cgi-bin/status.cgi` |
-| `index/index.html` | `/var/www/makki/index.html` |
-| `index/favicon.svg` | `/var/www/makki/favicon.svg` |
-| `index/otter2.png` | `/var/www/makki/otter2.png` |
-| `index/meshcentral-favicon.png` | `/var/www/makki/` |
-| `index/pihole-favicon.png` | `/var/www/makki/` |
-| `index/thingspeak-favicon.png` | `/var/www/makki/` |
-| `index/weatherhub-favicon.png` | `/var/www/makki/` |
 | `systemd/pi-fan.service` | `/etc/systemd/system/pi-fan.service` |
 | `systemd/fan-rpm.service` | `/etc/systemd/system/fan-rpm.service` |
 | `utilities/check-mesh-cert.sh` | `/usr/local/sbin/check-mesh-cert.sh` |
 | `utilities/fan_control.py` | `/usr/local/lib/otterpi/fan_control.py` |
 | `utilities/fan_rpm.py` | `/usr/local/lib/otterpi/fan_rpm.py` |
+
+## Gateway
+
+`src/gateway/` wird als Ganzes deployt — nach `/opt/otterpi-gateway/`.
+Der Dienst liest das Register aus `/opt/otterpi-gateway/registry/` und
+liefert `otter2.png` und `favicon.svg` selbst aus `static/` aus.
+
+| Repo | Produktion |
+|---|---|
+| `gateway/` | `/opt/otterpi-gateway/src/gateway/` |
+| `registry/` | `/opt/otterpi-gateway/registry/` |
+
+Zoology (`static/zoology.html`) wird von **nginx** ausgeliefert, nicht
+vom Dienst. Der Vhost zeigt auf
+`/opt/otterpi-gateway/src/gateway/static/`.
+
+`src/index/` wird nicht mehr deployt. Die alte `index.html` bleibt als
+Referenz im Repo, bis das Gateway live ist.
 
 ## Werkzeuge
 
@@ -39,9 +50,9 @@ Diese Dateien werden **nicht** deployt. Sie laufen aus dem Repo heraus.
 
 | Datei | Frage |
 |---|---|
-| `index/index_old.html` | alte Portal-Fassung – wird sie noch gebraucht? |
-| `index/zoology-index.html` | liefert der `zoology`-Vhost diese Datei? |
+| `index/index.html` | alte Portal-Fassung – bleibt als Referenz, bis das Gateway live ist |
 | `index/otter1.png` | wird nirgends referenziert |
+| `index/*-favicon.png` | nur von der alten `index.html` referenziert |
 | `dashboard/otter2.png` | wird vom CGI verwendet? |
 
 ## Prüfen, ob Repo und Produktion übereinstimmen

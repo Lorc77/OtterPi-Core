@@ -30,6 +30,14 @@ LOG = logging.getLogger("gateway")
 INTERVAL = 30
 HISTORY = 100
 
+STATIC = Path(__file__).resolve().parent / "static"
+MIME = {
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".ico": "image/x-icon",
+    ".css": "text/css; charset=utf-8",
+}
+
 class State:
     """Register, Pruefergebnisse und Zustandswechsel im Speicher."""
 
@@ -83,7 +91,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path not in ("/", "/index.html"):
-            self.send_error(404)
+            self.serve_static()
             return
         try:
             data, results = self.state.snapshot()
@@ -99,6 +107,21 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def serve_static(self):
+        name = self.path.split("?", 1)[0].lstrip("/")
+        path = (STATIC / name).resolve()
+        if STATIC.resolve() not in path.parents or not path.is_file():
+            self.send_error(404)
+            return
+        body = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type",
+                         MIME.get(path.suffix, "application/octet-stream"))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "public, max-age=3600")
         self.end_headers()
         self.wfile.write(body)
 
