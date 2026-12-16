@@ -69,7 +69,7 @@ Stand: 2026-12-16
 ## Register und Werkzeuge
 
 - [x] `registry/services.toml` – 25 Dienste
-- [x] `registry/system.toml` – 2 Knoten, 9 Geräte, Schwellen, Gruppen
+- [x] `registry/system.toml` – 2 Knoten, 8 Geräte, Schwellen, Gruppen
 - [x] `src/utilities/inventory.py` – Bestandsaufnahme
 - [x] Cronjobs erfassen
 - [x] Pi-hole-Blocklisten und lokale DNS-Einträge erfassen
