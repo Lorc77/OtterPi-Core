@@ -24,20 +24,29 @@ from validate_registry import load_registry
 TIMEOUT = 5
 HARD = ("unit", "timer", "port", "http")
 
+
 def run(cmd, timeout=TIMEOUT):
     try:
-        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                           timeout=timeout, universal_newlines=True)
+        p = subprocess.run(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=timeout,
+            text=True,
+        )
         return p.returncode, p.stdout
     except (OSError, subprocess.SubprocessError):
         return 127, ""
 
+
 def lines(text):
-    return [l for l in text.splitlines() if l.strip()]
+    return [line for line in text.splitlines() if line.strip()]
+
 
 def parse_age(s):
     units = {"s": 1, "m": 60, "h": 3600, "d": 86400}
     return int(s[:-1]) * units[s[-1]]
+
 
 def check_unit(svc):
     unit = svc.get("unit")
@@ -47,6 +56,7 @@ def check_unit(svc):
     state = out.strip()
     return {"ok": state == "active", "state": state}
 
+
 def check_result(svc):
     unit = svc.get("unit")
     if not unit:
@@ -55,6 +65,7 @@ def check_result(svc):
     result = out.strip()
     return {"ok": result == "success", "result": result}
 
+
 def check_timer(svc):
     timer = svc.get("timer")
     if not timer:
@@ -62,6 +73,7 @@ def check_timer(svc):
     rc, out = run(["systemctl", "is-active", timer])
     state = out.strip()
     return {"ok": state == "active", "state": state}
+
 
 def check_port(svc):
     port = svc.get("port")
@@ -73,6 +85,7 @@ def check_port(svc):
         if len(parts) >= 4 and parts[3].endswith(":" + str(port)):
             return {"ok": True, "local": parts[3]}
     return {"ok": False}
+
 
 def bind_matches(bind, local):
     """Passt die erwartete Bind-Adresse zur tatsaechlichen?
@@ -88,27 +101,44 @@ def bind_matches(bind, local):
         return True
     return False
 
+
 def check_bind(svc):
     port = svc.get("port")
     bind = svc.get("bind")
     if not port or not bind:
         return None
     rc, out = run(["ss", "-ltnH"])
-    found = [l.split()[3] for l in lines(out)
-             if len(l.split()) >= 4 and l.split()[3].endswith(":" + str(port))]
+    found = [
+        l.split()[3]
+        for l in lines(out)
+        if len(l.split()) >= 4 and l.split()[3].endswith(":" + str(port))
+    ]
     if not found:
         return None  # check_port meldet das Fehlen bereits
     if any(bind_matches(bind, local) for local in found):
         return {"ok": True, "local": found[0]}
     return {"ok": False, "local": found[0], "expected": bind}
 
+
 def check_http(svc):
     url = svc.get("health_url")
     if not url:
         return None
-    rc, out = run(["curl", "-fsS", "-o", "/dev/null", "-w", "%{http_code}",
-                   "--max-time", "2", url])
+    rc, out = run(
+        [
+            "curl",
+            "-fsS",
+            "-o",
+            "/dev/null",
+            "-w",
+            "%{http_code}",
+            "--max-time",
+            "2",
+            url,
+        ]
+    )
     return {"ok": rc == 0, "code": out.strip()}
+
 
 def check_heartbeat(svc):
     kind = svc.get("heartbeat")
@@ -151,8 +181,10 @@ def check_heartbeat(svc):
 
     return {"ok": False, "reason": "unbekannter Typ: " + kind}
 
+
 _JOURNAL_CACHE = {}
 JOURNAL_TTL = 300
+
 
 def check_journal(svc):
     unit = svc.get("unit")
@@ -162,21 +194,28 @@ def check_journal(svc):
     cached = _JOURNAL_CACHE.get(unit)
     if cached and now - cached[0] < JOURNAL_TTL:
         return cached[1]
-    rc, out = run(["journalctl", "-u", unit, "-p", "err", "-b",
-                   "--no-pager", "-o", "cat"])
+    rc, out = run(
+        ["journalctl", "-u", unit, "-p", "err", "-b", "--no-pager", "-o", "cat"]
+    )
     ignore = svc.get("journal_ignore", [])
     errors = [l for l in lines(out) if not any(p in l for p in ignore)]
     result = {"ok": len(errors) == 0, "errors": len(errors)}
     _JOURNAL_CACHE[unit] = (now, result)
     return result
 
+
 def evaluate(svc):
     checks = {}
     unit_check = check_result if svc.get("kind") == "job" else check_unit
-    for name, fn in (("unit", unit_check), ("timer", check_timer),
-                     ("port", check_port), ("bind", check_bind),
-                     ("http", check_http), ("heartbeat", check_heartbeat),
-                     ("journal", check_journal)):
+    for name, fn in (
+        ("unit", unit_check),
+        ("timer", check_timer),
+        ("port", check_port),
+        ("bind", check_bind),
+        ("http", check_http),
+        ("heartbeat", check_heartbeat),
+        ("journal", check_journal),
+    ):
         result = fn(svc)
         if result is not None:
             checks[name] = result
@@ -191,6 +230,7 @@ def evaluate(svc):
 
     return {"state": "green", "checks": checks}
 
+
 def local_node(data):
     hostname = run(["hostname"])[1].strip()
     for name, node in data.get("nodes", {}).items():
@@ -198,14 +238,17 @@ def local_node(data):
             return name
     return None
 
+
 def check_all(registry_dir):
     data, _ = load_registry(Path(registry_dir))
     node = local_node(data)
-    services = {k: v for k, v in data.get("services", {}).items()
-                if v.get("node") == node}
+    services = {
+        k: v for k, v in data.get("services", {}).items() if v.get("node") == node
+    }
     with ThreadPoolExecutor(max_workers=8) as pool:
         results = dict(zip(services.keys(), pool.map(evaluate, services.values())))
     return results
+
 
 def main():
     registry_dir = Path(__file__).resolve().parent.parent.parent / "registry"
@@ -215,11 +258,11 @@ def main():
         print(json.dumps(results, indent=2, ensure_ascii=False))
         return 0
 
-    symbols = {"green": "gruen ", "yellow": "gelb  ", "red": "rot   ",
-               "grey": "grau  "}
+    symbols = {"green": "gruen ", "yellow": "gelb  ", "red": "rot   ", "grey": "grau  "}
     for name, res in sorted(results.items()):
         print("%-24s %s" % (name, symbols.get(res["state"], res["state"])))
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

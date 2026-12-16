@@ -27,11 +27,13 @@ ALIASES = {
 
 DB_SUFFIXES = (".sqlite3", ".sqlite", ".db")
 
+
 def find_node(nodes, hostname):
     for name, node in nodes.items():
         if node.get("host") == hostname:
             return name
     return None
+
 
 def expected_units(services, node_name, node):
     units = set()
@@ -41,6 +43,7 @@ def expected_units(services, node_name, node):
     for unit in node.get("system", {}).get("units", []):
         units.add(unit)
     return units
+
 
 def own_units(inventory):
     """Units aus /etc/systemd/system, ohne D-Bus-Aliase."""
@@ -52,8 +55,10 @@ def own_units(inventory):
         units.add(ALIASES.get(name, name))
     return units
 
+
 def running_units(inventory):
     return {u.get("unit") for u in inventory.get("units", []) if u.get("unit")}
+
 
 def extract_version(value):
     for line in value.splitlines():
@@ -63,6 +68,7 @@ def extract_version(value):
             return rest.strip().strip('"')
     return value.splitlines()[0].strip() if value else ""
 
+
 def path_status(value, paths):
     """ok | missing | skip (Elternverzeichnis nicht in der Inventur)."""
     parent = posixpath.dirname(value)
@@ -70,6 +76,7 @@ def path_status(value, paths):
         return "skip"
     names = {e.get("name") for e in paths[parent]}
     return "ok" if posixpath.basename(value) in names else "missing"
+
 
 def main():
     if len(sys.argv) < 2:
@@ -101,7 +108,9 @@ def main():
     orphans = sorted(own - expected)
     ghosts = sorted(expected - own - running)
 
-    versions = {v.get("path"): v.get("value", "") for v in inventory.get("versions", [])}
+    versions = {
+        v.get("path"): v.get("value", "") for v in inventory.get("versions", [])
+    }
     paths = inventory.get("paths", {})
     databases = {d.get("path") for d in inventory.get("databases", [])}
 
@@ -180,6 +189,7 @@ def main():
         return 1
     print("Ergebnis: Register passt zum System")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

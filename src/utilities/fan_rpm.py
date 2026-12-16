@@ -8,7 +8,6 @@ import time
 import gpiod
 from gpiod.line import Edge
 
-
 GPIO_CHIP = "/dev/gpiochip0"
 GPIO_LINE = 17
 
@@ -103,9 +102,7 @@ def main():
             write_rpm(rpm)
 
             print(
-                f"pulses={pulses} "
-                f"time={elapsed:.3f}s "
-                f"rpm={rpm:.0f}",
+                f"pulses={pulses} time={elapsed:.3f}s rpm={rpm:.0f}",
                 flush=True,
             )
 

@@ -31,24 +31,76 @@ DEVICE_REQUIRED = ("node", "type", "connection")
 SERVICE_REQUIRED = ("name", "group", "kind", "node")
 
 NODE_KEYS = {
-    "role", "host", "hw", "arch", "ram_mb", "swap", "os", "kernel",
-    "ip_lan", "ip_v6", "access", "critical", "cooling", "notes", "system",
+    "role",
+    "host",
+    "hw",
+    "arch",
+    "ram_mb",
+    "swap",
+    "os",
+    "kernel",
+    "ip_lan",
+    "ip_v6",
+    "access",
+    "critical",
+    "cooling",
+    "notes",
+    "system",
 }
 
 DEVICE_KEYS = {
-    "node", "type", "model", "connection", "address", "params", "role",
-    "interval", "stale_after", "security", "critical", "docs", "notes",
+    "node",
+    "type",
+    "model",
+    "connection",
+    "address",
+    "params",
+    "role",
+    "interval",
+    "stale_after",
+    "security",
+    "critical",
+    "docs",
+    "notes",
     "provider",
 }
 
 SERVICE_KEYS = {
-    "name", "icon", "subtitle", "group", "kind", "access", "node",
-    "buttons", "planned",
-    "unit", "timer", "port", "bind", "health_url", "version_file",
-    "heartbeat", "heartbeat_target", "max_age", "journal_ignore",
-    "vhosts", "repo", "path", "config", "data", "backup", "target",
-    "schedule", "script", "state", "depends_on", "critical", "notes", "docs",
+    "name",
+    "icon",
+    "subtitle",
+    "group",
+    "kind",
+    "access",
+    "node",
+    "buttons",
+    "planned",
+    "unit",
+    "timer",
+    "port",
+    "bind",
+    "health_url",
+    "version_file",
+    "heartbeat",
+    "heartbeat_target",
+    "max_age",
+    "journal_ignore",
+    "vhosts",
+    "repo",
+    "path",
+    "config",
+    "data",
+    "backup",
+    "target",
+    "schedule",
+    "script",
+    "state",
+    "depends_on",
+    "critical",
+    "notes",
+    "docs",
 }
+
 
 def load_registry(base):
     files = sorted(base.glob("*.toml"))
@@ -67,15 +119,18 @@ def load_registry(base):
             data[key] = value
     return data, files
 
+
 def check_required(kind, name, entry, required, errors):
     for field in required:
         if field not in entry:
             errors.append(kind + "." + name + ": Pflichtfeld '" + field + "' fehlt")
 
+
 def check_unknown(kind, name, entry, allowed, warnings):
     for field in entry:
         if field not in allowed:
             warnings.append(kind + "." + name + ": unbekanntes Feld '" + field + "'")
+
 
 def main():
     base = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("registry")
@@ -96,8 +151,7 @@ def main():
     for name, group in groups.items():
         check_unknown("groups", name, group, GROUP_KEYS, warnings)
         if group.get("tier") not in TIERS:
-            errors.append(
-                "groups." + name + ": tier muss 'gateway' oder 'system' sein")
+            errors.append("groups." + name + ": tier muss 'gateway' oder 'system' sein")
 
     for name, node in nodes.items():
         check_required("nodes", name, node, NODE_REQUIRED, errors)
@@ -147,7 +201,9 @@ def main():
 
     print("OtterPi-Core · Register-Validierung")
     print("-" * 42)
-    print("Dateien:  " + str(len(files)) + " (" + ", ".join(f.name for f in files) + ")")
+    print(
+        "Dateien:  " + str(len(files)) + " (" + ", ".join(f.name for f in files) + ")"
+    )
     print()
     print("Knoten:   " + str(len(nodes)))
     print("Geräte:   " + str(len(devices)))
@@ -168,6 +224,7 @@ def main():
             print("  ! " + item)
 
     return 1 if errors else 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

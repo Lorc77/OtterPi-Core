@@ -21,17 +21,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utilities"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from validate_registry import load_registry
 from checks import check_all
 from render import render
+from validate_registry import load_registry
 
 VERSION_FILE = Path(__file__).resolve().parent.parent.parent / "VERSION"
+
 
 def read_version():
     try:
         return VERSION_FILE.read_text(encoding="utf-8").strip()
     except OSError:
         return "dev"
+
 
 LOG = logging.getLogger("gateway")
 
@@ -45,6 +47,7 @@ MIME = {
     ".ico": "image/x-icon",
     ".css": "text/css; charset=utf-8",
 }
+
 
 class State:
     """Register, Pruefergebnisse und Zustandswechsel im Speicher."""
@@ -70,8 +73,9 @@ class State:
             if self.data is None or mtime != self.mtime:
                 self.data, _ = load_registry(self.registry_dir)
                 self.mtime = mtime
-                LOG.info("Register geladen (%d Dienste)",
-                         len(self.data.get("services", {})))
+                LOG.info(
+                    "Register geladen (%d Dienste)", len(self.data.get("services", {}))
+                )
 
         results = check_all(self.registry_dir)
 
@@ -87,6 +91,7 @@ class State:
         with self.lock:
             return self.data, dict(self.results)
 
+
 def checker(state, interval):
     while True:
         try:
@@ -94,6 +99,7 @@ def checker(state, interval):
         except Exception:
             LOG.exception("Pruefzyklus fehlgeschlagen")
         time.sleep(interval)
+
 
 class Handler(BaseHTTPRequestHandler):
     state: State
@@ -104,9 +110,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             data, results = self.state.snapshot()
-            html = render(registry_dir=self.state.registry_dir,
-                          results=results, data=data,
-                          version=self.state.version)
+            html = render(
+                registry_dir=self.state.registry_dir,
+                results=results,
+                data=data,
+                version=self.state.version,
+            )
         except Exception:
             LOG.exception("Rendern fehlgeschlagen")
             self.send_error(500)
@@ -133,8 +142,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         body = path.read_bytes()
         self.send_response(200)
-        self.send_header("Content-Type",
-                         MIME.get(path.suffix, "application/octet-stream"))
+        self.send_header(
+            "Content-Type", MIME.get(path.suffix, "application/octet-stream")
+        )
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "public, max-age=3600")
         self.end_headers()
@@ -142,6 +152,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, format, *args):
         LOG.debug("%s - %s", self.address_string(), format % args)
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -156,14 +167,16 @@ def main():
         format="%(asctime)s %(levelname)s %(message)s",
     )
 
-    registry_dir = Path(args.registry) if args.registry else (
-        Path(__file__).resolve().parent.parent.parent / "registry")
+    registry_dir = (
+        Path(args.registry)
+        if args.registry
+        else (Path(__file__).resolve().parent.parent.parent / "registry")
+    )
 
     state = State(registry_dir)
     state.refresh()
 
-    threading.Thread(target=checker, args=(state, args.interval),
-                     daemon=True).start()
+    threading.Thread(target=checker, args=(state, args.interval), daemon=True).start()
 
     Handler.state = state
     server = ThreadingHTTPServer((args.host, args.port), Handler)
@@ -175,6 +188,7 @@ def main():
     finally:
         server.server_close()
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

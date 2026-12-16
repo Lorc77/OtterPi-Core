@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 
 import os
-import time
 import signal
+import time
 
 PWMCHIP = "/sys/class/pwm/pwmchip0"
 PWM = f"{PWMCHIP}/pwm0"
 
-PERIOD = 40000          # 25 kHz
-INTERVAL = 5            # Temperaturprüfung alle 5 s
-HYSTERESIS = 3          # °C
+PERIOD = 40000  # 25 kHz
+INTERVAL = 5  # Temperaturprüfung alle 5 s
+HYSTERESIS = 3  # °C
 
 STEPS = (
     (50, 20),
@@ -23,12 +23,14 @@ STEPS = (
     (90, 100),
 )
 
+
 def handle_signal(signum, frame):
     raise SystemExit(0)
 
 
 signal.signal(signal.SIGTERM, handle_signal)
 signal.signal(signal.SIGINT, handle_signal)
+
 
 def write(path, value):
     with open(path, "w") as f:

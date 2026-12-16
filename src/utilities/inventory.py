@@ -20,6 +20,7 @@ from pathlib import Path
 TIMEOUT = 15
 SKIP_DIRS = {"node_modules", ".git", "__pycache__", "venv", ".venv", "site-packages"}
 
+
 def run(cmd, timeout=TIMEOUT):
     """Kommando ausfuehren, (rc, stdout) zurueckgeben. Nie eine Exception."""
     try:
@@ -34,6 +35,7 @@ def run(cmd, timeout=TIMEOUT):
     except (OSError, subprocess.SubprocessError):
         return 127, ""
 
+
 def read(path, limit=200000):
     try:
         with open(str(path), "r", errors="replace") as f:
@@ -41,15 +43,20 @@ def read(path, limit=200000):
     except OSError:
         return ""
 
+
 def lines(text):
     return [l for l in text.splitlines() if l.strip()]
 
-SECRET_RE = re.compile(r"(token|key|password|passwd|secret)=([^&\s\"']+)",
-                       re.IGNORECASE)
+
+SECRET_RE = re.compile(
+    r"(token|key|password|passwd|secret)=([^&\s\"']+)", re.IGNORECASE
+)
+
 
 def redact(text):
     """Secrets in Kommandozeilen unkenntlich machen."""
     return SECRET_RE.sub(r"\1=REDACTED", text)
+
 
 def walk_depth(base, max_depth=3):
     """os.walk mit Tiefenbegrenzung und ohne node_modules/.git."""
@@ -64,6 +71,7 @@ def walk_depth(base, max_depth=3):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         yield Path(root), dirs, files
 
+
 def uid_names():
     """UID -> Benutzername aus /etc/passwd (pwd-Modul gibt es nur auf Unix)."""
     m = {}
@@ -75,6 +83,7 @@ def uid_names():
             except ValueError:
                 pass
     return m
+
 
 def collect_system():
     info = {}
@@ -103,22 +112,35 @@ def collect_system():
     info["journal_disk_usage"] = run(["journalctl", "--disk-usage"])[1].strip()
     return info
 
+
 def collect_units():
-    rc, out = run(["systemctl", "list-units", "--type=service", "--state=running",
-                   "--no-legend", "--no-pager", "--plain"])
+    rc, out = run(
+        [
+            "systemctl",
+            "list-units",
+            "--type=service",
+            "--state=running",
+            "--no-legend",
+            "--no-pager",
+            "--plain",
+        ]
+    )
     units = []
     for line in lines(out):
         parts = line.split(None, 4)
         if len(parts) < 5:
             continue
-        units.append({
-            "unit": parts[0],
-            "active": parts[2],
-            "sub": parts[3],
-            "description": parts[4],
-        })
-    rc, out = run(["systemctl", "list-unit-files", "--type=service",
-                   "--no-legend", "--no-pager"])
+        units.append(
+            {
+                "unit": parts[0],
+                "active": parts[2],
+                "sub": parts[3],
+                "description": parts[4],
+            }
+        )
+    rc, out = run(
+        ["systemctl", "list-unit-files", "--type=service", "--no-legend", "--no-pager"]
+    )
     state = {}
     for line in lines(out):
         parts = line.split()
@@ -128,14 +150,22 @@ def collect_units():
         u["enabled"] = state.get(u["unit"], "?")
     return units
 
+
 def unit_summary(text):
     out = {}
-    for key in ("Description", "ExecStart", "WorkingDirectory",
-                "EnvironmentFile", "User", "Group"):
+    for key in (
+        "Description",
+        "ExecStart",
+        "WorkingDirectory",
+        "EnvironmentFile",
+        "User",
+        "Group",
+    ):
         m = re.search(r"^" + key + r"\s*=\s*(.+)$", text, re.MULTILINE)
         if m:
             out[key.lower()] = m.group(1).strip()
     return out
+
 
 def collect_custom_units():
     d = Path("/etc/systemd/system")
@@ -144,6 +174,7 @@ def collect_custom_units():
         for p in sorted(d.glob("*.service")):
             result.append({"unit": p.name, "summary": unit_summary(read(str(p)))})
     return result
+
 
 def collect_ports():
     rc, out = run(["ss", "-tulpn"])
@@ -154,12 +185,15 @@ def collect_ports():
         parts = line.split()
         if len(parts) < 5:
             continue
-        ports.append({
-            "proto": parts[0],
-            "local": parts[4],
-            "process": parts[6] if len(parts) > 6 else "",
-        })
+        ports.append(
+            {
+                "proto": parts[0],
+                "local": parts[4],
+                "process": parts[6] if len(parts) > 6 else "",
+            }
+        )
     return ports
+
 
 def collect_nginx():
     result = {"available": [], "enabled": [], "vhosts": []}
@@ -174,13 +208,16 @@ def collect_nginx():
             names = re.findall(r"server_name\s+([^;]+);", text)
             listens = re.findall(r"listen\s+([^;]+);", text)
             proxies = re.findall(r"proxy_pass\s+([^;]+);", text)
-            result["vhosts"].append({
-                "file": p.name,
-                "server_names": [n.strip() for g in names for n in g.split()],
-                "listen": [l.strip() for l in listens],
-                "proxy_pass": [x.strip() for x in proxies],
-            })
+            result["vhosts"].append(
+                {
+                    "file": p.name,
+                    "server_names": [n.strip() for g in names for n in g.split()],
+                    "listen": [l.strip() for l in listens],
+                    "proxy_pass": [x.strip() for x in proxies],
+                }
+            )
     return result
+
 
 def collect_paths():
     names = uid_names()
@@ -199,14 +236,17 @@ def collect_paths():
                 st = p.stat()
             except OSError:
                 continue
-            entries.append({
-                "name": p.name,
-                "type": "dir" if p.is_dir() else "file",
-                "owner": names.get(st.st_uid, str(st.st_uid)),
-                "size": st.st_size,
-            })
+            entries.append(
+                {
+                    "name": p.name,
+                    "type": "dir" if p.is_dir() else "file",
+                    "owner": names.get(st.st_uid, str(st.st_uid)),
+                    "size": st.st_size,
+                }
+            )
         result[base] = entries
     return result
+
 
 def collect_versions():
     found = []
@@ -217,6 +257,7 @@ def collect_versions():
                     p = root / name
                     found.append({"path": str(p), "value": read(str(p), 400).strip()})
     return found
+
 
 def collect_databases():
     dbs = []
@@ -229,17 +270,21 @@ def collect_databases():
                         st = p.stat()
                     except OSError:
                         continue
-                    dbs.append({
-                        "path": str(p),
-                        "size": st.st_size,
-                        "wal": Path(str(p) + "-wal").exists(),
-                        "shm": Path(str(p) + "-shm").exists(),
-                    })
+                    dbs.append(
+                        {
+                            "path": str(p),
+                            "size": st.st_size,
+                            "wal": Path(str(p) + "-wal").exists(),
+                            "shm": Path(str(p) + "-shm").exists(),
+                        }
+                    )
     return dbs
+
 
 def collect_timers():
     rc, out = run(["systemctl", "list-timers", "--all", "--no-legend", "--no-pager"])
     return [l.strip() for l in lines(out)]
+
 
 def collect_cron():
     """Crontabs und Cron-Verzeichnisse. systemd-Timer stehen separat."""
@@ -247,65 +292,95 @@ def collect_cron():
     user = os.environ.get("SUDO_USER") or os.environ.get("USER") or "root"
     for label, who in (("user", user), ("root", "root")):
         rc, out = run(["crontab", "-l", "-u", who])
-        result[label] = [redact(l) for l in lines(out)
-                         if not l.strip().startswith("#")]
+        result[label] = [redact(l) for l in lines(out) if not l.strip().startswith("#")]
     if Path("/etc/crontab").exists():
-        result["files"].append({
-            "file": "/etc/crontab",
-            "content": [redact(l) for l in lines(read("/etc/crontab"))
-                        if not l.strip().startswith("#")],
-        })
+        result["files"].append(
+            {
+                "file": "/etc/crontab",
+                "content": [
+                    redact(l)
+                    for l in lines(read("/etc/crontab"))
+                    if not l.strip().startswith("#")
+                ],
+            }
+        )
     d = Path("/etc/cron.d")
     if d.is_dir():
         for f in sorted(d.iterdir()):
             if f.is_file():
-                result["files"].append({
-                    "file": str(f),
-                    "content": [redact(l) for l in lines(read(str(f)))
-                                if not l.strip().startswith("#")],
-                })
+                result["files"].append(
+                    {
+                        "file": str(f),
+                        "content": [
+                            redact(l)
+                            for l in lines(read(str(f)))
+                            if not l.strip().startswith("#")
+                        ],
+                    }
+                )
     for sub in ("hourly", "daily", "weekly", "monthly"):
         d = Path("/etc/cron." + sub)
         if d.is_dir():
-            result["files"].append({
-                "file": str(d),
-                "content": sorted(p.name for p in d.iterdir() if p.is_file()),
-            })
+            result["files"].append(
+                {
+                    "file": str(d),
+                    "content": sorted(p.name for p in d.iterdir() if p.is_file()),
+                }
+            )
     return result
 
-DOMAIN_TYPES = {0: "whitelist", 1: "blacklist",
-                2: "regex_whitelist", 3: "regex_blacklist"}
+
+DOMAIN_TYPES = {
+    0: "whitelist",
+    1: "blacklist",
+    2: "regex_whitelist",
+    3: "regex_blacklist",
+}
+
 
 def collect_pihole():
     """Pi-hole-Blocklisten, eigene Regeln und lokale DNS-Einträge."""
     db = "/etc/pihole/gravity.db"
     if not Path(db).exists():
         return None
-    result = {"database": db, "adlists": [], "domainlist": [],
-              "gravity_count": None, "local_dns": []}
+    result = {
+        "database": db,
+        "adlists": [],
+        "domainlist": [],
+        "gravity_count": None,
+        "local_dns": [],
+    }
     try:
         con = sqlite3.connect("file:" + db + "?mode=ro", uri=True)
         con.row_factory = sqlite3.Row
         cur = con.cursor()
-        for row in cur.execute("SELECT id, address, enabled, comment "
-                               "FROM adlist ORDER BY id"):
-            result["adlists"].append({
-                "id": row["id"],
-                "address": row["address"],
-                "enabled": bool(row["enabled"]),
-                "comment": row["comment"],
-            })
-        for row in cur.execute("SELECT type, domain, enabled, comment "
-                               "FROM domainlist ORDER BY type, domain"):
-            result["domainlist"].append({
-                "type": DOMAIN_TYPES.get(row["type"], str(row["type"])),
-                "domain": row["domain"],
-                "enabled": bool(row["enabled"]),
-                "comment": row["comment"],
-            })
+        for row in cur.execute(
+            "SELECT id, address, enabled, comment FROM adlist ORDER BY id"
+        ):
+            result["adlists"].append(
+                {
+                    "id": row["id"],
+                    "address": row["address"],
+                    "enabled": bool(row["enabled"]),
+                    "comment": row["comment"],
+                }
+            )
+        for row in cur.execute(
+            "SELECT type, domain, enabled, comment "
+            "FROM domainlist ORDER BY type, domain"
+        ):
+            result["domainlist"].append(
+                {
+                    "type": DOMAIN_TYPES.get(row["type"], str(row["type"])),
+                    "domain": row["domain"],
+                    "enabled": bool(row["enabled"]),
+                    "comment": row["comment"],
+                }
+            )
         try:
             result["gravity_count"] = cur.execute(
-                "SELECT COUNT(*) FROM gravity").fetchone()[0]
+                "SELECT COUNT(*) FROM gravity"
+            ).fetchone()[0]
         except sqlite3.Error:
             pass
         con.close()
@@ -319,11 +394,13 @@ def collect_pihole():
                 result["local_dns"].append({"ip": parts[0], "host": parts[1]})
     return result
 
+
 def collect_repos():
     result = []
     if Path("/etc/apt/sources.list").exists():
-        result.append({"file": "/etc/apt/sources.list",
-                       "content": read("/etc/apt/sources.list")})
+        result.append(
+            {"file": "/etc/apt/sources.list", "content": read("/etc/apt/sources.list")}
+        )
     d = Path("/etc/apt/sources.list.d")
     if d.is_dir():
         for f in sorted(d.iterdir()):
@@ -331,11 +408,14 @@ def collect_repos():
                 result.append({"file": str(f), "content": read(str(f))})
     return result
 
+
 def collect_network():
     return lines(run(["ip", "-brief", "addr"])[1])
 
+
 def collect_disk():
     return lines(run(["df", "-h"])[1])
+
 
 def main():
     out_path = sys.argv[1] if len(sys.argv) > 1 else None
@@ -357,8 +437,9 @@ def main():
         "pihole": collect_pihole(),
         "repos": collect_repos(),
         "manual_packages": sorted(lines(run(["apt-mark", "showmanual"])[1])),
-        "failed_units": lines(run(["systemctl", "--failed", "--no-legend",
-                                   "--no-pager", "--plain"])[1]),
+        "failed_units": lines(
+            run(["systemctl", "--failed", "--no-legend", "--no-pager", "--plain"])[1]
+        ),
     }
     text = json.dumps(data, indent=2, ensure_ascii=False)
     if out_path:
@@ -375,6 +456,7 @@ def main():
         print("geschrieben: " + out_path)
     else:
         print(text)
+
 
 if __name__ == "__main__":
     main()

@@ -16,8 +16,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utilities"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from validate_registry import load_registry
 from checks import check_all
+from validate_registry import load_registry
 
 LAMP_TITLE = {
     "green": "läuft",
@@ -206,10 +206,14 @@ PAGE = """<!DOCTYPE html>
 </html>
 """
 
+
 def lamp(state):
     state = state if state in LAMP_TITLE else "grey"
     return '<span class="lamp %s" title="%s"></span>' % (
-        state, escape(LAMP_TITLE[state]))
+        state,
+        escape(LAMP_TITLE[state]),
+    )
+
 
 def card(name, svc, state):
     classes = "card"
@@ -244,7 +248,7 @@ def card(name, svc, state):
         '<div class="card-header">%s %s%s</div>'
         '<div class="card-subtitle">%s</div>'
         '<div class="card-actions">%s</div>'
-        '</div>'
+        "</div>"
     ) % (
         classes,
         escape(svc.get("icon", "")),
@@ -254,9 +258,13 @@ def card(name, svc, state):
         buttons,
     )
 
+
 def render(registry_dir=None, results=None, data=None, version="dev"):
-    base = Path(registry_dir) if registry_dir else (
-        Path(__file__).resolve().parent.parent.parent / "registry")
+    base = (
+        Path(registry_dir)
+        if registry_dir
+        else (Path(__file__).resolve().parent.parent.parent / "registry")
+    )
 
     if data is None:
         data, _ = load_registry(base)
@@ -287,9 +295,11 @@ def render(registry_dir=None, results=None, data=None, version="dev"):
 
     return PAGE % (CSS, "\n".join(sections), version)
 
+
 def main():
     print(render())
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
