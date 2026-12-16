@@ -124,6 +124,7 @@ Stand: 2026-12-16
 - [ ] SSH härten (Passwort raus, nach Schlüsseltest) 🟡/🟡
 - [ ] Firewall einrichten (`nftables` ist da, keine Regeln) 🟢/🟡
 - [ ] OFB auf `127.0.0.1` binden 🟡/🟡
+- [ ] MeshCentral binden oder per Firewall schließen (1024/4430/4433) 🟡/🟡
 - [ ] `rpcbind` und `nfs-common` entfernen 🟢/🟢
 
 ### Aufräumen

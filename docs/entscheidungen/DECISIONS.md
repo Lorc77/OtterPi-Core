@@ -367,6 +367,76 @@ Preis: ein paar Prozent CPU für die Seiten-Buchhaltung, und die
 
 ---
 
+## ADR-020 · Das Gateway wird ein Dienst, kein CGI
+
+**Status:** entschieden · 2026-12-16
+
+**Kontext:** Das Gateway soll das Portal (`index.html`) ablösen und die
+Lampen aus der Check-Engine zeigen. Drei Wege standen zur Wahl: CGI unter
+`fcgiwrap` wie die alte `status.cgi`, ein eigener Dienst, oder eine
+statisch per Timer gerenderte Seite.
+
+Der CGI-Weg hat drei Probleme. Er prüft bei **jedem** Seitenaufruf alle
+Dienste des lokalen Knotens — jeder mit `systemctl`, die meisten
+zusätzlich mit `journalctl`. Die Startseite ist öffentlich, und
+`makki.route64.de` hat kein Rate-Limit: Ein Bot kann die Prüfung
+beliebig oft auslösen. Zweitens hängt das Gateway dann an `fcgiwrap` —
+derselben Komponente wie die Seite, die es ablösen soll. Fällt sie aus,
+ist ausgerechnet die Seite stumm, die den Ausfall zeigen soll. Drittens
+läuft CGI als `www-data`; die Heartbeats brauchen aber Zugriff auf zwei
+SQLite-Datenbanken und das Journal.
+
+**Entscheidung:** Das Gateway wird ein eigener kleiner Dienst auf
+`127.0.0.1`, nginx davor. Er prüft im Hintergrund und hält das Ergebnis
+im Speicher; der Seitenaufruf liest nur.
+
+Vier Festlegungen gehören dazu:
+
+- **Takte gestaffelt.** `unit`, `port`, `heartbeat` und `http` alle 30 s;
+  `journal` alle 5 min. `journalctl` ist der teuerste Prüftyp und ändert
+  sich langsam.
+- **Ringpuffer im RAM.** Die letzten 100 Zustandswechsel, rund 15 KB,
+  keine Datei, keine Datenbank. Nach einem Reboot ist er weg — das
+  Journal ist die persistente Historie.
+- **Eigener Benutzer.** Genau zwei Rechte: `systemd-journal` und Lesen
+  auf `batches.sqlite3` und `smarthome.sqlite3`.
+- **`fcgiwrap` bleibt.** `status.cgi` bleibt produktiv, bis Etage 2 und 3
+  im neuen Dienst leben (ADR-002). Erst dann fallen `fcgiwrap.service`,
+  `fcgiwrap.socket` und das Paket weg.
+
+**Alternativen:**
+- *CGI unter `fcgiwrap`* — verworfen: teuer pro Aufruf, öffentlich
+  auslösbar, Henne-Ei mit der eigenen Lebensader, falsche Rechte.
+- *CGI mit Cache in `/run`* — verworfen: löst die Kosten, nicht die
+  Rechte und nicht die Abhängigkeit von `fcgiwrap`.
+- *Statisch per Timer* — verworfen: 60 s alter Zustand, und die
+  Diagnose-Etage mit Log-Abfragen ist statisch nicht möglich.
+
+**Konsequenzen:** Ein Dauerprozess mehr, geschätzt 15–20 MB Grundlast mit
+kurzen Spitzen von 30–40 MB während eines Zyklus (acht parallele
+Subprozesse). Bei 408 MB verfügbar sind das rund 5 %. Grundsatz 2
+(„keine unnötigen Hintergrunddienste") ist berührt — der Dienst hat aber
+einen klaren Zweck, und Grundsatz 7 fragt „lohnt es sich?", nicht „geht
+es ohne?".
+
+Der Dienst kann sich **nicht selbst prüfen**: `systemctl is-active` auf
+die eigene Unit sagt immer „active". Fällt er aus, zeigt nginx 502, und
+der Healthcheck über `ipv64.net` merkt das Ausbleiben. Das gehört als
+`notes` in den Register-Eintrag.
+
+Core bekommt damit sein erstes eigenes Deployment: Unit, `install.sh`,
+`update.sh`. Bisher wird `src/` per `scp` kopiert.
+
+`checks.py` braucht den vierten Zustand: „keine Checks" muss `grau`
+liefern, nicht `grün` (siehe `plattform/statusseite.md`, „Vier Zustände").
+
+**Nachtrag:** Die Werte sind Schätzungen anhand von Foodster (14,3 MB) und
+Decalendar (14,1 MB). `MemoryPeak` liefert nach dem ersten Betrieb den
+echten Wert — er gilt seit dem Start des Dienstes und ist damit die Zahl,
+die für die RAM-Planung zählt.
+
+---
+
 # Offene Fragen
 
 Noch keine Entscheidung. Gehören in die Inbox oder auf die Agenda.

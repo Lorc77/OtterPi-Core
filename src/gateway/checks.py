@@ -74,6 +74,34 @@ def check_port(svc):
             return {"ok": True, "local": parts[3]}
     return {"ok": False}
 
+def bind_matches(bind, local):
+    """Passt die erwartete Bind-Adresse zur tatsaechlichen?
+
+    `ss` zeigt `*` fuer alle Interfaces, `0.0.0.0` fuer IPv4-alle
+    und `[::]` fuer IPv6-alle. Ein Dienst, der auf 0.0.0.0 bindet,
+    darf also als `*` erscheinen.
+    """
+    addr = local.rsplit(":", 1)[0]
+    if bind == addr:
+        return True
+    if bind == "0.0.0.0" and addr in ("*", "0.0.0.0", "[::]"):
+        return True
+    return False
+
+def check_bind(svc):
+    port = svc.get("port")
+    bind = svc.get("bind")
+    if not port or not bind:
+        return None
+    rc, out = run(["ss", "-ltnH"])
+    found = [l.split()[3] for l in lines(out)
+             if len(l.split()) >= 4 and l.split()[3].endswith(":" + str(port))]
+    if not found:
+        return None  # check_port meldet das Fehlen bereits
+    if any(bind_matches(bind, local) for local in found):
+        return {"ok": True, "local": found[0]}
+    return {"ok": False, "local": found[0], "expected": bind}
+
 def check_http(svc):
     url = svc.get("health_url")
     if not url:
@@ -137,14 +165,15 @@ def evaluate(svc):
     checks = {}
     unit_check = check_result if svc.get("kind") == "job" else check_unit
     for name, fn in (("unit", unit_check), ("timer", check_timer),
-                     ("port", check_port), ("http", check_http),
-                     ("heartbeat", check_heartbeat), ("journal", check_journal)):
+                     ("port", check_port), ("bind", check_bind),
+                     ("http", check_http), ("heartbeat", check_heartbeat),
+                     ("journal", check_journal)):
         result = fn(svc)
         if result is not None:
             checks[name] = result
 
     if not checks:
-        return {"state": "green", "checks": {}}
+        return {"state": "grey", "checks": {}}
 
     if any(not c["ok"] for c in checks.values()):
         if any(not checks[k]["ok"] for k in HARD if k in checks):
@@ -177,7 +206,8 @@ def main():
         print(json.dumps(results, indent=2, ensure_ascii=False))
         return 0
 
-    symbols = {"green": "gruen ", "yellow": "gelb  ", "red": "rot   "}
+    symbols = {"green": "gruen ", "yellow": "gelb  ", "red": "rot   ",
+               "grey": "grau  "}
     for name, res in sorted(results.items()):
         print("%-24s %s" % (name, symbols.get(res["state"], res["state"])))
     return 0

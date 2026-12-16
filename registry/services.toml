@@ -11,6 +11,19 @@
 # heartbeat: file_age | log_age | sqlite_max | http
 # ─────────────────────────────────────────────────────────────────────
 
+# ── Ports ────────────────────────────────────────────────────────────
+# Neue Dienste binden auf 127.0.0.1; nginx proxied. Ausnahmen stehen
+# als `bind` im Eintrag und als Abweichung in der Doku.
+#
+#   8000–8019   Anwendungen      BLAST, OFB, Foodster, Decalendar
+#   8020–8029   Plattform        Gateway, später System/Diagnose
+#   8090–8099   Observer         LoggerPi, SmartHome
+#
+# Alles über 1024 – darunter braucht ein Dienst root.
+# Die nächste freie Nummer in der richtigen Reihe, nicht die nächste
+# freie Nummer überhaupt.
+# ─────────────────────────────────────────────────────────────────────
+
 # ══ Plattform ════════════════════════════════════════════════════════
 
 [services.nginx]
@@ -82,21 +95,22 @@ state    = "/var/lib/meshcentral-cert-check"
 schedule = "alle 6 h"
 notes    = "Exit 1 auch bei 'nicht prüfbar' – gelb und rot nicht getrennt"
 
-[services.portal]
-name     = "Service-Portal"
+[services.gateway]
+name     = "OtterPi-Gateway"
 icon     = "🦦"
-subtitle = "Einstiegsseite"
+subtitle = "Einstiegsseite · Kacheln und Zustand"
 group    = "plattform"
 kind     = "platform"
 access   = "public"
 node     = "otterpi"
-buttons  = [
-  { label = "Öffnen", url = "https://makki.route64.de/" },
-]
+unit     = "otterpi-gateway.service"
+port     = 8020
+bind     = "127.0.0.1"
 vhosts   = ["makki.route64.de"]
-path     = "/var/www/makki"
+path     = "/opt/otterpi-gateway"
+version_file = "/opt/otterpi-gateway/VERSION"
 critical = true
-notes    = "Wird durch das neue Gateway abgelöst"
+notes    = "Löst das statische Portal ab. Kann sich nicht selbst prüfen – nginx 502 und der Healthcheck decken den Ausfall ab."
 
 [services.status]
 name     = "Systemstatus"

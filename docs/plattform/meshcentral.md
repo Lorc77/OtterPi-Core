@@ -26,12 +26,14 @@ wieder läuft.
 
 | Port | Zweck | Bind |
 |---|---|---|
-| 4430 | HTTP (nginx proxied hierhin) | 127.0.0.1 |
-| 4433 | Intel AMT | – |
-| 1024 | HTTP-Redirect | – |
-| 16989 | Agent-Kommunikation | – |
+| 4430 | HTTP (nginx proxied hierhin) | **`*`** |
+| 4433 | Intel AMT | **`*`** |
+| 1024 | HTTP-Redirect | **`*`** |
+| 16989 | Agent-Kommunikation | lauscht nicht (ausgehend) |
 
-Öffentlich ist nur 443 über nginx. Details: `betrieb/sicherheit.md`.
+Öffentlich ist nur 443 über nginx. **Im LAN sind 1024, 4430 und 4433
+direkt erreichbar** – an nginx vorbei. Gemessen im Dezember 2026 mit
+`ss -ltnp`. Details: `betrieb/sicherheit.md`.
 
 ## Datenbanken
 

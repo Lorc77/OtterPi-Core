@@ -54,14 +54,19 @@ Edge-Firewall; der OtterPi sitzt dahinter im LAN.
 **Ein Listener ist nicht dasselbe wie ein offener Port.** Diese Liste
 beschreibt, was auf dem Pi lauscht – nicht, was von außen erreichbar ist.
 
-## Die Ausnahme: OFB Admin
+## Die Ausnahmen: OFB Admin und MeshCentral
 
 `otterpi-ofb-admin` bindet auf **`0.0.0.0:8001`** – im LAN direkt
-erreichbar, an nginx vorbei. Alle anderen Anwendungen binden auf
+erreichbar, an nginx vorbei. Alle anderen **Anwendungen** binden auf
 `127.0.0.1` und sind nur über nginx erreichbar.
 
 Das ist bewusst (Admin ohne Login im LAN), aber es ist die einzige
 Anwendung, die das Netzwerk direkt sieht.
+
+**MeshCentral ist der zweite Fall – aber kein bewusster.** Er lauscht
+auf `*:1024`, `*:4430` und `*:4433`, also auf allen Interfaces. Das
+steht so in der Tabelle oben und wurde im Dezember 2026 mit `ss -ltnp`
+gemessen. Die Doku behauptete bis dahin `127.0.0.1`.
 
 ## SSH
 
@@ -241,5 +246,7 @@ IP-Allowlist geschützt. Eine Firewall gibt es auch dort nicht.
 
 - **Pi-hole nicht öffentlich** – nur im LAN
 - **Statusseite nur im LAN** – sie zeigt Systeminterna
-- **MeshCentral nur über nginx** – die internen Ports bleiben zu
+- **MeshCentral über nginx** – öffentlich nur 443. Die internen Ports
+  (1024, 4430, 4433) lauschen auf `*` und sind im LAN direkt erreichbar.
+  Offen: binden oder per Firewall schließen.
 - **Keine Sicherheitsplattform** – kleine, überprüfbare Schritte
