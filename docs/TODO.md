@@ -79,7 +79,7 @@ Stand: 2026-12-16
 - [x] `src/utilities/audit_registry.py`
 - [x] `pyrightconfig.json` für den Import aus `src/utilities`
 - [ ] `.cache`-Filter in `inventory.py` (49 Mesa-Treffer) 🟢/🟢
-- [ ] `src/README.md` → „Unklar": `zoology-index.html`, `otter1.png`, `dashboard/otter2.png` 🟢/🟢
+- [ ] `src/README.md` → „Unklar": `otter1.png`, `dashboard/otter2.png` 🟢/🟢
 
 ---
 
@@ -152,15 +152,16 @@ Stand: 2026-12-16
 - [x] Test: `python3 render.py > /tmp/gateway.html`
 - [x] Etagen-spezifische Gruppen (`tier`)
 - [x] Portkonvention (8000–8019, 8020–8029, 8090–8099)
-- [ ] Deploy: Dienst unter `/opt/otterpi-gateway`
+- [x] Deploy: Dienst unter `/opt/otterpi-gateway`
 - [ ] nginx-Vhost zum Testen
 - [ ] `makki.route64.de` umbiegen
 - [ ] Alte `index.html` als `.bak` behalten
 - [x] Statics ins Repo (`src/gateway/static/`)
 - [x] Zoology als statische Datei im Repo
+- [x] Versionierung (`VERSION`, Wrapper, `otterpi-core-update`)
+- [x] Tests und Ruff (`tests/`, `pyproject.toml`)
 - [ ] nginx-Vhost Zoology auf `static/` zeigen lassen
 - [ ] `/var/www/makki/` auflösen
-- [ ] `src/index/` aufräumen (nach dem Umstieg)
 
 ---
 

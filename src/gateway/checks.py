@@ -156,8 +156,7 @@ def check_heartbeat(svc):
         return {"ok": age <= limit, "age": int(age)}
 
     if kind == "sqlite_max":
-        path, _, rest = target.partition(":")
-        table, _, column = rest.partition(":")
+        path, table, column = target.rsplit(":", 2)
         if not table or not column:
             return {"ok": False, "reason": "target braucht path:table:column"}
         try:

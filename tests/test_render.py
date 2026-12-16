@@ -12,6 +12,23 @@ DATA = {
             "kind": "app",
             "node": "otterpi",
         },
+        "planned": {
+            "name": "Test-Plan",
+            "group": "dienstlich",
+            "kind": "app",
+            "node": "otterpi",
+            "planned": True,
+        },
+        "buttons": {
+            "name": "Test-Buttons",
+            "group": "dienstlich",
+            "kind": "app",
+            "node": "otterpi",
+            "buttons": [
+                {"label": "Admin", "url": "https://x/admin", "style": "admin"},
+                {"label": "Ext", "url": "https://x/ext", "style": "external"},
+            ],
+        },
         "infra": {
             "name": "Test-Infra",
             "group": "dienste",
@@ -36,3 +53,37 @@ def test_render_lamp_state():
 def test_render_footer_version():
     html = render(data=DATA, results={}, version="9.9.9")
     assert "OtterPi-Core v9.9.9" in html
+
+
+def test_render_planned_card():
+    html = render(data=DATA, results={})
+    assert "card-planned" in html
+
+
+def test_render_admin_button():
+    html = render(data=DATA, results={})
+    assert "btn btn-admin" in html
+
+
+def test_render_external_button():
+    html = render(data=DATA, results={})
+    assert "btn-external" in html
+    assert "card-external" in html
+
+
+def test_render_extern_node_is_grey():
+    data = {
+        "groups": {
+            "dienstlich": {"title": "D", "order": 1, "tier": "gateway"},
+        },
+        "services": {
+            "ext": {
+                "name": "Extern",
+                "group": "dienstlich",
+                "kind": "link",
+                "node": "extern",
+            },
+        },
+    }
+    html = render(data=data, results={})
+    assert "lamp grey" in html
