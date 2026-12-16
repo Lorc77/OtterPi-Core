@@ -1,6 +1,11 @@
 # Python
 __pycache__/
 *.pyc
+.venv/
+
+# Tools
+.pytest_cache/
+.ruff_cache/
 
 # Inventur-Rohdaten (interne Details, nicht versionieren)
 inventory-*.json

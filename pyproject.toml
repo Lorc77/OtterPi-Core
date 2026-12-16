@@ -8,3 +8,6 @@ ignore = ["UP031"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/utilities/inventory.py" = ["UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
