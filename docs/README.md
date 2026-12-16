@@ -35,7 +35,7 @@ Anwendungen. Was eine Anwendung intern tut, gehört in ihr Repo.
 | Bereich | Inhalt |
 |---|---|
 | `registry/` | **Das Register** – Knoten, Geräte, Dienste. Die Quelle der Wahrheit. |
-| `server/` | Die Maschine: Hardware, System, Netzwerk, Anbindung |
+| `server/` | Die Maschine: Hardware, System, RAM, Netzwerk, Anbindung |
 | `plattform/` | Die Dienste: Lüfter, Portal, Statusseite, MeshCentral, Zertifikate |
 | `betrieb/` | Der Betrieb: Deployment, Backup, Recovery, Sicherheit, Wartung |
 | `entscheidungen/` | Warum etwas so ist (ADRs) |

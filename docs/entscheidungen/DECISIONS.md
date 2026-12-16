@@ -339,6 +339,34 @@ klarer Zuständigkeit: `/usr/bin/node` für Debian-Pakete,
 
 ---
 
+## ADR-019 · Memory-Controller aktiviert
+
+**Status:** entschieden · 2026-12-16
+
+**Kontext:** Der Raspberry Pi liefert `cgroup_disable=memory` im
+`chosen/bootargs` der Device-Tree-Dateien. Dadurch fehlte der
+Memory-Controller, und `systemctl show -p MemoryCurrent` lieferte für
+jeden Dienst `[not set]`. Pro-Dienst-Speicher war nicht messbar.
+
+**Entscheidung:** `cgroup_enable=memory` in
+`/boot/firmware/cmdline.txt`. Der Kernel parst von links nach rechts –
+der DTB-Parameter kommt zuerst, der eigene danach, und der gewinnt.
+
+**Alternativen:**
+- *DTB bearbeiten* – verworfen: Bootrisiko, und bei jedem
+  `raspi-firmware`-Update überschrieben.
+- *`/etc/default/raspi-extra-cmdline`* – verworfen: existiert auf diesem
+  System nicht, wird von keinem Hook gelesen.
+- *`smem`* – bleibt für Einmal-Analysen, taugt aber nicht für die
+  Statusseite.
+
+**Konsequenzen:** `MemoryCurrent`, `MemoryPeak` und `MemorySwapCurrent`
+funktionieren. Die Statusseite kann Speicher pro Dienst anzeigen. Der
+Preis: ein paar Prozent CPU für die Seiten-Buchhaltung, und die
+`cmdline.txt` ist jetzt handgepflegt – kein Paket besitzt sie.
+
+---
+
 # Offene Fragen
 
 Noch keine Entscheidung. Gehören in die Inbox oder auf die Agenda.

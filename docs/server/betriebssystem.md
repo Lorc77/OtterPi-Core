@@ -43,6 +43,41 @@ Umgesetzt:
 
 Details und Konsequenzen: `betrieb/wartung.md`.
 
+## Kernel-Parameter
+
+Der Raspberry Pi hat **drei** Stellen, an denen Kernel-Parameter
+herkommen – und nur eine davon ist eine normale Konfigurationsdatei:
+
+| Quelle | Was dort steht |
+|---|---|
+| `/boot/firmware/cmdline.txt` | die handgepflegte Kommandozeile |
+| `/boot/firmware/config.txt` | Firmware-Einstellungen, Overlays |
+| **Device-Tree** (`bcm2711-rpi-4-b.dtb`) | `chosen/bootargs` – Parameter vom Bootloader |
+
+Der Bootloader baut daraus die endgültige Kommandozeile:
+**DTB-Parameter zuerst, dann `cmdline.txt`.**
+
+Das ist wichtig, weil manche Parameter nur in der DTB stehen. Beispiel:
+`cgroup_disable=memory` – in keiner `.txt` zu finden, aber in
+`/proc/cmdline` sichtbar. Wer nur die `cmdline.txt` durchsucht, sucht
+vergeblich.
+
+**Prüfen, was wirklich gilt:**
+
+```
+cat /proc/cmdline
+```
+
+**Prüfen, woher ein Parameter kommt:**
+
+```
+grep -a -l "parametername" /boot/firmware/* 2>/dev/null
+```
+
+**Wichtig:** Die `cmdline.txt` gehört keinem Paket (`dpkg -S` findet
+nichts). Sie wird von keinem Hook geschrieben – ein direkter Edit bleibt
+also erhalten.
+
 ## Der Unterschied zum Logger
 
 | | Otter | Logger |

@@ -17,28 +17,35 @@ Der Swap sieht hoch aus, ist aber billig: 323 MB ausgelagert kosten nur
 
 ## Wer den Speicher hält
 
-| Prozess | RSS |
+Gemessen per cgroup (`MemoryCurrent`), seit Dezember 2026:
+
+| Dienst | Speicher |
 |---|---|
-| `otterpi_observer` | 26 MB |
-| `pihole-FTL` | 25 MB |
-| `smarthome_observer` | 20 MB |
-| `wf-panel-pi` | 15 MB |
-| `blast` | 12 MB |
-| `systemd-journald` | 12 MB |
-| `ofb-admin` | 12 MB |
-| `foodster` | 11 MB |
-| `labwc` | 11 MB |
-| `decalendar` | 11 MB |
-| `wireplumber` | 11 MB |
-| `NetworkManager` | 11 MB |
+| `meshcentral` | 143,7 MB |
+| `pihole-FTL` | 68,8 MB |
+| `smarthome.observer` | 34,9 MB |
+| `otterpi-blast` | 26,9 MB |
+| `otterpi-ofb-admin` | 24,1 MB |
+| `otterpi.observer` | 20,3 MB |
+| `otterpi-foodster` | 14,3 MB |
+| `otterpi-decalendar` | 14,1 MB |
+| `nginx` | 5,6 MB |
+
+Summe: **352,7 MB**. Bei 582 MB benutzt bleiben 229 MB für Desktop,
+Kernel, systemd und Journald.
+
+**cgroup zählt anders als RSS:** Jede Seite wird einmal gezählt, nicht
+pro Prozess. Dafür enthält der Wert auch den Page-Cache, den der Dienst
+gefüllt hat. Deshalb steht Pi-hole bei 68,8 MB statt 25 – die
+`gravity.db` mit 1,15 Mio. Domains liegt im Cache.
 
 Drei Blöcke:
 
-- **Python-Dienste** (Observer, SmartHome, BLAST, OFB, Foodster,
-  Decalendar): ~90 MB. Sechs venvs mit eigenem Interpreter.
-- **Desktop** (`wf-panel-pi`, `labwc`, `wireplumber`,
-  `xdg-desktop-portal`): ~50 MB. Der Preis für ADR-016.
-- **Pi-hole**: 25 MB.
+- **MeshCentral**: 143,7 MB – der größte Einzelposten.
+- **Pi-hole**: 68,8 MB – fast alles Page-Cache der Blockliste.
+- **Die vier Python-Dienste** (Observer, SmartHome, BLAST, OFB):
+  zusammen 106 MB. Foodster und Decalendar sind mit 14 MB die
+  sparsamsten.
 
 ## Was MeshCentral kostet
 
@@ -52,33 +59,24 @@ Zwei Prozesse: der Launcher (57 MB) und der eigentliche Server (195 MB).
 RSS zählt Shared Memory doppelt – der echte Preis ist die Delta-Zahl:
 **167 MB**.
 
+Per cgroup sind es **143,7 MB**. Die Differenz zur Delta-Zahl ist der
+Page-Cache und die Kernel-Zurechnung.
+
 Das ist der größte Einzelposten auf dem System. Zum Vergleich: alle
-sechs Python-Dienste zusammen kosten 90 MB.
+sechs Python-Dienste zusammen kosten 106 MB.
 
-## Zwei Messlücken
-
-**`MemoryCurrent` ist nicht verfügbar.** Obwohl `MemoryAccounting=yes`
-gesetzt ist, liefert `systemctl show -p MemoryCurrent` für alle Dienste
-`[not set]`. Deshalb die RSS-Zahlen – die zählen Shared Memory doppelt.
-
-Die Ursache steht in der Kernel-Kommandozeile:
-
-```
-cgroup_disable=memory
-```
-
-Der Memory-Controller ist beim Boot abgeschaltet – vermutlich eine
-Voreinstellung des Raspberry-Pi-OS-Images. `cgroup.controllers` zeigt
-nur `cpuset cpu io pids`, und `MemoryAccounting=yes` läuft ins Leere.
-
-**Behebbar** durch Entfernen des Parameters in
-`/boot/firmware/cmdline.txt` und einen Reboot. Danach liefert
-`MemoryCurrent` echte Pro-Dienst-Werte. Der Preis: ein Reboot und ein
-paar Prozent CPU für die Seiten-Buchhaltung. Noch nicht entschieden.
+## Eine Messlücke
 
 **PSI fehlt.** `/proc/pressure/memory` existiert nicht; der
 Raspberry-Pi-Kernel hat `CONFIG_PSI` nicht gesetzt. Es gibt also keinen
 Speicherdruck-Messwert, nur Momentaufnahmen.
+
+**`MemoryCurrent` funktioniert seit Dezember 2026.** Der Memory-Controller
+war per `cgroup_disable=memory` abgeschaltet – der Parameter steckt im
+`chosen/bootargs` der Device-Tree-Dateien, nicht in einer
+Konfigurationsdatei. Behoben durch `cgroup_enable=memory` in
+`/boot/firmware/cmdline.txt`. Siehe `entscheidungen/DECISIONS.md`,
+ADR-019.
 
 ## Was daraus folgt
 
