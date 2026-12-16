@@ -441,6 +441,17 @@ Decalendar (14,1 MB). `MemoryPeak` liefert nach dem ersten Betrieb den
 echten Wert — er gilt seit dem Start des Dienstes und ist damit die Zahl,
 die für die RAM-Planung zählt.
 
+Gemessen am 16. Dezember 2026, nach dem ersten stabilen Lauf:
+
+| | |
+|---|---|
+| `MemoryCurrent` | 17,1 MiB |
+| `MemoryPeak` | 26,9 MiB |
+| `MemorySwapCurrent` | 0 |
+
+Der Dienst liegt damit am unteren Rand der Schätzung und wird nicht
+ausgelagert.
+
 ---
 
 # Offene Fragen

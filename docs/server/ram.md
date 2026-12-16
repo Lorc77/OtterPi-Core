@@ -29,6 +29,7 @@ Gemessen per cgroup (`MemoryCurrent`), seit Dezember 2026:
 | `otterpi.observer` | 20,3 MB |
 | `otterpi-foodster` | 14,3 MB |
 | `otterpi-decalendar` | 14,1 MB |
+| `otterpi-gateway` | 17,1 MB |
 | `nginx` | 5,6 MB |
 
 Summe: **352,7 MB**. Bei 582 MB benutzt bleiben 229 MB für Desktop,

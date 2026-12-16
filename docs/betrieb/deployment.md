@@ -4,7 +4,7 @@ Wie Dienste auf den OtterPi kommen – und warum es drei Muster gibt.
 
 Stand: Dezember 2026
 
-## Drei Muster
+## Vier Muster
 
 ### Muster A – Clone und installieren
 
@@ -51,6 +51,36 @@ systemctl restart otterpi-ofb-admin
 Ein Svelte-Frontend, das gebaut und als statische Seite ausgeliefert
 wird. Dazu eine Admin-API auf Port 8001.
 
+### Muster D – Core deployt sich selbst
+
+Das Gateway ist der erste Teil von Core, der einen eigenen Dienst hat.
+
+```bash
+git clone --depth 1 https://github.com/Lorc77/OtterPi-Core.git /tmp/core-update
+sudo bash /tmp/core-update/deploy/install.sh
+rm -rf /tmp/core-update
+```
+
+Oder, wenn das Repo schon irgendwo liegt:
+
+```bash
+sudo bash deploy/update.sh
+```
+
+`install.sh` ist **idempotent**: Es legt den Benutzer an (falls nötig),
+kopiert `src/gateway/` und `registry/` nach `/opt/otterpi-gateway/`, setzt
+die ACLs für den Heartbeat-Zugriff, installiert die Unit und startet den
+Dienst. Ein zweiter Lauf ändert nichts außer den Dateien.
+
+`update.sh` klont frisch nach `/tmp`, ruft `install.sh` auf und räumt auf —
+dasselbe Muster wie bei Foodster und Decalendar, nur ohne venv, weil das
+Gateway ausschließlich die Standardbibliothek nutzt.
+
+**Was `install.sh` zusätzlich tut:** Es setzt ACLs auf zwei
+Datenbank-Verzeichnisse. Das ist nötig, weil der Dienst die Heartbeats
+liest und SQLite im WAL-Modus Schreibrecht auf das Verzeichnis braucht.
+Details: `src/README.md`, Abschnitt „ACLs".
+
 ## Die Skripte
 
 | Projekt | install | update | uninstall | Wrapper |
@@ -61,6 +91,7 @@ wird. Dazu eine Admin-API auf Port 8001.
 | LoggerPi-OtterPi | ✅ ×2 | ✅ (Rolle `loggerpi`/`otterpi`) | **fehlt** | Kopie |
 | BLAST | **fehlt** | ✅ | ✅ | **Symlink** |
 | OFB | – | `deploy.sh` | ✅ | – |
+| **Core (Gateway)** | ✅ | ✅ | **fehlt** | – |
 
 ## Die Dateien
 
@@ -109,16 +140,17 @@ als erfolgreich.
 
 ## Was fehlt
 
-**Core selbst hat kein Deployment.** Die Dateien in `src/` werden von
-Hand kopiert:
+**Core deployt nur das Gateway.** Die übrigen Dateien in `src/` werden
+weiterhin von Hand kopiert:
 
 ```bash
-scp src/index/index.html makki@192.168.178.100:/tmp/
-ssh makki@192.168.178.100 "sudo cp /tmp/index.html /var/www/makki/"
+scp src/dashboard/status.cgi makki@192.168.178.100:/tmp/
+ssh makki@192.168.178.100 "sudo cp /tmp/status.cgi /var/www/status/cgi-bin/"
 ```
 
 Das ist fehleranfällig und hinterlässt keine Spur. Die Zuordnung
-Repo → Produktion steht in `src/README.md`.
+Repo → Produktion steht in `src/README.md`. Ein Deployment für die
+restlichen Dateien ist noch nicht gebaut.
 
 **BLAST hat keine `install.sh`.** Das Repo liegt als Git-Clone in
 `/opt/otterpi-blast/app`, die Symlinks in `/usr/local/sbin` wurden von

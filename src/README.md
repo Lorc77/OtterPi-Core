@@ -27,6 +27,29 @@ liefert `otter2.png` und `favicon.svg` selbst aus `static/` aus.
 | `gateway/` | `/opt/otterpi-gateway/src/gateway/` |
 | `registry/` | `/opt/otterpi-gateway/registry/` |
 
+### ACLs
+
+Der Dienst liest zwei SQLite-Datenbanken für die Heartbeats. Die
+Verzeichnisse gehören `makki` mit `drwxr-x---`, der Dienst läuft als
+`otterpi-gateway`. `install.sh` setzt deshalb ACLs:
+
+```bash
+setfacl -m u:otterpi-gateway:rwx /var/lib/loggerpi-otterpi/
+setfacl -m u:otterpi-gateway:rwx /var/lib/otterpi-smarthome/
+```
+
+`rwx` auf dem **Verzeichnis**, nicht auf der Datei: Die Datenbanken sind
+im WAL-Modus, und SQLite legt beim Öffnen die `-shm`-Datei an — auch beim
+reinen Lesen. Ohne Schreibrecht auf das Verzeichnis scheitert der
+Heartbeat mit `attempt to write a readonly database`.
+
+Die `.sqlite3`-Dateien selbst bleiben für den Dienst nur lesbar.
+
+**Wichtig:** ACLs überleben kein Neu-Anlegen der Dateien. Ein
+Backup-Restore, der `batches.sqlite3` ersetzt, löscht die ACL mit — dann
+wird der Heartbeat still gelb. Nach einem Restore `install.sh` erneut
+laufen lassen.
+
 Zoology (`static/zoology.html`) wird von **nginx** ausgeliefert, nicht
 vom Dienst. Der Vhost zeigt auf
 `/opt/otterpi-gateway/src/gateway/static/`.

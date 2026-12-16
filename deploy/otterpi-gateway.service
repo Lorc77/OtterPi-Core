@@ -1,0 +1,17 @@
+[Unit]
+Description=OtterPi Gateway
+After=network.target
+
+[Service]
+Type=simple
+User=otterpi-gateway
+Group=otterpi-gateway
+SupplementaryGroups=systemd-journal
+ExecStart=/usr/bin/python3 /opt/otterpi-gateway/src/gateway/gateway.py --port 8020
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
