@@ -67,19 +67,21 @@ Oder, wenn das Repo schon irgendwo liegt:
 sudo bash deploy/update.sh
 ```
 
-`install.sh` ist **idempotent**: Es legt den Benutzer an (falls nötig),
-kopiert `src/gateway/` und `registry/` nach `/opt/otterpi-gateway/`, setzt
-die ACLs für den Heartbeat-Zugriff, installiert die Unit und startet den
-Dienst. Ein zweiter Lauf ändert nichts außer den Dateien.
+`install.sh` ist **idempotent**: Es kopiert `src/gateway/` und `registry/`
+nach `/opt/otterpi-gateway/`, installiert die Unit und startet den Dienst.
+Ein zweiter Lauf ändert nichts außer den Dateien.
 
 `update.sh` klont frisch nach `/tmp`, ruft `install.sh` auf und räumt auf —
 dasselbe Muster wie bei Foodster und Decalendar, nur ohne venv, weil das
 Gateway ausschließlich die Standardbibliothek nutzt.
 
-**Was `install.sh` zusätzlich tut:** Es setzt ACLs auf zwei
-Datenbank-Verzeichnisse. Das ist nötig, weil der Dienst die Heartbeats
-liest und SQLite im WAL-Modus Schreibrecht auf das Verzeichnis braucht.
-Details: `src/README.md`, Abschnitt „ACLs".
+**Warum der Dienst als `makki` läuft:** Er liest zwei SQLite-Datenbanken
+für die Heartbeats, und alle Prozesse, die diese Datenbanken öffnen,
+laufen als `makki`. Ein eigener Benutzer mit ACLs hat am 16. Dezember
+zwei Observer lahmgelegt — SQLite legt `-shm` und `-wal` mit den Rechten
+des öffnenden Prozesses an, und die eigentlichen Dienste konnten danach
+nicht mehr schreiben. Details: `src/README.md`, Abschnitt „Warum der
+Dienst als makki läuft".
 
 ## Die Skripte
 
