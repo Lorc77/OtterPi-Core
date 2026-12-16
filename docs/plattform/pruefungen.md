@@ -27,6 +27,12 @@ Prozess nicht mit „gesund" verwechselt wird.
 | Heartbeat | `file_age`, `log_age`, `sqlite_max` | Register |
 | Journal-Fehler | `journalctl -p err` | Register: `journal_ignore` |
 
+**Nicht jeder Dienst hat einen Heartbeat.** Er ist für Dienste gedacht,
+die kontinuierlich liefern – LoggerPi und SmartHome alle 15 Minuten, bzw.
+wenn das SmartHome-Gateway sendet. Eine Web-App, die auf Klicks wartet,
+hat keinen Takt: Foodster, BLASTund OFB werden benutzt oder nicht. Dort
+prüft die Engine nur Unit, Port und HTTP.
+
 ### Netzwerk
 
 - Gateway erreichbar
