@@ -40,6 +40,7 @@ Anwendungen. Was eine Anwendung intern tut, gehört in ihr Repo.
 | `betrieb/` | Der Betrieb: Deployment, Backup, Recovery, Sicherheit, Wartung |
 | `entscheidungen/` | Warum etwas so ist (ADRs) |
 | `vorfaelle/` | Was schiefging und was daraus folgte |
+| `ideen/` | Gedanken, die noch keine Entscheidung sind |
 | `archiv/` | Die alte Dokumentation (01–26), unverändert |
 
 ## Register-Werkzeuge
