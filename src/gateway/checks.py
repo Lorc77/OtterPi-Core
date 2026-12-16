@@ -151,15 +151,24 @@ def check_heartbeat(svc):
 
     return {"ok": False, "reason": "unbekannter Typ: " + kind}
 
+_JOURNAL_CACHE = {}
+JOURNAL_TTL = 300
+
 def check_journal(svc):
     unit = svc.get("unit")
     if not unit:
         return None
+    now = time.time()
+    cached = _JOURNAL_CACHE.get(unit)
+    if cached and now - cached[0] < JOURNAL_TTL:
+        return cached[1]
     rc, out = run(["journalctl", "-u", unit, "-p", "err", "-b",
                    "--no-pager", "-o", "cat"])
     ignore = svc.get("journal_ignore", [])
     errors = [l for l in lines(out) if not any(p in l for p in ignore)]
-    return {"ok": len(errors) == 0, "errors": len(errors)}
+    result = {"ok": len(errors) == 0, "errors": len(errors)}
+    _JOURNAL_CACHE[unit] = (now, result)
+    return result
 
 def evaluate(svc):
     checks = {}

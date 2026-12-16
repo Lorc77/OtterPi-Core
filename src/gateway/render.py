@@ -254,12 +254,14 @@ def card(name, svc, state):
         buttons,
     )
 
-def render(registry_dir=None):
+def render(registry_dir=None, results=None, data=None):
     base = Path(registry_dir) if registry_dir else (
         Path(__file__).resolve().parent.parent.parent / "registry")
 
-    data, _ = load_registry(base)
-    results = check_all(base)
+    if data is None:
+        data, _ = load_registry(base)
+    if results is None:
+        results = check_all(base)
 
     groups = data.get("groups", {})
     services = data.get("services", {})

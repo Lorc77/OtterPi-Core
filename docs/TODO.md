@@ -141,7 +141,7 @@ Stand: 2026-12-16
 ## Gateway
 
 - [x] Check-Engine (`src/gateway/checks.py`)
-- [x] 22 Dienste, drei Zustände
+- [x] 23 Dienste, vier Zustände
 - [x] Jobs prüfen `Result` statt `is-active`
 - [x] Nur den eigenen Knoten prüfen
 - [x] Heartbeat optional

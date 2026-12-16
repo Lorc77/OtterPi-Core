@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""OtterPi-Core - Gateway-Dienst.
+
+Prueft das Register im Hintergrund und liefert die Seite aus.
+Rein lesend: keine Aktionen, kein sudo.
+
+Aufruf:
+    python3 gateway.py
+    python3 gateway.py --port 8021 --registry /pfad/registry
+"""
+
+import argparse
+import logging
+import sys
+import threading
+import time
+from collections import deque
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utilities"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from validate_registry import load_registry
+from checks import check_all
+from render import render
+
+LOG = logging.getLogger("gateway")
+
+INTERVAL = 30
+HISTORY = 100
+
+class State:
+    """Register, Pruefergebnisse und Zustandswechsel im Speicher."""
+
+    def __init__(self, registry_dir):
+        self.registry_dir = Path(registry_dir)
+        self.lock = threading.Lock()
+        self.data = None
+        self.results = {}
+        self.mtime = 0.0
+        self.history = deque(maxlen=HISTORY)
+
+    def _registry_mtime(self):
+        return max(
+            (p.stat().st_mtime for p in self.registry_dir.glob("*.toml")),
+            default=0.0,
+        )
+
+    def refresh(self):
+        mtime = self._registry_mtime()
+        with self.lock:
+            if self.data is None or mtime != self.mtime:
+                self.data, _ = load_registry(self.registry_dir)
+                self.mtime = mtime
+                LOG.info("Register geladen (%d Dienste)",
+                         len(self.data.get("services", {})))
+
+        results = check_all(self.registry_dir)
+
+        with self.lock:
+            for name, res in results.items():
+                old = self.results.get(name, {}).get("state")
+                if old and old != res["state"]:
+                    self.history.append((time.time(), name, old, res["state"]))
+                    LOG.info("%s: %s -> %s", name, old, res["state"])
+            self.results = results
+
+    def snapshot(self):
+        with self.lock:
+            return self.data, dict(self.results)
+
+def checker(state, interval):
+    while True:
+        try:
+            state.refresh()
+        except Exception:
+            LOG.exception("Pruefzyklus fehlgeschlagen")
+        time.sleep(interval)
+
+class Handler(BaseHTTPRequestHandler):
+    state: State
+
+    def do_GET(self):
+        if self.path not in ("/", "/index.html"):
+            self.send_error(404)
+            return
+        try:
+            data, results = self.state.snapshot()
+            html = render(registry_dir=self.state.registry_dir,
+                          results=results, data=data)
+        except Exception:
+            LOG.exception("Rendern fehlgeschlagen")
+            self.send_error(500)
+            return
+
+        body = html.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format, *args):
+        LOG.debug("%s - %s", self.address_string(), format % args)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=8020)
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--registry", default=None)
+    parser.add_argument("--interval", type=int, default=INTERVAL)
+    args = parser.parse_args()
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+    )
+
+    registry_dir = Path(args.registry) if args.registry else (
+        Path(__file__).resolve().parent.parent.parent / "registry")
+
+    state = State(registry_dir)
+    state.refresh()
+
+    threading.Thread(target=checker, args=(state, args.interval),
+                     daemon=True).start()
+
+    Handler.state = state
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    LOG.info("Gateway auf http://%s:%d/", args.host, args.port)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
