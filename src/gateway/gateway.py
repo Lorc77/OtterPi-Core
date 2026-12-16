@@ -25,6 +25,14 @@ from validate_registry import load_registry
 from checks import check_all
 from render import render
 
+VERSION_FILE = Path(__file__).resolve().parent.parent.parent / "VERSION"
+
+def read_version():
+    try:
+        return VERSION_FILE.read_text(encoding="utf-8").strip()
+    except OSError:
+        return "dev"
+
 LOG = logging.getLogger("gateway")
 
 INTERVAL = 30
@@ -48,6 +56,7 @@ class State:
         self.results = {}
         self.mtime = 0.0
         self.history = deque(maxlen=HISTORY)
+        self.version = read_version()
 
     def _registry_mtime(self):
         return max(
@@ -96,7 +105,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data, results = self.state.snapshot()
             html = render(registry_dir=self.state.registry_dir,
-                          results=results, data=data)
+                          results=results, data=data,
+                          version=self.state.version)
         except Exception:
             LOG.exception("Rendern fehlgeschlagen")
             self.send_error(500)

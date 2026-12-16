@@ -200,7 +200,7 @@ PAGE = """<!DOCTYPE html>
 <h1>🦦 OtterPi</h1>
 <div class="subtitle">Private Infrastructure · Services · Status</div>
 %s
-<footer>otterpi · OtterPi-Core</footer>
+<footer>🦦 Makki Services · OtterPi-Core v%s</footer>
 </div>
 </body>
 </html>
@@ -254,7 +254,7 @@ def card(name, svc, state):
         buttons,
     )
 
-def render(registry_dir=None, results=None, data=None):
+def render(registry_dir=None, results=None, data=None, version="dev"):
     base = Path(registry_dir) if registry_dir else (
         Path(__file__).resolve().parent.parent.parent / "registry")
 
@@ -285,7 +285,7 @@ def render(registry_dir=None, results=None, data=None):
             % (escape(title), cards)
         )
 
-    return PAGE % (CSS, "\n".join(sections))
+    return PAGE % (CSS, "\n".join(sections), version)
 
 def main():
     print(render())

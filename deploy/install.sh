@@ -30,14 +30,18 @@ usermod -aG systemd-journal "$USER"
 
 echo "== Verzeichnis"
 install -d -m 755 "$TARGET" "$TARGET/src/gateway" \
-    "$TARGET/src/utilities" "$TARGET/registry"
+    "$TARGET/src/utilities" "$TARGET/registry" "$TARGET/deploy"
 
 echo "== Dateien"
 cp -r "$REPO/src/gateway/." "$TARGET/src/gateway/"
+find "$TARGET/src/gateway" -name __pycache__ -type d -prune -exec rm -rf {} +
 cp "$REPO/src/utilities/validate_registry.py" "$TARGET/src/utilities/"
 cp "$REPO/registry/"*.toml "$TARGET/registry/"
+cp -r "$REPO/deploy/." "$TARGET/deploy/"
+cp "$REPO/VERSION" "$TARGET/VERSION"
 chown -R root:root "$TARGET"
 chmod -R a+rX "$TARGET"
+chmod a+x "$TARGET/deploy/"*.sh
 
 echo "== ACLs (Heartbeat-Zugriff)"
 # Die Datenbanken liegen im WAL-Modus. SQLite braucht Schreibrecht auf
@@ -58,11 +62,19 @@ systemctl daemon-reload
 systemctl enable otterpi-gateway.service
 systemctl restart otterpi-gateway.service
 
+echo "== Wrapper"
+ln -sfn "$TARGET/deploy/update.sh" /usr/local/sbin/otterpi-core-update
+echo "   /usr/local/sbin/otterpi-core-update"
+
 echo "== Health"
-sleep 2
-code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$PORT/" || true)
+code=""
+for _ in 1 2 3 4 5; do
+    code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$PORT/" || true)
+    [ "$code" = "200" ] && break
+    sleep 1
+done
 if [ "$code" = "200" ]; then
-    echo "   OK ($code)"
+    echo "   OK ($code) - Version $(cat "$TARGET/VERSION")"
 else
     echo "   FEHLER ($code) - journalctl -u otterpi-gateway" >&2
     exit 1
