@@ -20,8 +20,11 @@ except ModuleNotFoundError:
 
 KINDS = {"app", "platform", "job", "link"}
 ACCESS = {"public", "lan", "vpn", "meshcentral"}
+TIERS = {"gateway", "system"}
 EXTERNAL = "extern"
 SCHEMA = "otterpi-core/1"
+
+GROUP_KEYS = {"title", "order", "tier"}
 
 NODE_REQUIRED = ("role", "host", "os")
 DEVICE_REQUIRED = ("node", "type", "connection")
@@ -89,6 +92,12 @@ def main():
 
     if meta.get("schema") != SCHEMA:
         errors.append("meta.schema muss '" + SCHEMA + "' sein")
+
+    for name, group in groups.items():
+        check_unknown("groups", name, group, GROUP_KEYS, warnings)
+        if group.get("tier") not in TIERS:
+            errors.append(
+                "groups." + name + ": tier muss 'gateway' oder 'system' sein")
 
     for name, node in nodes.items():
         check_required("nodes", name, node, NODE_REQUIRED, errors)

@@ -24,13 +24,13 @@
 # freie Nummer überhaupt.
 # ─────────────────────────────────────────────────────────────────────
 
-# ══ Plattform ════════════════════════════════════════════════════════
+# ══ Netzwerk ═════════════════════════════════════════════════════════
 
 [services.nginx]
 name     = "nginx"
 icon     = "🌐"
 subtitle = "Webserver · Reverse Proxy"
-group    = "plattform"
+group    = "netzwerk"
 kind     = "platform"
 access   = "public"
 node     = "otterpi"
@@ -45,7 +45,7 @@ critical = true
 name     = "OtterPi-Pi-hole"
 icon     = "🕳"
 subtitle = "DNS · Filter"
-group    = "plattform"
+group    = "netzwerk"
 kind     = "platform"
 access   = "lan"
 node     = "otterpi"
@@ -65,7 +65,7 @@ notes    = "Vhost nur auf Port 80 – kein TLS"
 name     = "MeshCentral"
 icon     = "🖥"
 subtitle = "Fernwartung"
-group    = "plattform"
+group    = "netzwerk"
 kind     = "platform"
 access   = "public"
 node     = "otterpi"
@@ -82,9 +82,11 @@ backup   = "MeshCentral AutoBackup (24 h, 10 Tage)"
 critical = true
 notes    = "Zusätzlich 4433 (Intel AMT) – vermutlich ungenutzt. Version steht als Dependency in package.json, nicht maschinenlesbar"
 
+# ══ Timer ════════════════════════════════════════════════════════════
+
 [services.meshcentral-cert-check]
 name     = "Zertifikatsprüfung"
-group    = "plattform"
+group    = "timer"
 kind     = "job"
 access   = "lan"
 node     = "otterpi"
@@ -95,11 +97,114 @@ state    = "/var/lib/meshcentral-cert-check"
 schedule = "alle 6 h"
 notes    = "Exit 1 auch bei 'nicht prüfbar' – gelb und rot nicht getrennt"
 
+[services.certbot]
+name     = "Let's Encrypt"
+group    = "timer"
+kind     = "job"
+access   = "lan"
+node     = "otterpi"
+unit     = "certbot.service"
+timer    = "certbot.timer"
+path     = "/etc/letsencrypt"
+schedule = "zweimal täglich"
+critical = true
+notes    = "11 Einzelzertifikate; Erneuerung bei 30 Tagen Restlaufzeit"
+
+[services.backup-loggerpi]
+name     = "Backup LoggerPi"
+group    = "timer"
+kind     = "job"
+access   = "lan"
+node     = "otterpi"
+unit     = "backup.service"
+timer    = "backup.timer"
+script   = "/opt/loggerpi-otterpi/backup.py"
+config   = "/etc/loggerpi-otterpi/otterpi.env"
+target   = "NAS /mnt/otterbox"
+schedule = "täglich 03:30"
+notes    = "Generischer Name – gehört zu loggerpi-otterpi"
+
+[services.backup-smarthome]
+name     = "Backup SmartHome"
+group    = "timer"
+kind     = "job"
+access   = "lan"
+node     = "otterpi"
+unit     = "smarthome-backup.service"
+timer    = "smarthome-backup.timer"
+script   = "/opt/otterpi-smarthome/backup.py"
+config   = "/etc/otterpi-smarthome/smarthome.env"
+target   = "NAS /mnt/otterbox"
+schedule = "täglich 03:35"
+
+[services.backup-foodster]
+name     = "Backup Foodster"
+group    = "timer"
+kind     = "job"
+access   = "lan"
+node     = "otterpi"
+unit     = "otterpi-foodster-backup.service"
+timer    = "otterpi-foodster-backup.timer"
+script   = "/opt/otterpi-foodster/.venv/bin/python -m foodster.backup"
+config   = "/etc/otterpi-foodster/foodster.env"
+target   = "NAS /mnt/otterbox"
+schedule = "täglich 03:45"
+
+[services.archive-loggerpi]
+name     = "Archiv LoggerPi"
+group    = "timer"
+kind     = "job"
+access   = "lan"
+node     = "otterpi"
+unit     = "archive-batches.service"
+timer    = "archive-batches.timer"
+script   = "/opt/loggerpi-otterpi/archive_batches.py"
+schedule = "monatlich, 1. um 03:00"
+notes    = "Generischer Name – gehört zu loggerpi-otterpi"
+
+[services.archive-smarthome]
+name     = "Archiv SmartHome"
+group    = "timer"
+kind     = "job"
+access   = "lan"
+node     = "otterpi"
+unit     = "smarthome-archive-batches.service"
+timer    = "smarthome-archive-batches.timer"
+script   = "/opt/otterpi-smarthome/archive_batches.py"
+schedule = "monatlich, 1. um 03:15"
+
+# ══ Hardware ═════════════════════════════════════════════════════════
+
+[services.pi-fan]
+name     = "PWM-Lüftersteuerung"
+group    = "hardware"
+kind     = "platform"
+access   = "lan"
+node     = "otterpi"
+unit     = "pi-fan.service"
+script   = "/usr/local/lib/otterpi/fan_control.py"
+critical = true
+
+[services.fan-rpm]
+name     = "Lüfterdrehzahl"
+group    = "hardware"
+kind     = "platform"
+access   = "lan"
+node     = "otterpi"
+unit     = "fan-rpm.service"
+script   = "/usr/local/lib/otterpi/fan_rpm.py"
+state    = "/run/otterpi/fan-rpm"
+heartbeat = "file_age"
+heartbeat_target = "/run/otterpi/fan-rpm"
+max_age  = "2m"
+
+# ══ Dienste ══════════════════════════════════════════════════════════
+
 [services.gateway]
 name     = "OtterPi-Gateway"
 icon     = "🦦"
 subtitle = "Einstiegsseite · Kacheln und Zustand"
-group    = "plattform"
+group    = "dienste"
 kind     = "platform"
 access   = "public"
 node     = "otterpi"
@@ -116,7 +221,7 @@ notes    = "Löst das statische Portal ab. Kann sich nicht selbst prüfen – ng
 name     = "Systemstatus"
 icon     = "📊"
 subtitle = "Diagnose (CGI)"
-group    = "plattform"
+group    = "dienste"
 kind     = "platform"
 access   = "lan"
 node     = "otterpi"
@@ -128,140 +233,11 @@ path     = "/var/www/status/cgi-bin/status.cgi"
 unit     = "fcgiwrap.service"
 notes    = "v3.4, 2856 Zeilen Shell – Ablösung geplant"
 
-[services.pi-fan]
-name     = "PWM-Lüftersteuerung"
-group    = "plattform"
-kind     = "platform"
-access   = "lan"
-node     = "otterpi"
-unit     = "pi-fan.service"
-script   = "/usr/local/lib/otterpi/fan_control.py"
-critical = true
-
-[services.fan-rpm]
-name     = "Lüfterdrehzahl"
-group    = "plattform"
-kind     = "platform"
-access   = "lan"
-node     = "otterpi"
-unit     = "fan-rpm.service"
-script   = "/usr/local/lib/otterpi/fan_rpm.py"
-state    = "/run/otterpi/fan-rpm"
-heartbeat = "file_age"
-heartbeat_target = "/run/otterpi/fan-rpm"
-max_age  = "2m"
-
-[services.certbot]
-name     = "Let's Encrypt"
-group    = "plattform"
-kind     = "job"
-access   = "lan"
-node     = "otterpi"
-unit     = "certbot.service"
-timer    = "certbot.timer"
-path     = "/etc/letsencrypt"
-schedule = "zweimal täglich"
-critical = true
-notes    = "11 Einzelzertifikate; Erneuerung bei 30 Tagen Restlaufzeit"
-
-# ══ Betrieb (Sicherung und Archivierung) ═════════════════════════════
-
-[services.backup-loggerpi]
-name     = "Backup LoggerPi"
-group    = "plattform"
-kind     = "job"
-access   = "lan"
-node     = "otterpi"
-unit     = "backup.service"
-timer    = "backup.timer"
-script   = "/opt/loggerpi-otterpi/backup.py"
-config   = "/etc/loggerpi-otterpi/otterpi.env"
-target   = "NAS /mnt/otterbox"
-schedule = "täglich 03:30"
-notes    = "Generischer Name – gehört zu loggerpi-otterpi"
-
-[services.backup-smarthome]
-name     = "Backup SmartHome"
-group    = "plattform"
-kind     = "job"
-access   = "lan"
-node     = "otterpi"
-unit     = "smarthome-backup.service"
-timer    = "smarthome-backup.timer"
-script   = "/opt/otterpi-smarthome/backup.py"
-config   = "/etc/otterpi-smarthome/smarthome.env"
-target   = "NAS /mnt/otterbox"
-schedule = "täglich 03:35"
-
-[services.backup-foodster]
-name     = "Backup Foodster"
-group    = "plattform"
-kind     = "job"
-access   = "lan"
-node     = "otterpi"
-unit     = "otterpi-foodster-backup.service"
-timer    = "otterpi-foodster-backup.timer"
-script   = "/opt/otterpi-foodster/.venv/bin/python -m foodster.backup"
-config   = "/etc/otterpi-foodster/foodster.env"
-target   = "NAS /mnt/otterbox"
-schedule = "täglich 03:45"
-
-[services.archive-loggerpi]
-name     = "Archiv LoggerPi"
-group    = "plattform"
-kind     = "job"
-access   = "lan"
-node     = "otterpi"
-unit     = "archive-batches.service"
-timer    = "archive-batches.timer"
-script   = "/opt/loggerpi-otterpi/archive_batches.py"
-schedule = "monatlich, 1. um 03:00"
-notes    = "Generischer Name – gehört zu loggerpi-otterpi"
-
-[services.archive-smarthome]
-name     = "Archiv SmartHome"
-group    = "plattform"
-kind     = "job"
-access   = "lan"
-node     = "otterpi"
-unit     = "smarthome-archive-batches.service"
-timer    = "smarthome-archive-batches.timer"
-script   = "/opt/otterpi-smarthome/archive_batches.py"
-schedule = "monatlich, 1. um 03:15"
-
-# ══ Dienstlich ═══════════════════════════════════════════════════════
-
-[services.otterpi-observer]
-name     = "LoggerPi-OtterPi"
-icon     = "📡"
-subtitle = "Laborsensoren · Sammelstelle"
-group    = "dienstlich"
-kind     = "app"
-access   = "public"
-node     = "otterpi"
-buttons  = [
-  { label = "Dashboard", url = "https://observer.makki.route64.de/" },
-]
-unit     = "otterpi.observer.service"
-port     = 8090
-bind     = "127.0.0.1"
-vhosts   = ["observer.makki.route64.de", "loggerpi.makki.route64.de"]
-path     = "/opt/loggerpi-otterpi"
-config   = "/etc/loggerpi-otterpi/otterpi.env"
-data     = "/var/lib/loggerpi-otterpi/batches.sqlite3"
-version_file = "/opt/loggerpi-otterpi/VERSION"
-heartbeat = "sqlite_max"
-heartbeat_target = "/var/lib/loggerpi-otterpi/batches.sqlite3:batches:created_at"
-max_age  = "30m"
-backup   = "backup.timer (03:30)"
-critical = true
-notes    = "observer = UI, loggerpi = reiner API-Endpunkt (POST /api/v1/batches)"
-
 [services.loggerpi-observer]
 name     = "LoggerPi Observer"
 icon     = "📡"
 subtitle = "Datensammler (Uni-Netz)"
-group    = "dienstlich"
+group    = "dienste"
 kind     = "app"
 access   = "meshcentral"
 node     = "observer"
@@ -278,6 +254,37 @@ max_age  = "20m"
 critical = true
 notes    = "Liefert alle 15 min an loggerpi.makki.route64.de/api/v1/batches"
 
+# ══ Dienstlich ═══════════════════════════════════════════════════════
+
+[services.otterpi-observer]
+name     = "LoggerPi-OtterPi"
+icon     = "📡"
+subtitle = "Laborsensoren · Sammelstelle"
+group    = "dienstlich"
+kind     = "app"
+access   = "public"
+node     = "otterpi"
+buttons  = [
+  { label = "Dashboard", url = "https://observer.makki.route64.de/" },
+  { label = "Admin", url = "https://observer.makki.route64.de/admin", style = "admin" },
+  { label = "ThingSpeak ↗", url = "https://thingspeak.mathworks.com/channels/2068639", style = "external" },
+  { label = "WeatherHub ↗", url = "https://www.wh-observer.de/Account/LogOn", style = "external" },
+]
+unit     = "otterpi.observer.service"
+port     = 8090
+bind     = "127.0.0.1"
+vhosts   = ["observer.makki.route64.de", "loggerpi.makki.route64.de"]
+path     = "/opt/loggerpi-otterpi"
+config   = "/etc/loggerpi-otterpi/otterpi.env"
+data     = "/var/lib/loggerpi-otterpi/batches.sqlite3"
+version_file = "/opt/loggerpi-otterpi/VERSION"
+heartbeat = "sqlite_max"
+heartbeat_target = "/var/lib/loggerpi-otterpi/batches.sqlite3:batches:created_at"
+max_age  = "30m"
+backup   = "backup.timer (03:30)"
+critical = true
+notes    = "observer = UI, loggerpi = reiner API-Endpunkt (POST /api/v1/batches)"
+
 [services.otterpi-blast]
 name     = "OtterPi-BLAST"
 icon     = "🧬"
@@ -288,7 +295,7 @@ access   = "public"
 node     = "otterpi"
 buttons  = [
   { label = "Dashboard", url = "https://blast.makki.route64.de/" },
-  { label = "Admin", url = "https://blast.makki.route64.de/admin" },
+  { label = "Admin", url = "https://blast.makki.route64.de/admin", style = "admin" },
 ]
 unit     = "otterpi-blast.service"
 port     = 8000
@@ -314,31 +321,6 @@ buttons  = [
 vhosts   = ["zoology.makki.route64.de"]
 notes    = "Statisch, kein Dienst"
 
-[services.thingspeak]
-name     = "ThingSpeak"
-icon     = "📈"
-subtitle = "extern · ZOOLOGY-Observer"
-group    = "dienstlich"
-kind     = "link"
-access   = "public"
-node     = "extern"
-buttons  = [
-  { label = "Öffnen ↗", url = "https://thingspeak.mathworks.com/channels/2068639" },
-]
-notes    = "Semi-redundanter Speicher für Laborwerte (MathWorks-Cloud)"
-
-[services.weatherhub]
-name     = "WeatherHub"
-icon     = "🌦"
-subtitle = "extern · WeatherHub-Observer"
-group    = "dienstlich"
-kind     = "link"
-access   = "public"
-node     = "extern"
-buttons  = [
-  { label = "Öffnen ↗", url = "https://www.wh-observer.de/Account/LogOn" },
-]
-
 # ══ Privat ═══════════════════════════════════════════════════════════
 
 [services.smarthome-observer]
@@ -351,7 +333,7 @@ access   = "public"
 node     = "otterpi"
 buttons  = [
   { label = "Dashboard", url = "https://smarthome.makki.route64.de/" },
-  { label = "Admin", url = "https://smarthome.makki.route64.de/admin" },
+  { label = "Admin", url = "https://smarthome.makki.route64.de/admin", style = "admin" },
 ]
 unit     = "smarthome.observer.service"
 port     = 8091
@@ -410,7 +392,7 @@ vhosts   = ["decalendar.makki.route64.de"]
 path     = "/opt/otterpi-decalendar"
 config   = "/etc/otterpi-decalendar/decalendar.env"
 version_file = "/opt/otterpi-decalendar/pyproject.toml"
-repo     = "https://github.com/Lorc77/OtterPi-Decalendar"
+repo     = "https://github.com/Lorc77/OtterPi-DeCalendar"
 
 [services.otterpi-ofb-admin]
 name     = "OtterPi-OFB Hopfgarten"
@@ -422,7 +404,7 @@ access   = "public"
 node     = "otterpi"
 buttons  = [
   { label = "Dashboard", url = "https://hopfgarten.makki.route64.de/" },
-  { label = "Admin", url = "http://192.168.178.100:8001/", access = "lan" },
+  { label = "Admin", url = "http://192.168.178.100:8001/", access = "lan", style = "admin" },
 ]
 unit     = "otterpi-ofb-admin.service"
 port     = 8001
@@ -439,7 +421,7 @@ name     = "Genealogie"
 icon     = "📜"
 subtitle = "geplant · Familienstammbaum"
 group    = "privat"
-kind     = "link"
+kind     = "app"
 access   = "public"
 node     = "otterpi"
 planned  = true
