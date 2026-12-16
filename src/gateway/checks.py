@@ -109,9 +109,9 @@ def check_bind(svc):
         return None
     rc, out = run(["ss", "-ltnH"])
     found = [
-        l.split()[3]
-        for l in lines(out)
-        if len(l.split()) >= 4 and l.split()[3].endswith(":" + str(port))
+        line.split()[3]
+        for line in lines(out)
+        if len(line.split()) >= 4 and line.split()[3].endswith(":" + str(port))
     ]
     if not found:
         return None  # check_port meldet das Fehlen bereits
@@ -198,7 +198,7 @@ def check_journal(svc):
         ["journalctl", "-u", unit, "-p", "err", "-b", "--no-pager", "-o", "cat"]
     )
     ignore = svc.get("journal_ignore", [])
-    errors = [l for l in lines(out) if not any(p in l for p in ignore)]
+    errors = [line for line in lines(out) if not any(p in line for p in ignore)]
     result = {"ok": len(errors) == 0, "errors": len(errors)}
     _JOURNAL_CACHE[unit] = (now, result)
     return result
@@ -246,7 +246,9 @@ def check_all(registry_dir):
         k: v for k, v in data.get("services", {}).items() if v.get("node") == node
     }
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results = dict(zip(services.keys(), pool.map(evaluate, services.values())))
+        results = dict(
+            zip(services.keys(), pool.map(evaluate, services.values()), strict=False)
+        )
     return results
 
 

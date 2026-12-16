@@ -33,7 +33,8 @@ body {
     margin: 0;
     min-height: 100vh;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: linear-gradient(rgba(10,20,30,.55), rgba(10,20,30,.70)), url("otter2.png");
+    background: linear-gradient(rgba(10,20,30,.55), rgba(10,20,30,.70)),
+                url("otter2.png");
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -226,7 +227,8 @@ def card(name, svc, state):
         style = b.get("style", "")
         if style == "external":
             external.append(
-                '<a class="btn-external" href="%s" target="_blank" rel="noopener">%s</a>'
+                '<a class="btn-external" href="%s" target="_blank" '
+                'rel="noopener">%s</a>'
                 % (escape(b.get("url", "")), escape(b.get("label", "")))
             )
         else:

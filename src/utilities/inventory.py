@@ -45,7 +45,7 @@ def read(path, limit=200000):
 
 
 def lines(text):
-    return [l for l in text.splitlines() if l.strip()]
+    return [line for line in text.splitlines() if line.strip()]
 
 
 SECRET_RE = re.compile(
@@ -212,7 +212,7 @@ def collect_nginx():
                 {
                     "file": p.name,
                     "server_names": [n.strip() for g in names for n in g.split()],
-                    "listen": [l.strip() for l in listens],
+                    "listen": [line.strip() for line in listens],
                     "proxy_pass": [x.strip() for x in proxies],
                 }
             )
@@ -251,7 +251,7 @@ def collect_paths():
 def collect_versions():
     found = []
     for base in ("/opt", "/srv", "/usr/local"):
-        for root, dirs, files in walk_depth(base, 3):
+        for root, _dirs, files in walk_depth(base, 3):
             for name in ("VERSION", "pyproject.toml", "package.json"):
                 if name in files:
                     p = root / name
@@ -262,7 +262,7 @@ def collect_versions():
 def collect_databases():
     dbs = []
     for base in ("/var/lib", "/opt", "/srv", "/home"):
-        for root, dirs, files in walk_depth(base, 4):
+        for root, _dirs, files in walk_depth(base, 4):
             for f in files:
                 if f.endswith((".sqlite3", ".sqlite", ".db")):
                     p = Path(root) / f
@@ -283,7 +283,7 @@ def collect_databases():
 
 def collect_timers():
     rc, out = run(["systemctl", "list-timers", "--all", "--no-legend", "--no-pager"])
-    return [l.strip() for l in lines(out)]
+    return [line.strip() for line in lines(out)]
 
 
 def collect_cron():
@@ -292,15 +292,17 @@ def collect_cron():
     user = os.environ.get("SUDO_USER") or os.environ.get("USER") or "root"
     for label, who in (("user", user), ("root", "root")):
         rc, out = run(["crontab", "-l", "-u", who])
-        result[label] = [redact(l) for l in lines(out) if not l.strip().startswith("#")]
+        result[label] = [
+            redact(line) for line in lines(out) if not line.strip().startswith("#")
+        ]
     if Path("/etc/crontab").exists():
         result["files"].append(
             {
                 "file": "/etc/crontab",
                 "content": [
-                    redact(l)
-                    for l in lines(read("/etc/crontab"))
-                    if not l.strip().startswith("#")
+                    redact(line)
+                    for line in lines(read("/etc/crontab"))
+                    if not line.strip().startswith("#")
                 ],
             }
         )
@@ -312,9 +314,9 @@ def collect_cron():
                     {
                         "file": str(f),
                         "content": [
-                            redact(l)
-                            for l in lines(read(str(f)))
-                            if not l.strip().startswith("#")
+                            redact(line)
+                            for line in lines(read(str(f)))
+                            if not line.strip().startswith("#")
                         ],
                     }
                 )

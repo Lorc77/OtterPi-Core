@@ -16,7 +16,7 @@ from pathlib import Path
 try:
     import tomllib
 except ModuleNotFoundError:
-    raise SystemExit("Python 3.11 oder neuer erforderlich (tomllib).")
+    raise SystemExit("Python 3.11 oder neuer erforderlich (tomllib).") from None
 
 KINDS = {"app", "platform", "job", "link"}
 ACCESS = {"public", "lan", "vpn", "meshcentral"}
