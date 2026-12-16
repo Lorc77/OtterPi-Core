@@ -145,13 +145,17 @@ Stand: 2026-12-16
 - [x] Jobs prüfen `Result` statt `is-active`
 - [x] Nur den eigenen Knoten prüfen
 - [x] Heartbeat optional
-- [ ] Renderer (`src/gateway/render.py`) 🟡/🔴
-- [ ] CSS aus `index.html` übernehmen 🟡/🔴
-- [ ] Test: `python3 render.py > /tmp/gateway.html` 🟡/🔴
-- [ ] Deploy: CGI unter `/var/www/gateway/cgi-bin/` 🟡/🔴
-- [ ] nginx-Vhost zum Testen 🟡/🔴
-- [ ] `makki.route64.de` umbiegen 🟡/🔴
-- [ ] Alte `index.html` als `.bak` behalten 🟡/🔴
+- [x] Vierter Zustand `grau` (ADR-006)
+- [x] Bind-Check (`bind` gegen `ss`)
+- [x] Renderer (`src/gateway/render.py`)
+- [x] CSS aus `index.html` übernehmen
+- [x] Test: `python3 render.py > /tmp/gateway.html`
+- [x] Etagen-spezifische Gruppen (`tier`)
+- [x] Portkonvention (8000–8019, 8020–8029, 8090–8099)
+- [ ] Deploy: Dienst unter `/opt/otterpi-gateway`
+- [ ] nginx-Vhost zum Testen
+- [ ] `makki.route64.de` umbiegen
+- [ ] Alte `index.html` als `.bak` behalten
 
 ---
 

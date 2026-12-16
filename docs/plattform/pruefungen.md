@@ -3,16 +3,28 @@
 Der Katalog: was die neue Statusseite prüfen soll. Das ist die Vorlage
 für die Check-Engine – nicht die Implementierung.
 
-## Drei Zustände
+## Vier Zustände
 
 | | Bedeutung |
 |---|---|
 | 🟢 grün | geprüft, in Ordnung |
-| 🟡 gelb | läuft, tut aber nicht seine Arbeit – **oder** nicht prüfbar |
-| 🔴 rot | läuft nicht, oder geprüft und falsch |
+| 🟡 gelb | läuft, aber auffällig – Heartbeat zu alt, Bind weicht ab, weicher Check fehlgeschlagen |
+| 🔴 rot | läuft nicht, oder ein harter Check ist fehlgeschlagen |
+| ⚪ grau | nicht prüfbar – keine Unit, keine Checks, oder anderer Knoten |
 
 Gelb ist die interessante Farbe. Sie ist der Grund, warum ein laufender
-Prozess nicht mit „gesund" verwechselt wird.
+Prozess nicht mit „gesund" verwechselt wird. Grau ist die ehrliche: Wo
+nichts geprüft wurde, wird nichts behauptet.
+
+### Hart und weich
+
+| Typ | Checks | Wirkung |
+|---|---|---|
+| hart | `unit`, `timer`, `port`, `http` | Fehler → rot |
+| weich | `bind`, `heartbeat`, `journal` | Fehler → gelb |
+
+Die Unterscheidung ist der Grund, warum ein Dienst, der läuft aber zu
+weit offen ist, gelb wird statt rot.
 
 ## Prüfgruppen
 

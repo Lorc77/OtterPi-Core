@@ -96,21 +96,27 @@ Etage tiefer.
 
 ---
 
-## ADR-006 · Drei Zustände, gelb heißt „läuft, tut aber nichts"
+## ADR-006 · Vier Zustände, gelb heißt „läuft, tut aber nichts"
 
-**Status:** entschieden · 2026-12-14
+**Status:** entschieden · 2026-12-14 · ergänzt 2026-12-16
 
 **Kontext:** `systemctl is-active` sagt nichts darüber, ob ein Dienst
 seine Arbeit tut. Ein Prozess kann laufen und seit Tagen keine Daten
 liefern.
 
-**Entscheidung:** Jeder Dienst hat einen Heartbeat.
+**Entscheidung:** Vier Zustände.
 - **grün** – läuft und arbeitet
-- **gelb** – läuft, Heartbeat zu alt
-- **rot** – läuft nicht
+- **gelb** – läuft, aber auffällig: Heartbeat zu alt, Bind-Adresse
+  weicht ab, oder ein weicher Check schlägt fehl
+- **rot** – läuft nicht, oder ein harter Check schlägt fehl
+- **grau** – nicht prüfbar: keine Unit, keine Checks, oder der Dienst
+  liegt auf einem anderen Knoten
 
 **Konsequenzen:** Das Register braucht `heartbeat`,
-`heartbeat_target`, `max_age`. Gelb ist die interessante Farbe.
+`heartbeat_target`, `max_age` — aber nur dort, wo ein Takt existiert.
+Web-Anwendungen, die auf Klicks warten, haben keinen Heartbeat; sie
+werden über Unit, Port und HTTP geprüft. Gelb ist die interessante
+Farbe, grau ist die ehrliche.
 
 ---
 
