@@ -140,13 +140,19 @@ als erfolgreich.
 
 ## Was fehlt
 
-**Core deployt nur das Gateway.** Die übrigen Dateien in `src/` werden
-weiterhin von Hand kopiert:
+**Core deployt bisher nur das Gateway.** Die übrigen Dateien in `src/`
+gehören nicht zum Gateway und werden weiterhin von Hand kopiert:
 
 ```bash
 scp src/dashboard/status.cgi makki@192.168.178.100:/tmp/
 ssh makki@192.168.178.100 "sudo cp /tmp/status.cgi /var/www/status/cgi-bin/"
 ```
+
+`status.cgi` fällt weg, sobald Etage 2 und 3 im Gateway leben. Die
+Lüftersteuerung und der Zertifikatscheck bleiben eigenständige Dienste —
+sie brauchen ein eigenes Deployment oder ein allgemeines Core-`install.sh`,
+das alle Dateien kennt. Das ist ein eigener Schritt, nicht Teil des
+Gateways.
 
 Das ist fehleranfällig und hinterlässt keine Spur. Die Zuordnung
 Repo → Produktion steht in `src/README.md`. Ein Deployment für die
