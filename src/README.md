@@ -27,28 +27,28 @@ liefert `otter2.png` und `favicon.svg` selbst aus `static/` aus.
 | `gateway/` | `/opt/otterpi-gateway/src/gateway/` |
 | `registry/` | `/opt/otterpi-gateway/registry/` |
 
-### ACLs
+### Warum der Dienst als `makki` läuft
 
-Der Dienst liest zwei SQLite-Datenbanken für die Heartbeats. Die
-Verzeichnisse gehören `makki` mit `drwxr-x---`, der Dienst läuft als
-`otterpi-gateway`. `install.sh` setzt deshalb ACLs:
+Der Gateway liest zwei SQLite-Datenbanken für die Heartbeats. Diese
+Datenbanken werden von Prozessen geöffnet, die **alle als `makki`
+laufen**: `otterpi.observer`, `smarthome.observer`, die Backup-Timer und
+die Archiv-Timer.
 
-```bash
-setfacl -m u:otterpi-gateway:rwx /var/lib/loggerpi-otterpi/
-setfacl -m u:otterpi-gateway:rwx /var/lib/otterpi-smarthome/
-```
+SQLite legt im WAL-Modus beim Öffnen `-shm` und `-wal` an — mit den
+Rechten des Prozesses, der sie erstellt. Öffnet ein Prozess als anderer
+User dieselbe Datenbank, gehören ihm diese Dateien, und die anderen
+Prozesse können nicht mehr schreiben. Das Ergebnis ist
+`attempt to write a readonly database` — und zwar bei den Diensten, die
+vorher liefen.
 
-`rwx` auf dem **Verzeichnis**, nicht auf der Datei: Die Datenbanken sind
-im WAL-Modus, und SQLite legt beim Öffnen die `-shm`-Datei an — auch beim
-reinen Lesen. Ohne Schreibrecht auf das Verzeichnis scheitert der
-Heartbeat mit `attempt to write a readonly database`.
+Deshalb läuft der Gateway als `makki`. Keine ACLs, keine
+Rechte-Änderungen an fremden Dateien, kein `chown`. Der Dienst ist
+read-only, lauscht auf `127.0.0.1` und schreibt nichts außer den
+`-shm`/`-wal`, die SQLite ohnehin anlegt.
 
-Die `.sqlite3`-Dateien selbst bleiben für den Dienst nur lesbar.
-
-**Wichtig:** ACLs überleben kein Neu-Anlegen der Dateien. Ein
-Backup-Restore, der `batches.sqlite3` ersetzt, löscht die ACL mit — dann
-wird der Heartbeat still gelb. Nach einem Restore `install.sh` erneut
-laufen lassen.
+**Die Regel:** Ein Prüfdienst läuft als derselbe User wie die Dienste,
+deren Daten er liest. Rechte werden nicht verbogen, damit ein fremder
+User darf.
 
 Zoology (`static/zoology.html`) wird von **nginx** ausgeliefert, nicht
 vom Dienst. Der Vhost zeigt auf

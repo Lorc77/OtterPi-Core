@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=otterpi-gateway
-Group=otterpi-gateway
+User=makki
+Group=makki
 SupplementaryGroups=systemd-journal
 ExecStart=/usr/bin/python3 /opt/otterpi-gateway/src/gateway/gateway.py --port 8020
 Restart=on-failure

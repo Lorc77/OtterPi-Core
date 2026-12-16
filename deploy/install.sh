@@ -10,7 +10,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="/opt/otterpi-gateway"
-USER="otterpi-gateway"
+USER="makki"
 UNIT="/etc/systemd/system/otterpi-gateway.service"
 PORT=8020
 
@@ -20,13 +20,8 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 echo "== Benutzer"
-if ! id "$USER" >/dev/null 2>&1; then
-    useradd --system --no-create-home --shell /usr/sbin/nologin "$USER"
-    echo "   angelegt"
-else
-    echo "   vorhanden"
-fi
-usermod -aG systemd-journal "$USER"
+usermod -aG systemd-journal makki
+echo "   makki in systemd-journal"
 
 echo "== Verzeichnis"
 install -d -m 755 "$TARGET" "$TARGET/src/gateway" \
@@ -43,18 +38,10 @@ chown -R root:root "$TARGET"
 chmod -R a+rX "$TARGET"
 chmod a+x "$TARGET/deploy/"*.sh
 
-echo "== ACLs (Heartbeat-Zugriff)"
-# Die Datenbanken liegen im WAL-Modus. SQLite braucht Schreibrecht auf
-# das Verzeichnis, um die -shm-Datei anzulegen - auch beim reinen Lesen.
-# Die .sqlite3-Dateien selbst bleiben fuer den Dienst nur lesbar.
-for dir in /var/lib/loggerpi-otterpi /var/lib/otterpi-smarthome; do
-    if [ -d "$dir" ]; then
-        setfacl -m "u:$USER:rwx" "$dir"
-        echo "   $dir"
-    else
-        echo "   $dir fehlt - uebersprungen"
-    fi
-done
+# Keine ACLs. Der Dienst laeuft als makki - derselbe User wie die
+# Observer, die die Datenbanken schreiben. Ein Fremduser mit ACLs
+# erzeugt -shm/-wal-Dateien mit falschem Besitzer und legt die
+# Observer lahm. Siehe src/README.md, "Warum der Dienst als makki laeuft".
 
 echo "== Unit"
 install -m 644 "$REPO/deploy/otterpi-gateway.service" "$UNIT"

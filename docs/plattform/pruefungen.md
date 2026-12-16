@@ -99,6 +99,17 @@ Die Engine kennt `file_age`, `log_age`, `sqlite_max`, `http`. Kein
 Kommando in der Konfiguration, keine Injection, keine unprüfbaren
 Sonderfälle.
 
+## Wer prüft, läuft als derselbe User
+
+Ein Prüfdienst, der Datenbanken liest, läuft als derselbe Benutzer wie
+die Dienste, die diese Datenbanken schreiben. SQLite legt im WAL-Modus
+`-shm` und `-wal` mit den Rechten des öffnenden Prozesses an — ein
+Fremduser mit ACLs erzeugt Dateien, die die eigentlichen Dienste nicht
+mehr schreiben können.
+
+Rechte werden nicht verbogen, damit ein fremder User darf. Entweder
+derselbe User, oder die API des Dienstes.
+
 ## Bezug
 
 - Register: `registry/services.toml`, `registry/system.toml`
