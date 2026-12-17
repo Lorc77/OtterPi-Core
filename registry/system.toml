@@ -36,6 +36,10 @@ disk_warn        = 75
 disk_crit        = 90
 load_warn        = 50
 load_crit        = 87.5
+swap_warn        = 50
+swap_crit        = 80
+inode_warn       = 80
+inode_crit       = 90
 journal_min_days = 7
 
 # ── Knoten ───────────────────────────────────────────────────────────

@@ -261,7 +261,7 @@ def card(name, svc, state):
     )
 
 
-def render(registry_dir=None, results=None, data=None, version="dev"):
+def render(registry_dir=None, results=None, data=None, version="dev", tier="gateway"):
     base = (
         Path(registry_dir)
         if registry_dir
@@ -279,7 +279,7 @@ def render(registry_dir=None, results=None, data=None, version="dev"):
     by_group = {}
     for name, svc in services.items():
         group = svc.get("group", "")
-        if groups.get(group, {}).get("tier", "gateway") != "gateway":
+        if groups.get(group, {}).get("tier", "gateway") != tier:
             continue
         by_group.setdefault(group, []).append((name, svc))
 

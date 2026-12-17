@@ -87,3 +87,15 @@ def test_render_extern_node_is_grey():
     }
     html = render(data=data, results={})
     assert "lamp grey" in html
+
+
+def test_render_system_tier():
+    html = render(data=DATA, results={}, tier="system")
+    assert "Test-Infra" in html
+    assert "Test-App" not in html
+
+
+def test_render_gateway_tier():
+    html = render(data=DATA, results={}, tier="gateway")
+    assert "Test-App" in html
+    assert "Test-Infra" not in html

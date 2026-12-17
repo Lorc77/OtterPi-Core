@@ -105,9 +105,10 @@ class Handler(BaseHTTPRequestHandler):
     state: State
 
     def do_GET(self):
-        if self.path not in ("/", "/index.html"):
+        if self.path not in ("/", "/index.html", "/system"):
             self.serve_static()
             return
+        tier = "system" if self.path == "/system" else "gateway"
         try:
             data, results = self.state.snapshot()
             html = render(
@@ -115,6 +116,7 @@ class Handler(BaseHTTPRequestHandler):
                 results=results,
                 data=data,
                 version=self.state.version,
+                tier=tier,
             )
         except Exception:
             LOG.exception("Rendern fehlgeschlagen")
