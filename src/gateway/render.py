@@ -198,7 +198,7 @@ PAGE = """<!DOCTYPE html>
 </head>
 <body>
 <div class="container">
-<h1>🦦 OtterPi</h1>
+<h1>🦦 OtterPi-Gateway</h1>
 <div class="subtitle">Private Infrastructure · Services · Status</div>
 %s
 <footer>🦦 Makki Services · OtterPi-Core v%s</footer>

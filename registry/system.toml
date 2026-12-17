@@ -16,7 +16,7 @@ updated = "2026-12-15"
 # Gruppen sind reine Anzeige. Die fachliche Bedeutung liegt in `kind`.
 
 [groups]
-dienstlich = { title = "🏢 Dienstlich · Zoology", order = 1, tier = "gateway" }
+dienstlich = { title = "🏢 Dienstlich",          order = 1, tier = "gateway" }
 privat     = { title = "🏠 Privat",              order = 2, tier = "gateway" }
 
 netzwerk   = { title = "🌐 Netzwerk",            order = 1, tier = "system" }

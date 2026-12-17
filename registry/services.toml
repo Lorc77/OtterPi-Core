@@ -259,7 +259,7 @@ notes    = "Liefert alle 15 min an loggerpi.makki.route64.de/api/v1/batches"
 [services.otterpi-observer]
 name     = "LoggerPi-OtterPi"
 icon     = "📡"
-subtitle = "Laborsensoren · Sammelstelle"
+subtitle = "Laborsensoren · Dashboard & Messwerte"
 group    = "dienstlich"
 kind     = "app"
 access   = "public"
