@@ -63,10 +63,41 @@ def _load(thresholds):
     }
 
 
-def collect(thresholds):
+def _cpu(thresholds, state):
+    raw = _read(PROC / "stat")
+    if not raw:
+        return {"percent": None, "status": "unknown"}
+    parts = raw.splitlines()[0].split()
+    if not parts or parts[0] != "cpu":
+        return {"percent": None, "status": "unknown"}
+    try:
+        values = [int(x) for x in parts[1:9]]
+    except ValueError:
+        return {"percent": None, "status": "unknown"}
+    total = sum(values)
+    idle = values[3] + values[4]
+    previous = state.get("stat")
+    state["stat"] = (total, idle)
+    if previous is None:
+        return {"percent": None, "status": "unknown"}
+    prev_total, prev_idle = previous
+    delta_total = total - prev_total
+    delta_idle = idle - prev_idle
+    if delta_total <= 0:
+        return {"percent": None, "status": "unknown"}
+    percent = (delta_total - delta_idle) / delta_total * 100
+    return {
+        "percent": round(percent, 1),
+        "status": _status(percent, thresholds["cpu_warn"], thresholds["cpu_crit"]),
+    }
+
+
+def collect(thresholds, state=None):
+    state = state if state is not None else {}
     return {
         "temperature": _temperature(thresholds),
         "load": _load(thresholds),
+        "cpu": _cpu(thresholds, state),
     }
 
 

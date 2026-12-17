@@ -68,3 +68,24 @@ def test_load_missing(tmp_path, monkeypatch):
     monkeypatch.setattr(machine, "PROC", tmp_path)
     result = machine.collect({"load_warn": 50, "load_crit": 87.5})
     assert result["load"]["status"] == "unknown"
+
+
+def test_cpu_first_call(tmp_path, monkeypatch):
+    (tmp_path / "stat").write_text("cpu  100 0 100 800 0 0 0 0 0 0\n", encoding="utf-8")
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    state = {}
+    result = machine.collect({"cpu_warn": 80, "cpu_crit": 95}, state)
+    assert result["cpu"]["percent"] is None
+    assert result["cpu"]["status"] == "unknown"
+
+
+def test_cpu_second_call(tmp_path, monkeypatch):
+    stat = tmp_path / "stat"
+    stat.write_text("cpu  100 0 100 800 0 0 0 0 0 0\n", encoding="utf-8")
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    state = {}
+    machine.collect({"cpu_warn": 80, "cpu_crit": 95}, state)
+    stat.write_text("cpu  200 0 200 1600 0 0 0 0 0 0\n", encoding="utf-8")
+    result = machine.collect({"cpu_warn": 80, "cpu_crit": 95}, state)
+    assert result["cpu"]["percent"] == 20.0
+    assert result["cpu"]["status"] == "ok"
