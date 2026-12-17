@@ -72,16 +72,11 @@ def collect(thresholds):
 
 if __name__ == "__main__":
     import json
+    import sys
 
-    print(
-        json.dumps(
-            collect(
-                {
-                    "temp_warn": 65,
-                    "temp_crit": 80,
-                }
-            ),
-            indent=2,
-            ensure_ascii=False,
-        )
-    )
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utilities"))
+    from validate_registry import load_registry
+
+    registry = Path(__file__).resolve().parent.parent.parent / "registry"
+    data, _ = load_registry(registry)
+    print(json.dumps(collect(data["thresholds"]), indent=2, ensure_ascii=False))
