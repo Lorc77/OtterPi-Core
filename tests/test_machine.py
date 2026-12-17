@@ -33,3 +33,38 @@ def test_temperature_missing(tmp_path, monkeypatch):
     monkeypatch.setattr(machine, "SYS", tmp_path)
     result = machine.collect({"temp_warn": 65, "temp_crit": 80})
     assert result["temperature"]["status"] == "unknown"
+
+
+def _loadavg(tmp_path, value):
+    (tmp_path / "loadavg").write_text(value, encoding="utf-8")
+
+
+def test_load_ok(tmp_path, monkeypatch):
+    _loadavg(tmp_path, "0.50 0.40 0.30 1/100 12345\n")
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    monkeypatch.setattr(machine.os, "cpu_count", lambda: 4)
+    result = machine.collect({"load_warn": 50, "load_crit": 87.5})
+    assert result["load"]["1"] == 0.5
+    assert result["load"]["status"] == "ok"
+
+
+def test_load_warn(tmp_path, monkeypatch):
+    _loadavg(tmp_path, "2.50 2.00 1.50 1/100 12345\n")
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    monkeypatch.setattr(machine.os, "cpu_count", lambda: 4)
+    result = machine.collect({"load_warn": 50, "load_crit": 87.5})
+    assert result["load"]["status"] == "warn"
+
+
+def test_load_critical(tmp_path, monkeypatch):
+    _loadavg(tmp_path, "3.80 3.50 3.00 1/100 12345\n")
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    monkeypatch.setattr(machine.os, "cpu_count", lambda: 4)
+    result = machine.collect({"load_warn": 50, "load_crit": 87.5})
+    assert result["load"]["status"] == "critical"
+
+
+def test_load_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    result = machine.collect({"load_warn": 50, "load_crit": 87.5})
+    assert result["load"]["status"] == "unknown"

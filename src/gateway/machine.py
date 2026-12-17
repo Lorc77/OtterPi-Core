@@ -7,6 +7,7 @@ Aufruf:
     python3 machine.py
 """
 
+import os
 from pathlib import Path
 
 PROC = Path("/proc")
@@ -42,9 +43,30 @@ def _temperature(thresholds):
     }
 
 
+def _load(thresholds):
+    raw = _read(PROC / "loadavg")
+    if not raw:
+        return {"1": None, "5": None, "15": None, "status": "unknown"}
+    parts = raw.split()
+    try:
+        load1, load5, load15 = float(parts[0]), float(parts[1]), float(parts[2])
+    except (IndexError, ValueError):
+        return {"1": None, "5": None, "15": None, "status": "unknown"}
+    cores = os.cpu_count() or 1
+    percent = min(load1 / cores * 100, 100)
+    return {
+        "1": load1,
+        "5": load5,
+        "15": load15,
+        "percent": round(percent, 1),
+        "status": _status(percent, thresholds["load_warn"], thresholds["load_crit"]),
+    }
+
+
 def collect(thresholds):
     return {
         "temperature": _temperature(thresholds),
+        "load": _load(thresholds),
     }
 
 
