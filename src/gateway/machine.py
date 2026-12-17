@@ -131,6 +131,55 @@ def _ram(thresholds):
     }
 
 
+def _swap(thresholds):
+    raw = _read(PROC / "meminfo")
+    if not raw:
+        return {
+            "total_mb": None,
+            "used_mb": None,
+            "available_mb": None,
+            "percent": None,
+            "device": None,
+            "type": None,
+            "state": None,
+            "status": "unknown",
+        }
+    values = {}
+    for line in raw.splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[0].endswith(":"):
+            try:
+                values[parts[0][:-1]] = int(parts[1])
+            except ValueError:
+                continue
+    total = values.get("SwapTotal", 0)
+    free = values.get("SwapFree", 0)
+    used = total - free
+    percent = used * 100 / total if total else 0
+
+    device, kind, state = "nicht verfügbar", "unbekannt", "inaktiv"
+    for line in _read(PROC / "swaps").splitlines()[1:]:
+        parts = line.split()
+        if len(parts) >= 2:
+            device = parts[0]
+            kind = parts[1]
+            state = "aktiv"
+            if device.startswith("/dev/zram"):
+                kind = "zram"
+            break
+
+    return {
+        "total_mb": total // 1024,
+        "used_mb": used // 1024,
+        "available_mb": free // 1024,
+        "percent": round(percent, 1),
+        "device": device,
+        "type": kind,
+        "state": state,
+        "status": _status(percent, thresholds["swap_warn"], thresholds["swap_crit"]),
+    }
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
@@ -138,6 +187,7 @@ def collect(thresholds, state=None):
         "load": _load(thresholds),
         "cpu": _cpu(thresholds, state),
         "ram": _ram(thresholds),
+        "swap": _swap(thresholds),
     }
 
 
