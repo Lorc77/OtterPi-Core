@@ -185,7 +185,7 @@ def test_system(tmp_path, monkeypatch):
     )
     (tmp_path / "device-tree").mkdir()
     (tmp_path / "device-tree/model").write_text(
-        "Raspberry Pi 4 Model B Rev 1.5", encoding="utf-8"
+        "Raspberry Pi 4 Model B Rev 1.5\x00", encoding="utf-8"
     )
     os_release = tmp_path / "os-release"
     os_release.write_text('PRETTY_NAME="Debian 13 (trixie)"\n', encoding="utf-8")

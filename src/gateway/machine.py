@@ -224,7 +224,7 @@ def _system():
             break
 
     kernel = _read(PROC / "sys/kernel/osrelease") or None
-    model = _read(PROC / "device-tree/model") or None
+    model = _read(PROC / "device-tree/model").replace("\x00", "") or None
     cores = os.cpu_count()
 
     ram_gb = None
