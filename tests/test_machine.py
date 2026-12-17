@@ -230,3 +230,39 @@ def test_hardware_missing(monkeypatch):
     monkeypatch.setattr(machine, "_run", lambda cmd, timeout=5: (127, ""))
     result = machine.collect(THRESHOLDS)
     assert result["hardware"]["status"] == "unknown"
+
+
+def test_network(tmp_path, monkeypatch):
+    net = tmp_path / "class/net"
+    (net / "eth0").mkdir(parents=True)
+    (net / "eth0/address").write_text("dc:a6:32:00:00:01\n", encoding="utf-8")
+    (net / "eth0/carrier").write_text("1\n", encoding="utf-8")
+    (net / "wlan0").mkdir()
+
+    def fake_run(cmd, timeout=5):
+        if cmd[:2] == ["hostname", "-I"]:
+            return 0, "192.168.178.100 2a02:908:1a66:ecc0::1 \n"
+        if cmd[:2] == ["ip", "route"]:
+            return 0, "default via 192.168.178.1 dev eth0\n"
+        if cmd[:3] == ["ip", "-6", "addr"]:
+            return (
+                0,
+                "    inet6 2a02:908:1a66:ecc0:da3a:ddff:fe91:f971/64 scope global\n",
+            )
+        if cmd[:3] == ["ip", "link", "show"]:
+            if cmd[3] == "eth0":
+                return 0, "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500\n"
+            return 0, "3: wlan0: <BROADCAST,MULTICAST> mtu 1500\n"
+        return 127, ""
+
+    monkeypatch.setattr(machine, "SYS", tmp_path)
+    monkeypatch.setattr(machine, "_run", fake_run)
+
+    result = machine.collect(THRESHOLDS)
+    network = result["network"]
+    assert network["ipv4"] == "192.168.178.100"
+    assert network["gateway"] == "192.168.178.1"
+    assert network["ipv6"] == "2a02:908:1a66:ecc0:da3a:ddff:fe91:f971"
+    assert network["mac"] == "dc:a6:32:00:00:01"
+    assert network["eth0"] == "verbunden"
+    assert network["wlan0"] == "deaktiviert"

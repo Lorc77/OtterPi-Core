@@ -321,6 +321,59 @@ def _hardware():
     }
 
 
+def _interface(name):
+    if not (SYS / "class/net" / name).exists():
+        return "nicht vorhanden"
+    if name == "wlan0":
+        rc, out = _run(["rfkill", "list", "wlan"])
+        if "Soft blocked: yes" in out or "Hard blocked: yes" in out:
+            return "blockiert"
+    rc, out = _run(["ip", "link", "show", name])
+    if "LOWER_UP" in out:
+        if name == "eth0":
+            carrier = _read(SYS / "class/net" / name / "carrier")
+            return "verbunden" if carrier == "1" else "nicht verbunden"
+        state = _read(SYS / "class/net" / name / "operstate")
+        return "verbunden" if state == "up" else "nicht verbunden"
+    if "UP" in out:
+        return "nicht verbunden"
+    return "deaktiviert"
+
+
+def _network():
+    ipv4 = None
+    rc, out = _run(["hostname", "-I"])
+    if rc == 0 and out.strip():
+        ipv4 = out.split()[0]
+
+    gateway = None
+    rc, out = _run(["ip", "route"])
+    for line in out.splitlines():
+        if line.startswith("default"):
+            parts = line.split()
+            if len(parts) >= 3:
+                gateway = parts[2]
+            break
+
+    ipv6 = None
+    rc, out = _run(["ip", "-6", "addr", "show", "scope", "global"])
+    for line in out.splitlines():
+        if "inet6" in line and "fdb" not in line:
+            parts = line.split()
+            if len(parts) >= 2:
+                ipv6 = parts[1].split("/")[0]
+            break
+
+    return {
+        "ipv4": ipv4,
+        "ipv6": ipv6,
+        "gateway": gateway,
+        "mac": _read(SYS / "class/net/eth0/address") or None,
+        "eth0": _interface("eth0"),
+        "wlan0": _interface("wlan0"),
+    }
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
@@ -331,6 +384,7 @@ def collect(thresholds, state=None):
         "swap": _swap(thresholds),
         "system": _system(),
         "hardware": _hardware(),
+        "network": _network(),
     }
 
 
