@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utilities"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from checks import check_all
+from machine import collect as collect_machine
 from render import render
 from validate_registry import load_registry
 
@@ -69,6 +70,8 @@ class State:
         self.mtime = 0.0
         self.history = deque(maxlen=HISTORY)
         self.version = read_version()
+        self.machine = {}
+        self.machine_state = {}
 
     def _registry_mtime(self):
         return max(
@@ -89,6 +92,11 @@ class State:
         results = check_all(self.registry_dir)
 
         with self.lock:
+            thresholds = (self.data or {}).get("thresholds", {})
+        machine = collect_machine(thresholds, self.machine_state)
+
+        with self.lock:
+            self.machine = machine
             for name, res in results.items():
                 old = self.results.get(name, {}).get("state")
                 if old and old != res["state"]:
@@ -98,7 +106,7 @@ class State:
 
     def snapshot(self):
         with self.lock:
-            return self.data, dict(self.results)
+            return self.data, dict(self.results), dict(self.machine)
 
 
 def checker(state, interval):
@@ -120,7 +128,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         tier, tab = route
         try:
-            data, results = self.state.snapshot()
+            data, results, machine = self.state.snapshot()
             html = render(
                 registry_dir=self.state.registry_dir,
                 results=results,
@@ -128,6 +136,7 @@ class Handler(BaseHTTPRequestHandler):
                 version=self.state.version,
                 tier=tier,
                 tab=tab,
+                machine=machine,
             )
         except Exception:
             LOG.exception("Rendern fehlgeschlagen")

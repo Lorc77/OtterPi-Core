@@ -100,8 +100,31 @@ def card(name, svc, state):
     )
 
 
+def _card_system(machine):
+    system = machine.get("system", {})
+    rows = [
+        ("Hostname", system.get("hostname")),
+        ("Hardware", system.get("hardware")),
+        ("OS", system.get("os")),
+        ("Kernel", system.get("kernel")),
+        ("Letzter Start", system.get("boot")),
+        ("Uptime", system.get("uptime")),
+    ]
+    body = "\n".join(
+        "<p><b>%s:</b><br>%s</p>" % (escape(label), escape(str(value or "—")))
+        for label, value in rows
+    )
+    return '<div class="card"><h2>🖥 System</h2>\n%s\n</div>' % body
+
+
 def render(
-    registry_dir=None, results=None, data=None, version="dev", tier="gateway", tab=None
+    registry_dir=None,
+    results=None,
+    data=None,
+    version="dev",
+    tier="gateway",
+    tab=None,
+    machine=None,
 ):
     base = (
         Path(registry_dir)
@@ -124,7 +147,7 @@ def render(
             continue
         by_group.setdefault(group, []).append((name, svc))
 
-    # Tabs: "services" zeigt die Dienste, die anderen warten auf machine.py
+    # Tabs: "services" zeigt die Dienste, die anderen die Maschine
     if tab in ("overview", "performance", "storage"):
         by_group = {}
 
@@ -139,6 +162,9 @@ def render(
             '<div class="section">\n<h2>%s</h2>\n<div class="grid">\n%s\n</div>\n</div>'
             % (escape(title), cards)
         )
+
+    if tab == "overview":
+        sections.append(_card_system(machine or {}))
 
     if not sections:
         sections.append(

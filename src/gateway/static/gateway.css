@@ -156,6 +156,20 @@ footer {
     font-size: .9rem;
 }
 
+.card h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+}
+
+.card p {
+    margin: 0 0 12px 0;
+    line-height: 1.5;
+}
+
+.card p b {
+    color: #d1d5db;
+}
+
 @media(max-width:700px) {
     body { padding: 15px; }
     .container { width: 100%; padding: 20px; border-radius: 18px; }

@@ -106,7 +106,31 @@ def test_render_tab_services():
     assert "Test-Infra" in html
 
 
-def test_render_tab_overview_placeholder():
+def test_render_tab_overview_shows_system():
     html = render(data=DATA, results={}, tier="system", tab="overview")
     assert "Test-Infra" not in html
+    assert "🖥 System" in html
+
+
+def test_render_tab_performance_placeholder():
+    html = render(data=DATA, results={}, tier="system", tab="performance")
     assert "machine.py" in html
+
+
+MACHINE = {
+    "system": {
+        "hostname": "otterpi",
+        "hardware": "Raspberry Pi 4 Model B Rev 1.5 (4 Kerne, 1 GB RAM)",
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "kernel": "6.18.65+rpt-rpi-v8",
+        "boot": "16. December 2026, 01:11 Uhr",
+        "uptime": "1 Tag, 21 Stunden, 24 Minuten",
+    },
+}
+
+
+def test_render_system_card():
+    html = render(data=DATA, results={}, tier="system", tab="overview", machine=MACHINE)
+    assert "Hostname" in html
+    assert "otterpi" in html
+    assert "Debian GNU/Linux 13 (trixie)" in html
