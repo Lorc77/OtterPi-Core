@@ -31,7 +31,7 @@ Stand: 2026-12-16
 - [x] `plattform/lueftersteuerung.md`
 - [x] `plattform/statusseite.md`
 - [x] `plattform/zertifikate.md`
-- [x] `plattform/portal.md` (inkl. `zoology`)
+- [x] `plattform/gateway.md` (inkl. `zoology`)
 - [x] `plattform/meshcentral.md`
 - [x] `plattform/pruefungen.md`
 - [x] `betrieb/backup.md`
@@ -153,15 +153,16 @@ Stand: 2026-12-16
 - [x] Etagen-spezifische Gruppen (`tier`)
 - [x] Portkonvention (8000–8019, 8020–8029, 8090–8099)
 - [x] Deploy: Dienst unter `/opt/otterpi-gateway`
-- [ ] nginx-Vhost zum Testen
-- [ ] `makki.route64.de` umbiegen
-- [ ] Alte `index.html` als `.bak` behalten
+- [x] nginx-Vhost zum Testen
+- [x] `makki.route64.de` umbiegen
+- [x] nginx-Vhost Zoology auf `static/` zeigen lassen
+- [x] Certbot: ACME-Block in `makki`, `renew --dry-run` 11× success
 - [x] Statics ins Repo (`src/gateway/static/`)
 - [x] Zoology als statische Datei im Repo
 - [x] Versionierung (`VERSION`, Wrapper, `otterpi-core-update`)
 - [x] Tests und Ruff (`tests/`, `pyproject.toml`)
-- [ ] nginx-Vhost Zoology auf `static/` zeigen lassen
-- [ ] `/var/www/makki/` auflösen
+- [ ] Aufräumen: `/var/www/makki/backups/`, alte Dateien
+- [ ] `/var/www/makki/` auf ACME-Pfad reduzieren (bleibt als Webroot)
 
 ---
 

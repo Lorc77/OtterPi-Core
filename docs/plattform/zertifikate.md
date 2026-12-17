@@ -38,6 +38,71 @@ Stand: Dezember 2026. `certbot renew --dry-run`: 11× success.
 **Kein Zertifikat für `cert.makki.route64.de`** – der Endpunkt liegt auf
 dem CDN.
 
+## Wie erneuert wird
+
+Zehn der elf Zertifikate erneuern über **webroot**, eines über das
+**nginx-Plugin**:
+
+| Authenticator | Zertifikate | Webroot |
+|---|---|---|
+| `webroot` | blast, decalendar, foodster, hopfgarten, loggerpi, makki, observer, smarthome, zoology | `/var/www/makki` |
+| `webroot` | status | `/var/www/status` |
+| `nginx` | mesh | — |
+
+Die Quelle der Wahrheit sind die Renewal-Configs in
+`/etc/letsencrypt/renewal/*.conf`. Sie enthalten `authenticator`,
+`webroot_path` und `webroot_map` — unabhängig davon, was im Vhost steht.
+
+### `/var/www/makki` ist ACME-Infrastruktur
+
+Neun Zertifikate legen ihre Challenge-Datei in
+`/var/www/makki/.well-known/acme-challenge/` ab. Das Verzeichnis ist
+nicht das Portal — es ist der zentrale Webroot für fast alle
+Erneuerungen.
+
+**Konsequenz:** `/var/www/makki` kann nicht aufgelöst werden, solange
+Certbot `webroot` mit diesem Pfad nutzt. Wer das Verzeichnis umziehen
+will, muss zuerst neun Renewal-Configs umstellen, dann
+`certbot renew --dry-run`, dann das Verzeichnis anfassen. Das ist ein
+eigener Vorgang mit eigenem Risiko.
+
+### Der ACME-Block in den Vhosts
+
+Fast jeder Vhost hat einen expliziten Block:
+
+```nginx
+location /.well-known/acme-challenge/ {
+    root /var/www/makki;
+}
+```
+
+**`makki` nicht.** Dort deckt `root /var/www/makki` den Pfad
+automatisch ab — die Challenge-Datei liegt im Dokumentenwurzel. Sobald
+der `root` wegfällt (Gateway-Umbau), muss der Block explizit hinein,
+sonst schlägt die nächste Erneuerung fehl. Nicht sofort, sondern in 30
+Tagen, wenn das Zertifikat abläuft.
+
+**`hopfgarten`** hat zusätzlich `auth_basic off; allow all;` im
+ACME-Block, weil der Vhost sonst Basic Auth verlangt — und Let's Encrypt
+keine Zugangsdaten schickt.
+
+**`mesh`** hat keinen Block, weil es das nginx-Plugin nutzt: Certbot
+trägt die Challenge direkt in die laufende Konfiguration ein. Deshalb die
+`# managed by Certbot`-Kommentare im Vhost.
+
+**`status`** nutzt einen eigenen Webroot (`/var/www/status`) mit
+`try_files $uri =404;` statt `root`.
+
+**`pihole`** hat kein Zertifikat — der Vhost läuft nur auf Port 80.
+
+### Das Muster ist gewachsen
+
+`makki` ist der älteste Vhost (5. August) und der einzige ohne
+ACME-Block. Als später die anderen Vhosts dazukamen, wurde der Block
+explizit eingetragen — nicht weil er nötig war, sondern weil man
+sichergehen wollte. Bei `zoology` ist er deshalb redundant, aber
+harmlos.
+
 ### Ein Zertifikat pro Name
 
 Elf einzelne Zertifikate statt einem mit elf Namen:
