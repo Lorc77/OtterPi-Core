@@ -161,8 +161,8 @@ Stand: 2026-12-16
 - [x] Zoology als statische Datei im Repo
 - [x] Versionierung (`VERSION`, Wrapper, `otterpi-core-update`)
 - [x] Tests und Ruff (`tests/`, `pyproject.toml`)
-- [ ] Aufräumen: `/var/www/makki/backups/`, alte Dateien
-- [ ] `/var/www/makki/` auf ACME-Pfad reduzieren (bleibt als Webroot)
+- [x] Aufräumen: `/var/www/makki/backups/`, alte Dateien
+- [x] `/var/www/makki/` auf ACME-Pfad reduziert (bleibt als Webroot)
 
 ---
 

@@ -55,7 +55,9 @@ vom Dienst. Der Vhost zeigt auf
 `/opt/otterpi-gateway/src/gateway/static/`.
 
 `src/index/` wird nicht mehr deployt. Die alte `index.html` bleibt als
-Referenz im Repo, bis das Gateway live ist.
+Referenz im Repo. `/var/www/makki/` enthält nur noch den ACME-Pfad
+(`.well-known/acme-challenge/`) — es ist der Certbot-Webroot für neun
+Zertifikate, nicht mehr das Portal.
 
 ## Werkzeuge
 
