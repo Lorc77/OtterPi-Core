@@ -30,6 +30,18 @@ Die Sicherung ist groß (rund 400 MB), weil sie die Query-Datenbank
 Für den Rollback ist das richtig, für die SD-Karte teuer. Nach einem
 erfolgreichen Update kann sie weg.
 
+**Wer nur die Konfiguration braucht**, lässt die Datenbanken weg:
+
+```bash
+sudo cp -r /etc/pihole /etc/pihole.bak-$(date +%F)
+sudo rm /etc/pihole.bak-$(date +%F)/pihole-FTL.db*
+sudo rm /etc/pihole.bak-$(date +%F)/gravity*.db
+```
+
+Dann sind es rund 5 MB statt 415. Die Konfiguration (`pihole.toml`,
+`hosts/`, `adlists.list`, `dnsmasq.conf`) reicht für einen Rollback —
+die Query-Historie und die Gravity baut Pi-hole neu.
+
 ## Der Ablauf
 
 ```bash

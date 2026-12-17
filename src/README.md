@@ -26,6 +26,11 @@ liefert `otter2.png` und `favicon.svg` selbst aus `static/` aus.
 |---|---|
 | `gateway/` | `/opt/otterpi-gateway/src/gateway/` |
 | `registry/` | `/opt/otterpi-gateway/registry/` |
+| `deploy/` | `/opt/otterpi-gateway/deploy/` |
+| `VERSION` | `/opt/otterpi-gateway/VERSION` |
+
+Update: `sudo otterpi-core-update` — ein Symlink auf
+`/opt/otterpi-gateway/deploy/update.sh`, angelegt von `install.sh`.
 
 ### Warum der Dienst als `makki` läuft
 

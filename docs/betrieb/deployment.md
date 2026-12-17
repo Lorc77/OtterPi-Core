@@ -67,6 +67,16 @@ Oder, wenn das Repo schon irgendwo liegt:
 sudo bash deploy/update.sh
 ```
 
+Im Betrieb ist der Weg kürzer — `install.sh` legt einen Symlink an:
+
+```bash
+sudo otterpi-core-update
+```
+
+`/usr/local/sbin/otterpi-core-update` → `/opt/otterpi-gateway/deploy/update.sh`.
+Derselbe Wrapper-Mechanismus wie bei Foodster und Decalendar, nur als
+Symlink statt Kopie.
+
 `install.sh` ist **idempotent**: Es kopiert `src/gateway/` und `registry/`
 nach `/opt/otterpi-gateway/`, installiert die Unit und startet den Dienst.
 Ein zweiter Lauf ändert nichts außer den Dateien.
@@ -93,7 +103,7 @@ Dienst als makki läuft".
 | LoggerPi-OtterPi | ✅ ×2 | ✅ (Rolle `loggerpi`/`otterpi`) | **fehlt** | Kopie |
 | BLAST | **fehlt** | ✅ | ✅ | **Symlink** |
 | OFB | – | `deploy.sh` | ✅ | – |
-| **Core (Gateway)** | ✅ | ✅ | **fehlt** | – |
+| **Core (Gateway)** | ✅ | ✅ | ✅ | Symlink |
 
 ## Die Dateien
 
