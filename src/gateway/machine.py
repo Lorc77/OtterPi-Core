@@ -408,6 +408,95 @@ def _fan():
     }
 
 
+def _disk(thresholds):
+    size = used = free = percent = None
+    rc, out = _run(["df", "-P", "-B1", "/"])
+    for line in out.splitlines()[1:]:
+        parts = line.split()
+        if len(parts) >= 5:
+            try:
+                size = round(int(parts[1]) / 1073741824, 1)
+                used = round(int(parts[2]) / 1073741824, 1)
+                free = round(int(parts[3]) / 1073741824, 1)
+                percent = int(parts[4].rstrip("%"))
+            except ValueError:
+                pass
+            break
+
+    source = fstype = options = None
+    rc, out = _run(["findmnt", "-rn", "-o", "SOURCE,FSTYPE,OPTIONS", "/"])
+    parts = out.split()
+    if len(parts) >= 3:
+        source, fstype, options = parts[0], parts[1], parts[2]
+
+    root_device = source
+    if source:
+        rc, out = _run(["readlink", "-f", source])
+        if rc == 0 and out.strip():
+            root_device = out.strip()
+
+    mount_mode = "unknown"
+    if options:
+        flags = options.split(",")
+        if "rw" in flags:
+            mount_mode = "rw"
+        elif "ro" in flags:
+            mount_mode = "ro"
+
+    inode_total = inode_used = inode_percent = None
+    rc, out = _run(["df", "-i", "/"])
+    for line in out.splitlines()[1:]:
+        parts = line.split()
+        if len(parts) >= 5:
+            try:
+                inode_total = int(parts[1])
+                inode_used = int(parts[2])
+                inode_percent = int(parts[4].rstrip("%"))
+            except ValueError:
+                pass
+            break
+
+    sd_model = sd_type = sd_date = None
+    if root_device:
+        rc, out = _run(["lsblk", "-nro", "PKNAME", root_device])
+        parent = out.strip()
+        if parent:
+            sd_path = SYS / "class/block" / parent / "device"
+            sd_model = _read(sd_path / "name") or None
+            sd_type = _read(sd_path / "type") or None
+            sd_date = _read(sd_path / "date") or None
+
+    return {
+        "size_gb": size,
+        "used_gb": used,
+        "free_gb": free,
+        "percent": percent,
+        "status": (
+            _status(percent, thresholds["disk_warn"], thresholds["disk_crit"])
+            if percent is not None
+            else "unknown"
+        ),
+        "source": source,
+        "fstype": fstype,
+        "mount_mode": mount_mode,
+        "inode_total": inode_total,
+        "inode_used": inode_used,
+        "inode_percent": inode_percent,
+        "inode_status": (
+            _status(
+                inode_percent,
+                thresholds["inode_warn"],
+                thresholds["inode_crit"],
+            )
+            if inode_percent is not None
+            else "unknown"
+        ),
+        "sd_model": sd_model,
+        "sd_type": sd_type,
+        "sd_date": sd_date,
+    }
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
@@ -420,6 +509,7 @@ def collect(thresholds, state=None):
         "hardware": _hardware(),
         "network": _network(),
         "fan": _fan(),
+        "disk": _disk(thresholds),
     }
 
 

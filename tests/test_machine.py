@@ -11,6 +11,10 @@ THRESHOLDS = {
     "ram_crit": 85,
     "swap_warn": 50,
     "swap_crit": 80,
+    "disk_warn": 75,
+    "disk_crit": 90,
+    "inode_warn": 80,
+    "inode_crit": 90,
 }
 
 
@@ -289,3 +293,45 @@ def test_fan(tmp_path, monkeypatch):
     assert fan["hysteresis"] == 3
     assert len(fan["curve"]) == 9
     assert fan["status"] == "ok"
+
+
+def test_disk(tmp_path, monkeypatch):
+    block = tmp_path / "class/block/mmcblk0/device"
+    block.mkdir(parents=True)
+    (block / "name").write_text("SD32G\n", encoding="utf-8")
+    (block / "type").write_text("SD\n", encoding="utf-8")
+    (block / "date").write_text("01/2024\n", encoding="utf-8")
+
+    def fake_run(cmd, timeout=5):
+        if cmd[:2] == ["df", "-P"]:
+            return 0, (
+                "Filesystem     1B-blocks       Used  Available Capacity Mounted on\n"
+                "/dev/root    62390272000 30000000000 30000000000      50% /\n"
+            )
+        if cmd[:2] == ["findmnt", "-rn"]:
+            return 0, "/dev/mmcblk0p2 ext4 rw,noatime\n"
+        if cmd[:2] == ["readlink", "-f"]:
+            return 0, "/dev/mmcblk0p2\n"
+        if cmd[:2] == ["df", "-i"]:
+            return 0, (
+                "Filesystem      Inodes  IUsed   IFree IUse% Mounted on\n"
+                "/dev/root      3907584 123456 3784128    4% /\n"
+            )
+        if cmd[:2] == ["lsblk", "-nro"]:
+            return 0, "mmcblk0\n"
+        return 127, ""
+
+    monkeypatch.setattr(machine, "SYS", tmp_path)
+    monkeypatch.setattr(machine, "_run", fake_run)
+
+    result = machine.collect(THRESHOLDS)
+    disk = result["disk"]
+    assert disk["percent"] == 50
+    assert disk["status"] == "ok"
+    assert disk["fstype"] == "ext4"
+    assert disk["mount_mode"] == "rw"
+    assert disk["inode_percent"] == 4
+    assert disk["inode_status"] == "ok"
+    assert disk["sd_model"] == "SD32G"
+    assert disk["sd_type"] == "SD"
+    assert disk["sd_date"] == "01/2024"
