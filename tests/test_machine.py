@@ -171,3 +171,34 @@ def test_swap_missing(tmp_path, monkeypatch):
     monkeypatch.setattr(machine, "PROC", tmp_path)
     result = machine.collect(THRESHOLDS)
     assert result["swap"]["status"] == "unknown"
+
+
+def test_system(tmp_path, monkeypatch):
+    (tmp_path / "uptime").write_text("90061.5 1000.0\n", encoding="utf-8")
+    (tmp_path / "stat").write_text(
+        "cpu  1 2 3 4 5 6 7 8\nbtime 1700000000\n", encoding="utf-8"
+    )
+    (tmp_path / "meminfo").write_text("MemTotal: 949616 kB\n", encoding="utf-8")
+    (tmp_path / "sys/kernel").mkdir(parents=True)
+    (tmp_path / "sys/kernel/osrelease").write_text(
+        "6.18.65+rpt-rpi-v8\n", encoding="utf-8"
+    )
+    (tmp_path / "device-tree").mkdir()
+    (tmp_path / "device-tree/model").write_text(
+        "Raspberry Pi 4 Model B Rev 1.5", encoding="utf-8"
+    )
+    os_release = tmp_path / "os-release"
+    os_release.write_text('PRETTY_NAME="Debian 13 (trixie)"\n', encoding="utf-8")
+
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    monkeypatch.setattr(machine, "OS_RELEASE", os_release)
+    monkeypatch.setattr(machine.os, "cpu_count", lambda: 4)
+
+    result = machine.collect(THRESHOLDS)
+    system = result["system"]
+    assert system["uptime"] == "1 Tag, 1 Stunde, 1 Minute"
+    assert system["kernel"] == "6.18.65+rpt-rpi-v8"
+    assert system["os"] == "Debian 13 (trixie)"
+    assert system["cores"] == 4
+    assert system["ram_gb"] == 1
+    assert system["hardware"] == "Raspberry Pi 4 Model B Rev 1.5 (4 Kerne, 1 GB RAM)"

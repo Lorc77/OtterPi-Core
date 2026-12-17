@@ -8,10 +8,13 @@ Aufruf:
 """
 
 import os
+import socket
+from datetime import datetime
 from pathlib import Path
 
 PROC = Path("/proc")
 SYS = Path("/sys")
+OS_RELEASE = Path("/etc/os-release")
 
 
 def _read(path, default=""):
@@ -73,6 +76,8 @@ def _cpu(thresholds, state):
     try:
         values = [int(x) for x in parts[1:9]]
     except ValueError:
+        return {"percent": None, "status": "unknown"}
+    if len(values) < 5:
         return {"percent": None, "status": "unknown"}
     total = sum(values)
     idle = values[3] + values[4]
@@ -180,6 +185,74 @@ def _swap(thresholds):
     }
 
 
+def _system():
+    hostname = socket.gethostname()
+
+    uptime = None
+    raw = _read(PROC / "uptime")
+    if raw:
+        try:
+            seconds = int(float(raw.split()[0]))
+            days, rest = divmod(seconds, 86400)
+            hours, rest = divmod(rest, 3600)
+            minutes = rest // 60
+            parts = []
+            if days:
+                parts.append(f"{days} Tag" + ("" if days == 1 else "e"))
+            if hours:
+                parts.append(f"{hours} Stunde" + ("" if hours == 1 else "n"))
+            if minutes or not parts:
+                parts.append(f"{minutes} Minute" + ("" if minutes == 1 else "n"))
+            uptime = ", ".join(parts)
+        except (ValueError, IndexError):
+            pass
+
+    boot = None
+    for line in _read(PROC / "stat").splitlines():
+        if line.startswith("btime "):
+            try:
+                stamp = int(line.split()[1])
+                boot = datetime.fromtimestamp(stamp).strftime("%d. %B %Y, %H:%M Uhr")
+            except (ValueError, IndexError):
+                pass
+            break
+
+    os_name = None
+    for line in _read(OS_RELEASE).splitlines():
+        if line.startswith("PRETTY_NAME="):
+            os_name = line.split("=", 1)[1].strip().strip('"')
+            break
+
+    kernel = _read(PROC / "sys/kernel/osrelease") or None
+    model = _read(PROC / "device-tree/model") or None
+    cores = os.cpu_count()
+
+    ram_gb = None
+    for line in _read(PROC / "meminfo").splitlines():
+        if line.startswith("MemTotal:"):
+            try:
+                ram_gb = round(int(line.split()[1]) / 1024 / 1024)
+            except (ValueError, IndexError):
+                pass
+            break
+
+    hardware = None
+    if model and cores and ram_gb:
+        hardware = f"{model} ({cores} Kerne, {ram_gb} GB RAM)"
+
+    return {
+        "hostname": hostname,
+        "uptime": uptime,
+        "boot": boot,
+        "os": os_name,
+        "kernel": kernel,
+        "model": model,
+        "cores": cores,
+        "ram_gb": ram_gb,
+        "hardware": hardware,
+    }
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
@@ -188,6 +261,7 @@ def collect(thresholds, state=None):
         "cpu": _cpu(thresholds, state),
         "ram": _ram(thresholds),
         "swap": _swap(thresholds),
+        "system": _system(),
     }
 
 
