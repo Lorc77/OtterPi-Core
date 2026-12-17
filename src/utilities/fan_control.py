@@ -28,10 +28,6 @@ def handle_signal(signum, frame):
     raise SystemExit(0)
 
 
-signal.signal(signal.SIGTERM, handle_signal)
-signal.signal(signal.SIGINT, handle_signal)
-
-
 def write(path, value):
     with open(path, "w") as f:
         f.write(str(value))
@@ -61,6 +57,9 @@ def get_temperature():
 
 
 def main():
+    signal.signal(signal.SIGTERM, handle_signal)
+    signal.signal(signal.SIGINT, handle_signal)
+
     setup_pwm()
 
     pwm = 0

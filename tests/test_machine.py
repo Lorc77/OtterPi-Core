@@ -266,3 +266,26 @@ def test_network(tmp_path, monkeypatch):
     assert network["mac"] == "dc:a6:32:00:00:01"
     assert network["eth0"] == "verbunden"
     assert network["wlan0"] == "deaktiviert"
+
+
+def test_fan(tmp_path, monkeypatch):
+    pwm = tmp_path / "class/pwm/pwmchip0/pwm0"
+    pwm.mkdir(parents=True)
+    (pwm / "period").write_text("40000\n", encoding="utf-8")
+    (pwm / "duty_cycle").write_text("16000\n", encoding="utf-8")
+
+    runtime = tmp_path / "run"
+    runtime.mkdir()
+    (runtime / "fan-rpm").write_text("1200\n", encoding="utf-8")
+
+    monkeypatch.setattr(machine, "SYS", tmp_path)
+    monkeypatch.setattr(machine, "RUNTIME", runtime)
+
+    result = machine.collect(THRESHOLDS)
+    fan = result["fan"]
+    assert fan["pwm"] == 40
+    assert fan["rpm"] == 1200
+    assert fan["interval"] == 5
+    assert fan["hysteresis"] == 3
+    assert len(fan["curve"]) == 9
+    assert fan["status"] == "ok"

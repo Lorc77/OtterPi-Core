@@ -16,6 +16,7 @@ from pathlib import Path
 PROC = Path("/proc")
 SYS = Path("/sys")
 OS_RELEASE = Path("/etc/os-release")
+RUNTIME = Path("/run/otterpi")
 
 
 def _read(path, default=""):
@@ -374,6 +375,33 @@ def _network():
     }
 
 
+def _fan():
+    from fan_control import HYSTERESIS, INTERVAL, STEPS
+
+    period = _read(SYS / "class/pwm/pwmchip0/pwm0/period")
+    duty = _read(SYS / "class/pwm/pwmchip0/pwm0/duty_cycle")
+    pwm = 0
+    try:
+        if period and int(period) > 0:
+            pwm = int(duty) * 100 // int(period)
+    except ValueError:
+        pwm = 0
+
+    rpm = 0
+    raw = _read(RUNTIME / "fan-rpm")
+    if raw.isdigit():
+        rpm = int(raw)
+
+    return {
+        "rpm": rpm,
+        "pwm": pwm,
+        "curve": [{"temp": t, "pwm": p} for t, p in STEPS],
+        "interval": INTERVAL,
+        "hysteresis": HYSTERESIS,
+        "status": "ok" if rpm > 0 or pwm == 0 else "critical",
+    }
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
@@ -385,6 +413,7 @@ def collect(thresholds, state=None):
         "system": _system(),
         "hardware": _hardware(),
         "network": _network(),
+        "fan": _fan(),
     }
 
 
