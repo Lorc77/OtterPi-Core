@@ -89,3 +89,33 @@ def test_cpu_second_call(tmp_path, monkeypatch):
     result = machine.collect({"cpu_warn": 80, "cpu_crit": 95}, state)
     assert result["cpu"]["percent"] == 20.0
     assert result["cpu"]["status"] == "ok"
+
+
+def _meminfo(tmp_path, total, available):
+    (tmp_path / "meminfo").write_text(
+        f"MemTotal:       {total} kB\n"
+        f"MemFree:        {total // 4} kB\n"
+        f"MemAvailable:   {available} kB\n",
+        encoding="utf-8",
+    )
+
+
+def test_ram_ok(tmp_path, monkeypatch):
+    _meminfo(tmp_path, 949616, 400000)
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    result = machine.collect({"ram_warn": 70, "ram_crit": 85})
+    assert result["ram"]["total_mb"] == 927
+    assert result["ram"]["status"] == "ok"
+
+
+def test_ram_warn(tmp_path, monkeypatch):
+    _meminfo(tmp_path, 949616, 200000)
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    result = machine.collect({"ram_warn": 70, "ram_crit": 85})
+    assert result["ram"]["status"] == "warn"
+
+
+def test_ram_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    result = machine.collect({"ram_warn": 70, "ram_crit": 85})
+    assert result["ram"]["status"] == "unknown"

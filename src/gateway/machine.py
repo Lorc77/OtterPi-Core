@@ -92,12 +92,52 @@ def _cpu(thresholds, state):
     }
 
 
+def _ram(thresholds):
+    raw = _read(PROC / "meminfo")
+    if not raw:
+        return {
+            "total_mb": None,
+            "used_mb": None,
+            "available_mb": None,
+            "percent": None,
+            "status": "unknown",
+        }
+    values = {}
+    for line in raw.splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[0].endswith(":"):
+            try:
+                values[parts[0][:-1]] = int(parts[1])
+            except ValueError:
+                continue
+    total = values.get("MemTotal")
+    available = values.get("MemAvailable")
+    if not total or available is None:
+        return {
+            "total_mb": None,
+            "used_mb": None,
+            "available_mb": None,
+            "percent": None,
+            "status": "unknown",
+        }
+    used = total - available
+    percent = used * 100 / total
+    return {
+        "total_mb": total // 1024,
+        "used_mb": used // 1024,
+        "available_mb": available // 1024,
+        "percent": round(percent, 1),
+        "status": _status(percent, thresholds["ram_warn"], thresholds["ram_crit"]),
+    }
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
         "temperature": _temperature(thresholds),
         "load": _load(thresholds),
         "cpu": _cpu(thresholds, state),
+        "ram": _ram(thresholds),
     }
 
 
