@@ -134,3 +134,29 @@ def test_render_system_card():
     assert "Hostname" in html
     assert "otterpi" in html
     assert "Debian GNU/Linux 13 (trixie)" in html
+
+
+MACHINE_NETWORK = {
+    "network": {
+        "ipv4": "192.168.178.100",
+        "ipv6": "2a02:908:1a66:ecc0::1",
+        "gateway": "192.168.178.1",
+        "mac": "d8:3a:dd:91:f9:71",
+        "eth0": "verbunden",
+        "wlan0": "blockiert",
+    },
+}
+
+
+def test_render_network_card():
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="overview",
+        machine=MACHINE_NETWORK,
+    )
+    assert "🌐 Netzwerk" in html
+    assert "192.168.178.100" in html
+    assert "lamp green" in html
+    assert "lamp red" in html

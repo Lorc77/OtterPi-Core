@@ -100,6 +100,52 @@ def card(name, svc, state):
     )
 
 
+def _lamp_class(state):
+    return {"ok": "green", "warn": "yellow", "critical": "red"}.get(state, "grey")
+
+
+def _network_state(value):
+    return {
+        "verbunden": "ok",
+        "nicht verbunden": "warn",
+        "blockiert": "critical",
+        "deaktiviert": "unknown",
+        "nicht vorhanden": "unknown",
+    }.get(value, "unknown")
+
+
+def _card_network(machine):
+    network = machine.get("network", {})
+    rows = [
+        ("IPv4", network.get("ipv4")),
+        ("Gateway", network.get("gateway")),
+        ("IPv6", network.get("ipv6")),
+        ("MAC (eth0)", network.get("mac")),
+    ]
+    body = "\n".join(
+        "<p><b>%s:</b><br>%s</p>" % (escape(label), escape(str(value or "—")))
+        for label, value in rows
+    )
+    interfaces = [
+        ("LAN (eth0)", network.get("eth0")),
+        ("WLAN (wlan0)", network.get("wlan0")),
+    ]
+    lines = "\n".join(
+        '<div class="network-line"><span>%s:</span><span>'
+        '<span class="lamp %s"></span>%s</span></div>'
+        % (
+            escape(label),
+            _lamp_class(_network_state(value)),
+            escape(value or "—"),
+        )
+        for label, value in interfaces
+    )
+    return (
+        '<div class="card"><h2>🌐 Netzwerk</h2>\n%s\n'
+        '<p style="margin-top:28px;"><b>Interfaces:</b></p>\n%s\n</div>' % (body, lines)
+    )
+
+
 def _card_system(machine):
     system = machine.get("system", {})
     rows = [
@@ -165,6 +211,7 @@ def render(
 
     if tab == "overview":
         sections.append(_card_system(machine or {}))
+        sections.append(_card_network(machine or {}))
 
     if not sections:
         sections.append(
