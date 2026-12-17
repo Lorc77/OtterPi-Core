@@ -376,6 +376,12 @@ def _network():
 
 
 def _fan():
+    import sys
+
+    fan_lib = "/usr/local/lib/otterpi"
+    if fan_lib not in sys.path:
+        sys.path.insert(0, fan_lib)
+
     from fan_control import HYSTERESIS, INTERVAL, STEPS
 
     period = _read(SYS / "class/pwm/pwmchip0/pwm0/period")
