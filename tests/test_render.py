@@ -99,3 +99,14 @@ def test_render_gateway_tier():
     html = render(data=DATA, results={}, tier="gateway")
     assert "Test-App" in html
     assert "Test-Infra" not in html
+
+
+def test_render_tab_services():
+    html = render(data=DATA, results={}, tier="system", tab="services")
+    assert "Test-Infra" in html
+
+
+def test_render_tab_overview_placeholder():
+    html = render(data=DATA, results={}, tier="system", tab="overview")
+    assert "Test-Infra" not in html
+    assert "machine.py" in html

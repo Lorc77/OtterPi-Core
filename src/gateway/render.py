@@ -158,6 +158,12 @@ h1 { text-align: center; margin-top: 0; font-size: 2.5rem; }
 
 .card-planned:hover { border-color: rgba(255,255,255,.08); }
 
+.placeholder {
+    color: #9ca3af;
+    text-align: center;
+    padding: 40px 0;
+}
+
 .lamp {
     width: 10px;
     height: 10px;
@@ -261,7 +267,9 @@ def card(name, svc, state):
     )
 
 
-def render(registry_dir=None, results=None, data=None, version="dev", tier="gateway"):
+def render(
+    registry_dir=None, results=None, data=None, version="dev", tier="gateway", tab=None
+):
     base = (
         Path(registry_dir)
         if registry_dir
@@ -283,6 +291,10 @@ def render(registry_dir=None, results=None, data=None, version="dev", tier="gate
             continue
         by_group.setdefault(group, []).append((name, svc))
 
+    # Tabs: "services" zeigt die Dienste, die anderen warten auf machine.py
+    if tab in ("overview", "performance", "storage"):
+        by_group = {}
+
     sections = []
     for gname in sorted(by_group, key=lambda g: groups.get(g, {}).get("order", 99)):
         title = groups.get(gname, {}).get("title", gname)
@@ -293,6 +305,13 @@ def render(registry_dir=None, results=None, data=None, version="dev", tier="gate
         sections.append(
             '<div class="section">\n<h2>%s</h2>\n<div class="grid">\n%s\n</div>\n</div>'
             % (escape(title), cards)
+        )
+
+    if not sections:
+        sections.append(
+            '<div class="section"><p class="placeholder">'
+            "Dieser Tab kommt mit <code>machine.py</code>."
+            "</p></div>"
         )
 
     return PAGE % (CSS, "\n".join(sections), version)

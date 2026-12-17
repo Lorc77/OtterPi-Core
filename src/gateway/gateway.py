@@ -48,6 +48,15 @@ MIME = {
     ".css": "text/css; charset=utf-8",
 }
 
+ROUTES = {
+    "/": ("gateway", None),
+    "/index.html": ("gateway", None),
+    "/system": ("system", "overview"),
+    "/system/performance": ("system", "performance"),
+    "/system/storage": ("system", "storage"),
+    "/system/services": ("system", "services"),
+}
+
 
 class State:
     """Register, Pruefergebnisse und Zustandswechsel im Speicher."""
@@ -105,10 +114,11 @@ class Handler(BaseHTTPRequestHandler):
     state: State
 
     def do_GET(self):
-        if self.path not in ("/", "/index.html", "/system"):
+        route = ROUTES.get(self.path)
+        if route is None:
             self.serve_static()
             return
-        tier = "system" if self.path == "/system" else "gateway"
+        tier, tab = route
         try:
             data, results = self.state.snapshot()
             html = render(
@@ -117,6 +127,7 @@ class Handler(BaseHTTPRequestHandler):
                 data=data,
                 version=self.state.version,
                 tier=tier,
+                tab=tab,
             )
         except Exception:
             LOG.exception("Rendern fehlgeschlagen")
