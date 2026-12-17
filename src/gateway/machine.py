@@ -9,6 +9,7 @@ Aufruf:
 
 import os
 import socket
+import subprocess
 from datetime import datetime
 from pathlib import Path
 
@@ -22,6 +23,20 @@ def _read(path, default=""):
         return Path(path).read_text(encoding="utf-8", errors="replace").strip()
     except OSError:
         return default
+
+
+def _run(cmd, timeout=5):
+    try:
+        p = subprocess.run(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=timeout,
+            text=True,
+        )
+        return p.returncode, p.stdout
+    except (OSError, subprocess.SubprocessError):
+        return 127, ""
 
 
 def _status(value, warn, crit):
@@ -253,6 +268,59 @@ def _system():
     }
 
 
+def _hardware():
+    rc, out = _run(["vcgencmd", "get_throttled"])
+    if rc != 0 or "=" not in out:
+        return {
+            "available": False,
+            "undervoltage": "unknown",
+            "freq_limit": "unknown",
+            "throttle": "unknown",
+            "temp_limit": "unknown",
+            "status": "unknown",
+        }
+    try:
+        value = int(out.strip().split("=", 1)[1], 16)
+    except ValueError:
+        return {
+            "available": False,
+            "undervoltage": "unknown",
+            "freq_limit": "unknown",
+            "throttle": "unknown",
+            "temp_limit": "unknown",
+            "status": "unknown",
+        }
+
+    def state(now_bit, occurred_bit):
+        if value & now_bit:
+            return "critical"
+        if value & occurred_bit:
+            return "warn"
+        return "ok"
+
+    undervoltage = state(0x1, 0x10000)
+    freq_limit = state(0x2, 0x20000)
+    throttle = state(0x4, 0x40000)
+    temp_limit = state(0x8, 0x80000)
+
+    statuses = [undervoltage, freq_limit, throttle, temp_limit]
+    if "critical" in statuses:
+        status = "critical"
+    elif "warn" in statuses:
+        status = "warn"
+    else:
+        status = "ok"
+
+    return {
+        "available": True,
+        "undervoltage": undervoltage,
+        "freq_limit": freq_limit,
+        "throttle": throttle,
+        "temp_limit": temp_limit,
+        "status": status,
+    }
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
@@ -262,6 +330,7 @@ def collect(thresholds, state=None):
         "ram": _ram(thresholds),
         "swap": _swap(thresholds),
         "system": _system(),
+        "hardware": _hardware(),
     }
 
 

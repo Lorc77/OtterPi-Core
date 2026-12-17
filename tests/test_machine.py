@@ -202,3 +202,31 @@ def test_system(tmp_path, monkeypatch):
     assert system["cores"] == 4
     assert system["ram_gb"] == 1
     assert system["hardware"] == "Raspberry Pi 4 Model B Rev 1.5 (4 Kerne, 1 GB RAM)"
+
+
+def test_hardware_ok(monkeypatch):
+    monkeypatch.setattr(machine, "_run", lambda cmd, timeout=5: (0, "throttled=0x0\n"))
+    result = machine.collect(THRESHOLDS)
+    assert result["hardware"]["status"] == "ok"
+
+
+def test_hardware_warn(monkeypatch):
+    monkeypatch.setattr(
+        machine, "_run", lambda cmd, timeout=5: (0, "throttled=0x10000\n")
+    )
+    result = machine.collect(THRESHOLDS)
+    assert result["hardware"]["undervoltage"] == "warn"
+    assert result["hardware"]["status"] == "warn"
+
+
+def test_hardware_critical(monkeypatch):
+    monkeypatch.setattr(machine, "_run", lambda cmd, timeout=5: (0, "throttled=0x1\n"))
+    result = machine.collect(THRESHOLDS)
+    assert result["hardware"]["undervoltage"] == "critical"
+    assert result["hardware"]["status"] == "critical"
+
+
+def test_hardware_missing(monkeypatch):
+    monkeypatch.setattr(machine, "_run", lambda cmd, timeout=5: (127, ""))
+    result = machine.collect(THRESHOLDS)
+    assert result["hardware"]["status"] == "unknown"
