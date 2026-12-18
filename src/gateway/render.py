@@ -225,16 +225,25 @@ def _card_performance(machine):
     )
 
 
-def _usage_bar(percent, status, markers):
+def _usage_bar(percent, status, markers, small=False):
     marker_html = "".join(
         '<div class="bar-marker" style="left:%s%%;"></div>' % m for m in markers
     )
     value = ("%.1f" % percent) if percent is not None else "—"
+    bar_class = "load-bar" if small else "bar"
+    fill_class = "load-fill" if small else "fill"
     return (
-        '<div class="usage-line"><div class="bar">%s'
-        '<div class="fill fill-%s" style="width:%s%%"></div>'
+        '<div class="usage-line"><div class="%s">%s'
+        '<div class="%s fill-%s" style="width:%s%%"></div>'
         "</div><span>%s %%</span></div>"
-        % (marker_html, _fill_class(status), percent or 0, value)
+        % (
+            bar_class,
+            marker_html,
+            fill_class,
+            _fill_class(status),
+            percent or 0,
+            value,
+        )
     )
 
 
@@ -244,10 +253,15 @@ def _card_storage(machine):
     disk = machine.get("disk", {})
 
     ram_bar = _usage_bar(ram.get("percent"), ram.get("status", "unknown"), (70, 85))
-    swap_bar = _usage_bar(swap.get("percent"), swap.get("status", "unknown"), (50, 80))
+    swap_bar = _usage_bar(
+        swap.get("percent"), swap.get("status", "unknown"), (50, 80), small=True
+    )
     disk_bar = _usage_bar(disk.get("percent"), disk.get("status", "unknown"), (75, 90))
     inode_bar = _usage_bar(
-        disk.get("inode_percent"), disk.get("inode_status", "unknown"), (80, 90)
+        disk.get("inode_percent"),
+        disk.get("inode_status", "unknown"),
+        (80, 90),
+        small=True,
     )
 
     return (
