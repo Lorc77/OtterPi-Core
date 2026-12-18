@@ -412,6 +412,10 @@ def _card_overview(machine, results):
 
     mount = disk.get("mount_mode")
     root_state = {"rw": "ok", "ro": "critical"}.get(mount, "unknown")
+    mount_text = {
+        "rw": "beschreibbar (rw)",
+        "ro": "nicht beschreibbar (ro)",
+    }.get(mount, "unbekannt")
 
     swap_state = swap.get("status", "unknown")
     if swap.get("state") != "aktiv":
@@ -462,7 +466,7 @@ def _card_overview(machine, results):
         (
             "Root-Dateisystem",
             root_state,
-            mount or "—",
+            mount_text,
             "integrity-line integrity-gap",
         ),
         (

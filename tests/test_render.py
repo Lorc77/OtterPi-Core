@@ -459,6 +459,7 @@ def test_render_overview_card():
     assert "OK" in html
     assert "Unterspannung" in html
     assert "Root-Dateisystem" in html
+    assert "beschreibbar (rw)" in html
     assert "48.7 °C" in html
     assert "1 / 1 aktiv" in html
     assert "Warnungen" in html
