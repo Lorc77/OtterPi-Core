@@ -607,3 +607,86 @@ def test_render_services_head_lists_units():
     assert "foo.service" in html
     assert "bar.service" in html
     assert "service-failed-list" in html
+
+
+def test_render_storage_card_without_rates():
+    machine = dict(MACHINE_STORAGE)
+    machine["diskio"] = {
+        "read_mb": 2.0,
+        "write_mb": 1.5,
+        "read_rate": None,
+        "write_rate": None,
+    }
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="storage",
+        machine=machine,
+    )
+    assert "2.0 MB gelesen" in html
+    assert "MB/s" not in html
+
+
+def test_render_network_card_without_rates():
+    machine = dict(MACHINE_NETWORK)
+    machine["netdev"] = {
+        "rx_mb": 4.0,
+        "tx_mb": 2.0,
+        "rx_rate": None,
+        "tx_rate": None,
+    }
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="overview",
+        machine=machine,
+    )
+    assert "4.0 MB empfangen" in html
+    assert "KB/s" not in html
+
+
+MACHINE_BACKUPS = {
+    "backups": {
+        "LoggerPi": {
+            "file": "batches_2026-12-17.sql",
+            "age_hours": 23.5,
+            "size_mb": 66.4,
+        },
+        "SmartHome": {
+            "file": "smarthome_2026-12-17.sql",
+            "age_hours": 23.4,
+            "size_mb": 15.5,
+        },
+        "Foodster": {
+            "file": "foodster_2026-12-17.sql",
+            "age_hours": 23.3,
+            "size_mb": 0.0,
+        },
+    },
+}
+
+
+def test_render_backups_card():
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="overview",
+        machine=MACHINE_BACKUPS,
+    )
+    assert "💾 Backups" in html
+    assert "batches_2026-12-17.sql" in html
+    assert "66.4 MB" in html
+
+
+def test_render_backups_card_missing():
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="overview",
+        machine={"backups": {"LoggerPi": {"file": None}}},
+    )
+    assert "keine Datei" in html

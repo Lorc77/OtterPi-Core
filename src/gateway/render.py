@@ -201,6 +201,29 @@ def _card_network(machine):
     )
 
 
+def _card_backups(machine):
+    backups = machine.get("backups", {})
+    rows = []
+    for name, entry in backups.items():
+        file = entry.get("file")
+        if not file:
+            rows.append("<p><b>Backup %s:</b> keine Datei</p>" % escape(name))
+            continue
+        age = entry.get("age_hours")
+        size = entry.get("size_mb")
+        rows.append(
+            "<p><b>Backup %s:</b> %s · %s h · %s MB</p>"
+            % (
+                escape(name),
+                escape(file),
+                "—" if age is None else age,
+                "—" if size is None else size,
+            )
+        )
+    body = "\n".join(rows) or "<p>Keine Backup-Ziele konfiguriert.</p>"
+    return '<div class="card"><h2>💾 Backups</h2>\n%s\n</div>' % body
+
+
 def _fill_class(status):
     return status if status in ("ok", "warn", "critical") else "unknown"
 
@@ -799,6 +822,7 @@ def render(
         sections.append(_card_overview(machine or {}, results))
         sections.append(_card_system(machine or {}))
         sections.append(_card_network(machine or {}))
+        sections.append(_card_backups(machine or {}))
     if tab == "performance":
         sections.append(_card_performance(machine or {}))
     if tab == "storage":
