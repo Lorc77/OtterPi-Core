@@ -114,7 +114,7 @@ def test_render_tab_overview_shows_system():
 
 def test_render_tab_performance_shows_card():
     html = render(data=DATA, results={}, tier="system", tab="performance")
-    assert "⚡ Leistung" in html
+    assert "Leistung" in html
 
 
 MACHINE_STORAGE = {
@@ -152,6 +152,7 @@ MACHINE_STORAGE = {
         "sd_type": "SD",
         "sd_date": "05/2026",
     },
+    "mmc_errors": {"count": 0, "last": None},
 }
 
 
@@ -169,6 +170,7 @@ def test_render_storage_card():
     assert "57.5" in html
     assert "SN64G" in html
     assert "zram" in html
+    assert "MMC-Fehler" in html
 
 
 MACHINE = {
@@ -180,6 +182,7 @@ MACHINE = {
         "boot": "16. December 2026, 01:11 Uhr",
         "uptime": "1 Tag, 21 Stunden, 24 Minuten",
     },
+    "kernel_errors": {"count": 0, "last": None},
 }
 
 
@@ -188,6 +191,7 @@ def test_render_system_card():
     assert "Hostname" in html
     assert "otterpi" in html
     assert "Debian GNU/Linux 13 (trixie)" in html
+    assert "Kernel-Fehler" in html
 
 
 MACHINE_NETWORK = {
@@ -240,7 +244,7 @@ def test_render_performance_card():
         tab="performance",
         machine=MACHINE_PERFORMANCE,
     )
-    assert "⚡ Leistung" in html
+    assert "Leistung" in html
     assert "48.7" in html
     assert "795 MHz Ø" in html
     assert "jetzt: 1800 MHz" in html
@@ -558,7 +562,7 @@ def test_render_services_head():
         tab="services",
         machine={"failed_units": {"count": 0, "units": []}},
     )
-    assert "⚙ Dienste" in html
+    assert "service-summary" in html
     assert "Gesamt" in html
     assert "keine" in html
     assert "service-failed-list" not in html

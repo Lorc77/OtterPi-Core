@@ -294,6 +294,7 @@ def _card_storage(machine):
     ram = machine.get("ram", {})
     swap = machine.get("swap", {})
     disk = machine.get("disk", {})
+    mmc_errors = machine.get("mmc_errors", {})
 
     ram_bar = _usage_bar(ram.get("percent"), ram.get("status", "unknown"), (70, 85))
     swap_bar = _usage_bar(
@@ -343,6 +344,7 @@ def _card_storage(machine):
         "<p>%s genutzt / %s verfügbar</p>\n"
         '<div class="inode-info"><b>Root-Partition:</b> %s · '
         "<b>Dateisystem:</b> %s · <b>Status:</b> %s</div>\n"
+        '<div class="inode-info"><b>MMC-Fehler:</b> %s</div>\n'
         "</div>"
         % (
             escape(disk.get("sd_model") or "—"),
@@ -359,6 +361,7 @@ def _card_storage(machine):
             escape(disk.get("source") or "—"),
             escape(disk.get("fstype") or "—"),
             escape(disk.get("mount_mode") or "—"),
+            _count_text(mmc_errors, "last"),
         )
     )
 
@@ -671,11 +674,13 @@ def _card_services_head(machine, results):
 
 def _card_system(machine):
     system = machine.get("system", {})
+    kernel_errors = machine.get("kernel_errors", {})
     rows = [
         ("Hostname", system.get("hostname")),
         ("Hardware", system.get("hardware")),
         ("OS", system.get("os")),
         ("Kernel", system.get("kernel")),
+        ("Kernel-Fehler", _count_text(kernel_errors, "last")),
         ("Letzter Start", system.get("boot")),
         ("Uptime", system.get("uptime")),
     ]
