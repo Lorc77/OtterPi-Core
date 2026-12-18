@@ -456,11 +456,13 @@ def test_render_overview_card():
         machine=MACHINE_OVERVIEW,
     )
     assert "🛡 Systemstatus" in html
-    assert "In Ordnung" in html
+    assert "OK" in html
     assert "Unterspannung" in html
     assert "Root-Dateisystem" in html
     assert "48.7 °C" in html
     assert "1 / 1 aktiv" in html
+    assert "Warnungen" in html
+    assert "Fehler" in html
 
 
 def test_render_overview_critical():

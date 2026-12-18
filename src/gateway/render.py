@@ -365,10 +365,10 @@ def _card_storage(machine):
 
 def _status_text(state):
     return {
-        "ok": "in Ordnung",
-        "warn": "auffällig",
-        "critical": "kritisch",
-    }.get(state, "nicht prüfbar")
+        "ok": "OK",
+        "warn": "Warnung",
+        "critical": "Fehler",
+    }.get(state, "unbekannt")
 
 
 def _flag_text(state):
@@ -376,7 +376,7 @@ def _flag_text(state):
         "ok": "nein",
         "warn": "früher",
         "critical": "jetzt",
-    }.get(state, "nicht prüfbar")
+    }.get(state, "unbekannt")
 
 
 def _value_text(value, unit=""):
@@ -504,16 +504,18 @@ def _card_overview(machine, results):
     ]
 
     states = [row[1] for row in integrity + resources]
-    if "critical" in states:
+    errors = sum(1 for state in states if state == "critical")
+    warnings = sum(1 for state in states if state in ("warn", "unknown"))
+    if errors:
         global_state, global_text = "critical", "Kritisch"
-    elif "warn" in states or "unknown" in states:
+    elif warnings:
         global_state, global_text = "warn", "Warnung"
     else:
-        global_state, global_text = "ok", "In Ordnung"
+        global_state, global_text = "ok", "OK"
 
     def rows(items):
         return "\n".join(
-            '<p class="%s"><span>%s%s</span><span>%s</span></p>'
+            '<p class="%s"><span>%s %s</span><span>%s</span></p>'
             % (
                 "integrity-subline" if sub else "integrity-line",
                 lamp(_lamp_class(state), small=True),
@@ -523,17 +525,24 @@ def _card_overview(machine, results):
             for label, state, text, sub in items
         )
 
+    foot = "\n".join(
+        '<p class="integrity-line integrity-foot"><span>%s</span><span>%s</span></p>'
+        % (escape(label), value)
+        for label, value in (("Warnungen", warnings), ("Fehler", errors))
+    )
+
     return (
         '<div class="card"><h2>🛡 Systemstatus - %s %s</h2>\n'
         '<div class="integrity-grid">\n'
         "<div>\n<p><b>Integrität</b></p>\n%s\n</div>\n"
-        '<div class="resource-list">\n<p><b>Ressourcen</b></p>\n%s\n</div>\n'
+        '<div class="resource-list">\n<p><b>Ressourcen</b></p>\n%s\n%s\n</div>\n'
         "</div>\n</div>"
         % (
             lamp(_lamp_class(global_state)),
             escape(global_text),
             rows(integrity),
             rows(resources),
+            foot,
         )
     )
 
