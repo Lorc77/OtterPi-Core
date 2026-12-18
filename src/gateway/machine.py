@@ -670,21 +670,27 @@ def _backups_uncached():
     result = {}
     for name, (path, pattern) in BACKUPS.items():
         rc, out = _run(
-            ["find", path, "-maxdepth", "1", "-name", pattern, "-printf", "%T@ %f\n"],
+            ["find", path, "-maxdepth", "1", "-name", pattern,
+             "-printf", "%T@ %s %f\n"],
             timeout=5,
         )
         if rc != 0 or not out.strip():
-            result[name] = {"file": None, "age_hours": None}
+            result[name] = {"file": None, "age_hours": None, "size_mb": None}
             continue
         lines = sorted(
             (line for line in out.splitlines() if line.strip()), reverse=True
         )
-        stamp, _, filename = lines[0].partition(" ")
+        stamp, _, rest = lines[0].partition(" ")
+        size, _, filename = rest.partition(" ")
         try:
             age = round((time.time() - float(stamp)) / 3600, 1)
         except ValueError:
             age = None
-        result[name] = {"file": filename, "age_hours": age}
+        try:
+            size_mb = round(int(size) / 1048576, 1)
+        except ValueError:
+            size_mb = None
+        result[name] = {"file": filename, "age_hours": age, "size_mb": size_mb}
     return result
 
 
