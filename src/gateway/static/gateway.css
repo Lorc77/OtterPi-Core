@@ -257,6 +257,10 @@ footer {
     font-size: 1.2rem;
 }
 
+.card-state {
+    margin-left: 8px;
+}
+
 .card-counts {
     margin-left: auto;
     font-size: .9rem;
