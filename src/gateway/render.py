@@ -401,7 +401,7 @@ def _count_text(entry, key):
     if count is None:
         return "unbekannt"
     if count == 0:
-        return "0"
+        return "keine"
     value = entry.get(key)
     return value if value else str(count)
 
@@ -491,16 +491,10 @@ def _card_overview(machine, results):
         ]
     integrity += [
         (
-            "Lüfter",
+            "Lüfter (Status)",
             fan.get("status", "unknown"),
             _status_text(fan.get("status")),
             "integrity-subline",
-        ),
-        (
-            "MMC-Fehler",
-            mmc_state,
-            _count_text(mmc_errors, "last"),
-            "integrity-line",
         ),
         (
             "Root-Dateisystem",
@@ -509,15 +503,9 @@ def _card_overview(machine, results):
             "integrity-line integrity-gap",
         ),
         (
-            "Dienste",
-            services_state,
-            "%d / %d aktiv" % (counts["green"], len(results)),
-            "integrity-line",
-        ),
-        (
-            "Failed Units",
-            failed_state,
-            _count_text(failed_units, "units"),
+            "MMC-Fehler (SD)",
+            mmc_state,
+            _count_text(mmc_errors, "last"),
             "integrity-line",
         ),
         (
@@ -549,7 +537,7 @@ def _card_overview(machine, results):
             "integrity-line",
         ),
         (
-            "Lüfter",
+            "Lüfter (RPM)",
             fan.get("status", "unknown"),
             _value_text(fan.get("rpm"), "RPM"),
             "integrity-line",
@@ -576,6 +564,18 @@ def _card_overview(machine, results):
             "Inodes",
             disk.get("inode_status", "unknown"),
             _value_text(disk.get("inode_percent"), "%"),
+            "integrity-line",
+        ),
+        (
+            "Dienste",
+            services_state,
+            "%d / %d aktiv" % (counts["green"], len(results)),
+            "integrity-line",
+        ),
+        (
+            "Failed Units",
+            failed_state,
+            _count_text(failed_units, "units"),
             "integrity-line",
         ),
     ]
@@ -608,7 +608,7 @@ def _card_overview(machine, results):
         '<div class="card"><h2>🛡 Systemstatus - %s %s</h2>\n'
         '<div class="integrity-grid">\n'
         "<div>\n<p><b>Integrität</b></p>\n%s\n</div>\n"
-        '<div class="resource-list">\n<p><b>Ressourcen</b></p>\n%s\n%s\n</div>\n'
+        '<div class="resource-list">\n<p><b>Betrieb</b></p>\n%s\n%s\n</div>\n'
         "</div>\n</div>"
         % (
             lamp(_lamp_class(global_state)),
