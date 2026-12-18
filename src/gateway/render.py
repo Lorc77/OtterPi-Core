@@ -320,11 +320,12 @@ def _card_fan(machine):
 
     points = []
     if curve:
+        left_cls = " curve-current" if pwm == 0 else ""
         points.append(
-            '<span class="fan-curve-point fan-curve-point-temp" '
+            '<span class="fan-curve-point fan-curve-point-temp%s" '
             'style="left:0%%">&lt;%s °C</span>'
-            '<span class="fan-curve-point fan-curve-point-pwm" '
-            'style="left:0%%">0 %%</span>' % curve[0].get("temp")
+            '<span class="fan-curve-point fan-curve-point-pwm%s" '
+            'style="left:0%%">0 %%</span>' % (left_cls, curve[0].get("temp"), left_cls)
         )
     for index, point in enumerate(curve):
         pos = point.get("pwm", 0)
