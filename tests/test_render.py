@@ -158,5 +158,5 @@ def test_render_network_card():
     )
     assert "🌐 Netzwerk" in html
     assert "192.168.178.100" in html
-    assert "lamp green" in html
-    assert "lamp red" in html
+    assert "lamp-small green" in html
+    assert "lamp-small red" in html

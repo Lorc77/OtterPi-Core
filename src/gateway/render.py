@@ -134,7 +134,7 @@ def _card_network(machine):
     ]
     lines = "\n".join(
         '<div class="network-line"><span>%s:</span><span>'
-        '<span class="lamp %s"></span>%s</span></div>'
+        '<span class="lamp-small %s"></span>%s</span></div>'
         % (
             escape(label),
             _lamp_class(_network_state(value)),
