@@ -363,6 +363,181 @@ def _card_storage(machine):
     )
 
 
+def _status_text(state):
+    return {
+        "ok": "in Ordnung",
+        "warn": "auffällig",
+        "critical": "kritisch",
+    }.get(state, "nicht prüfbar")
+
+
+def _flag_text(state):
+    return {
+        "ok": "nein",
+        "warn": "früher",
+        "critical": "jetzt",
+    }.get(state, "nicht prüfbar")
+
+
+def _value_text(value, unit=""):
+    if value is None:
+        return "—"
+    return ("%s %s" % (value, unit)).strip()
+
+
+def _load_text(load):
+    values = [load.get(key) for key in ("1", "5", "15")]
+    return " / ".join("—" if value is None else str(value) for value in values)
+
+
+def _card_overview(machine, results):
+    hardware = machine.get("hardware", {})
+    fan = machine.get("fan", {})
+    disk = machine.get("disk", {})
+    temp = machine.get("temperature", {})
+    load = machine.get("load", {})
+    ram = machine.get("ram", {})
+    swap = machine.get("swap", {})
+
+    counts = {"green": 0, "yellow": 0, "red": 0, "grey": 0}
+    for res in results.values():
+        state = res.get("state", "grey")
+        counts[state] = counts.get(state, 0) + 1
+
+    services_state = "ok"
+    if counts["red"]:
+        services_state = "critical"
+    elif counts["yellow"]:
+        services_state = "warn"
+
+    mount = disk.get("mount_mode")
+    root_state = {"rw": "ok", "ro": "critical"}.get(mount, "unknown")
+
+    swap_state = swap.get("status", "unknown")
+    if swap.get("state") != "aktiv":
+        swap_state = "warn"
+
+    integrity = [
+        (
+            "Hardware",
+            hardware.get("status", "unknown"),
+            _status_text(hardware.get("status")),
+            False,
+        ),
+    ]
+    if hardware.get("available"):
+        integrity += [
+            (
+                "Unterspannung",
+                hardware.get("undervoltage", "unknown"),
+                _flag_text(hardware.get("undervoltage")),
+                True,
+            ),
+            (
+                "Frequenzbegrenzung",
+                hardware.get("freq_limit", "unknown"),
+                _flag_text(hardware.get("freq_limit")),
+                True,
+            ),
+            (
+                "Drosselung",
+                hardware.get("throttle", "unknown"),
+                _flag_text(hardware.get("throttle")),
+                True,
+            ),
+            (
+                "Temperatur-Limit",
+                hardware.get("temp_limit", "unknown"),
+                _flag_text(hardware.get("temp_limit")),
+                True,
+            ),
+        ]
+    integrity += [
+        (
+            "Lüfter",
+            fan.get("status", "unknown"),
+            _status_text(fan.get("status")),
+            True,
+        ),
+        ("Root-Dateisystem", root_state, mount or "—", False),
+        (
+            "Dienste",
+            services_state,
+            "%d / %d aktiv" % (counts["green"], len(results)),
+            False,
+        ),
+    ]
+
+    resources = [
+        (
+            "CPU-Temperatur",
+            temp.get("status", "unknown"),
+            _value_text(temp.get("value"), "°C"),
+            False,
+        ),
+        ("CPU-Last", load.get("status", "unknown"), _load_text(load), False),
+        (
+            "Lüfter",
+            fan.get("status", "unknown"),
+            _value_text(fan.get("rpm"), "RPM"),
+            False,
+        ),
+        (
+            "RAM",
+            ram.get("status", "unknown"),
+            _value_text(ram.get("percent"), "%"),
+            False,
+        ),
+        ("zram-Swap", swap_state, _value_text(swap.get("percent"), "%"), False),
+        (
+            "SD-Karte",
+            disk.get("status", "unknown"),
+            _value_text(disk.get("percent"), "%"),
+            False,
+        ),
+        (
+            "Inodes",
+            disk.get("inode_status", "unknown"),
+            _value_text(disk.get("inode_percent"), "%"),
+            False,
+        ),
+    ]
+
+    states = [row[1] for row in integrity + resources]
+    if "critical" in states:
+        global_state, global_text = "critical", "Kritisch"
+    elif "warn" in states or "unknown" in states:
+        global_state, global_text = "warn", "Warnung"
+    else:
+        global_state, global_text = "ok", "In Ordnung"
+
+    def rows(items):
+        return "\n".join(
+            '<p class="%s"><span>%s%s</span><span>%s</span></p>'
+            % (
+                "integrity-subline" if sub else "integrity-line",
+                lamp(_lamp_class(state), small=True),
+                escape(label),
+                escape(text),
+            )
+            for label, state, text, sub in items
+        )
+
+    return (
+        '<div class="card"><h2>🛡 Systemstatus - %s %s</h2>\n'
+        '<div class="integrity-grid">\n'
+        "<div>\n<p><b>Integrität</b></p>\n%s\n</div>\n"
+        '<div class="resource-list">\n<p><b>Ressourcen</b></p>\n%s\n</div>\n'
+        "</div>\n</div>"
+        % (
+            lamp(_lamp_class(global_state)),
+            escape(global_text),
+            rows(integrity),
+            rows(resources),
+        )
+    )
+
+
 def _card_system(machine):
     system = machine.get("system", {})
     rows = [
@@ -444,6 +619,7 @@ def render(
         )
 
     if tab == "overview":
+        sections.append(_card_overview(machine or {}, results))
         sections.append(_card_system(machine or {}))
         sections.append(_card_network(machine or {}))
     if tab == "performance":

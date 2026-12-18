@@ -421,3 +421,59 @@ def test_render_job_shows_only_peak():
     html = render(data=data, results={}, tier="system", tab="services", machine=machine)
     assert "Peak 9.3 MB (Lauf)" in html
     assert "seit" not in html
+
+
+MACHINE_OVERVIEW = {
+    "hardware": {
+        "available": True,
+        "undervoltage": "ok",
+        "freq_limit": "ok",
+        "throttle": "ok",
+        "temp_limit": "ok",
+        "status": "ok",
+    },
+    "fan": {"status": "ok", "rpm": 1200, "pwm": 40},
+    "disk": {
+        "mount_mode": "rw",
+        "percent": 50,
+        "status": "ok",
+        "inode_percent": 7,
+        "inode_status": "ok",
+    },
+    "temperature": {"value": 48.7, "status": "ok"},
+    "load": {"1": 0.72, "5": 0.22, "15": 0.12, "status": "ok"},
+    "ram": {"percent": 57.5, "status": "ok"},
+    "swap": {"percent": 43.5, "status": "ok", "state": "aktiv"},
+}
+
+
+def test_render_overview_card():
+    html = render(
+        data=DATA,
+        results={"app": {"state": "green"}},
+        tier="system",
+        tab="overview",
+        machine=MACHINE_OVERVIEW,
+    )
+    assert "🛡 Systemstatus" in html
+    assert "In Ordnung" in html
+    assert "Unterspannung" in html
+    assert "Root-Dateisystem" in html
+    assert "48.7 °C" in html
+    assert "1 / 1 aktiv" in html
+
+
+def test_render_overview_critical():
+    machine = dict(MACHINE_OVERVIEW)
+    machine["hardware"] = dict(MACHINE_OVERVIEW["hardware"])
+    machine["hardware"]["undervoltage"] = "critical"
+    machine["hardware"]["status"] = "critical"
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="overview",
+        machine=machine,
+    )
+    assert "Kritisch" in html
+    assert "lamp red" in html
