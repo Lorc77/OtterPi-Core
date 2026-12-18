@@ -315,11 +315,14 @@ def _card_storage(machine):
         io_parts.append("%.1f MB gelesen" % diskio["read_mb"])
     if diskio.get("write_mb") is not None:
         io_parts.append("%.1f MB geschrieben" % diskio["write_mb"])
-    if diskio.get("read_rate") is not None and diskio.get("write_rate") is not None:
-        io_parts.append(
-            "%.2f / %.2f MB/s" % (diskio["read_rate"], diskio["write_rate"])
-        )
-    io_text = " · ".join(io_parts) or "—"
+    io_text = " / ".join(io_parts) or "—"
+
+    rate_parts = []
+    if diskio.get("read_rate") is not None:
+        rate_parts.append("%.2f MB/s lesen" % diskio["read_rate"])
+    if diskio.get("write_rate") is not None:
+        rate_parts.append("%.2f MB/s schreiben" % diskio["write_rate"])
+    rate_text = " / ".join(rate_parts) or "—"
 
     return (
         '<div class="card"><h2>🧠 RAM</h2>\n'
@@ -359,7 +362,7 @@ def _card_storage(machine):
         "<b>Dateisystem:</b> %s · <b>Status:</b> %s</div>\n"
         '<div class="inode-info"><b>MMC-Fehler:</b> %s</div>\n'
         '<div class="inode-info"><b>Journal:</b> %s · '
-        "<b>Disk-I/O:</b> %s</div>\n"
+        "<b>Disk-I/O seit Boot:</b> %s · <b>jetzt:</b> %s</div>\n"
         "</div>"
         % (
             escape(disk.get("sd_model") or "—"),
@@ -379,6 +382,7 @@ def _card_storage(machine):
             _count_text(mmc_errors, "last"),
             _value_text(journal.get("size_mb"), "MB"),
             io_text,
+            rate_text,
         )
     )
 

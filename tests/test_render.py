@@ -179,9 +179,11 @@ def test_render_storage_card():
     assert "zram" in html
     assert "MMC-Fehler" in html
     assert "12.3 MB" in html
+    assert "seit Boot" in html
     assert "2.0 MB gelesen" in html
     assert "1.5 MB geschrieben" in html
-    assert "0.50 / 1.00 MB/s" in html
+    assert "0.50 MB/s lesen" in html
+    assert "1.00 MB/s schreiben" in html
 
 
 MACHINE = {
