@@ -23,6 +23,11 @@ JOURNAL_TTL = 900  # 15 min
 BACKUP_TTL = 43200  # 12 h
 CERT_TTL = 86400  # 24 h
 
+# Bekannte, harmlose Kernel-Meldungen. Die Fritzbox liefert beim
+# CIFS-Mount einen Link-Count von 0 - kein Datenverlust, aber
+# dauerhaft im Log und damit ein Dauerbefund in der Ampel.
+KERNEL_IGNORE = ("CIFS: VFS: bogus file nlink value 0",)
+
 BACKUPS = {
     "LoggerPi": (
         "/mnt/otterbox/OtterPi/backups_loggerpi-otterpi",
@@ -609,6 +614,18 @@ def _failed_units():
     return {"count": len(units), "units": units}
 
 
+def _kernel_errors():
+    rc, out = _run(["dmesg", "--level=err"])
+    if rc != 0:
+        return {"count": None, "last": None}
+    lines = [
+        line
+        for line in out.splitlines()
+        if line.strip() and not any(pattern in line for pattern in KERNEL_IGNORE)
+    ]
+    return {"count": len(lines), "last": lines[-1] if lines else None}
+
+
 def _diskio(state):
     raw = _read(PROC / "diskstats")
     if not raw:
@@ -885,6 +902,7 @@ def collect(thresholds, state=None, units=None):
         "processes": _processes(),
         "time_sync": _time_sync(),
         "failed_units": _failed_units(),
+        "kernel_errors": _kernel_errors(),
         "diskio": _diskio(state),
         "netdev": _netdev(state),
         "journal": _journal(state),

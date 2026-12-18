@@ -602,3 +602,35 @@ def test_failed_units_none(monkeypatch):
     result = machine._failed_units()
     assert result["count"] == 0
     assert result["units"] == []
+
+
+def test_kernel_errors(monkeypatch):
+    monkeypatch.setattr(
+        machine,
+        "_run",
+        lambda cmd, timeout=5: (0, "[123.456] usb 1-1: error -110\n"),
+    )
+    result = machine._kernel_errors()
+    assert result["count"] == 1
+    assert result["last"] == "[123.456] usb 1-1: error -110"
+
+
+def test_kernel_errors_none(monkeypatch):
+    monkeypatch.setattr(machine, "_run", lambda cmd, timeout=5: (0, ""))
+    result = machine._kernel_errors()
+    assert result["count"] == 0
+    assert result["last"] is None
+
+
+def test_kernel_errors_ignore(monkeypatch):
+    monkeypatch.setattr(
+        machine,
+        "_run",
+        lambda cmd, timeout=5: (
+            0,
+            "CIFS: VFS: bogus file nlink value 0\nusb 1-1: error -110\n",
+        ),
+    )
+    result = machine._kernel_errors()
+    assert result["count"] == 1
+    assert result["last"] == "usb 1-1: error -110"
