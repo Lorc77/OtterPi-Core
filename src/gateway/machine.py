@@ -23,6 +23,12 @@ JOURNAL_TTL = 900  # 15 min
 BACKUP_TTL = 43200  # 12 h
 CERT_TTL = 86400  # 24 h
 
+BACKUPS = {
+    "LoggerPi": "/mnt/otterbox/OtterPi/backups_loggerpi",
+    "SmartHome": "/mnt/otterbox/OtterPi/backups_smarthome",
+    "Foodster": "/mnt/otterbox/OtterPi/backups_foodster",
+}
+
 
 def _read(path, default=""):
     try:
@@ -651,6 +657,32 @@ def _journal(state):
     return _cached(state, "journal", JOURNAL_TTL, _journal_uncached)
 
 
+def _backups_uncached():
+    result = {}
+    for name, path in BACKUPS.items():
+        rc, out = _run(
+            ["find", path, "-maxdepth", "1", "-name", "*.sql", "-printf", "%T@ %f\n"],
+            timeout=5,
+        )
+        if rc != 0 or not out.strip():
+            result[name] = {"file": None, "age_hours": None}
+            continue
+        lines = sorted(
+            (line for line in out.splitlines() if line.strip()), reverse=True
+        )
+        stamp, _, filename = lines[0].partition(" ")
+        try:
+            age = round((time.time() - float(stamp)) / 3600, 1)
+        except ValueError:
+            age = None
+        result[name] = {"file": filename, "age_hours": age}
+    return result
+
+
+def _backups(state):
+    return _cached(state, "backups", BACKUP_TTL, _backups_uncached)
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
@@ -669,6 +701,7 @@ def collect(thresholds, state=None):
         "diskio": _diskio(state),
         "netdev": _netdev(state),
         "journal": _journal(state),
+        "backups": _backups(state),
     }
 
 

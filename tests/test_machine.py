@@ -438,3 +438,31 @@ def test_journal_cache(monkeypatch):
     machine._journal(state)
     machine._journal(state)
     assert len(calls) == 1
+
+
+def test_backups(monkeypatch):
+    def fake_run(cmd, timeout=5):
+        if "backups_loggerpi" in cmd[1]:
+            return 0, "1700000000.0 loggerpi_2026-12-17.sql\n"
+        return 127, ""
+
+    monkeypatch.setattr(machine, "_run", fake_run)
+    state = {}
+    result = machine._backups(state)
+    assert result["LoggerPi"]["file"] == "loggerpi_2026-12-17.sql"
+    assert result["LoggerPi"]["age_hours"] is not None
+    assert result["SmartHome"]["file"] is None
+
+
+def test_backups_cache(monkeypatch):
+    calls = []
+
+    def fake_run(cmd, timeout=5):
+        calls.append(cmd)
+        return 127, ""
+
+    monkeypatch.setattr(machine, "_run", fake_run)
+    state = {}
+    machine._backups(state)
+    machine._backups(state)
+    assert len(calls) == 3
