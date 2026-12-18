@@ -341,13 +341,61 @@ def test_frequency(tmp_path, monkeypatch):
     cpufreq = tmp_path / "devices/system/cpu/cpu0/cpufreq"
     cpufreq.mkdir(parents=True)
     (cpufreq / "scaling_cur_freq").write_text("1500000\n", encoding="utf-8")
+    (cpufreq / "scaling_min_freq").write_text("600000\n", encoding="utf-8")
     (cpufreq / "cpuinfo_max_freq").write_text("1800000\n", encoding="utf-8")
     (cpufreq / "scaling_governor").write_text("ondemand\n", encoding="utf-8")
     monkeypatch.setattr(machine, "SYS", tmp_path)
-    result = machine.collect(THRESHOLDS)
-    assert result["frequency"]["current_mhz"] == 1500
-    assert result["frequency"]["max_ghz"] == 1.8
-    assert result["frequency"]["governor"] == "ondemand"
+    monkeypatch.setattr(machine.os, "cpu_count", lambda: 1)
+    state = {}
+    result = machine._frequency(state)
+    assert result["current_mhz"] == 1500
+    assert result["min_mhz"] == 600
+    assert result["max_mhz"] == 1800
+    assert result["max_ghz"] == 1.8
+    assert result["governor"] == "ondemand"
+    assert result["avg_mhz"] is None
+
+
+def test_frequency_average(tmp_path, monkeypatch):
+    cpufreq = tmp_path / "devices/system/cpu/cpu0/cpufreq"
+    cpufreq.mkdir(parents=True)
+    (cpufreq / "scaling_cur_freq").write_text("1800000\n", encoding="utf-8")
+    (cpufreq / "scaling_min_freq").write_text("600000\n", encoding="utf-8")
+    (cpufreq / "cpuinfo_max_freq").write_text("1800000\n", encoding="utf-8")
+    (cpufreq / "scaling_governor").write_text("ondemand\n", encoding="utf-8")
+    stats = cpufreq / "stats"
+    stats.mkdir()
+    time_in_state = stats / "time_in_state"
+    time_in_state.write_text("600000 1000\n1800000 1000\n", encoding="utf-8")
+    monkeypatch.setattr(machine, "SYS", tmp_path)
+    monkeypatch.setattr(machine.os, "cpu_count", lambda: 1)
+    state = {}
+    machine._frequency(state)
+    time_in_state.write_text("600000 2000\n1800000 1000\n", encoding="utf-8")
+    result = machine._frequency(state)
+    assert result["avg_mhz"] == 600
+
+
+def test_frequency_multi_core(tmp_path, monkeypatch):
+    for cpu, freq in ((0, 600000), (1, 1800000)):
+        cpufreq = tmp_path / f"devices/system/cpu/cpu{cpu}/cpufreq"
+        cpufreq.mkdir(parents=True)
+        (cpufreq / "scaling_cur_freq").write_text("1800000\n", encoding="utf-8")
+        (cpufreq / "scaling_min_freq").write_text("600000\n", encoding="utf-8")
+        (cpufreq / "cpuinfo_max_freq").write_text("1800000\n", encoding="utf-8")
+        (cpufreq / "scaling_governor").write_text("ondemand\n", encoding="utf-8")
+        stats = cpufreq / "stats"
+        stats.mkdir()
+        (stats / "time_in_state").write_text(f"{freq} 0\n", encoding="utf-8")
+    monkeypatch.setattr(machine, "SYS", tmp_path)
+    monkeypatch.setattr(machine.os, "cpu_count", lambda: 2)
+    state = {}
+    machine._frequency(state)
+    for cpu, freq in ((0, 600000), (1, 1800000)):
+        path = tmp_path / f"devices/system/cpu/cpu{cpu}/cpufreq/stats/time_in_state"
+        path.write_text(f"{freq} 1000\n", encoding="utf-8")
+    result = machine._frequency(state)
+    assert result["avg_mhz"] == 1200
 
 
 def test_processes(tmp_path, monkeypatch):

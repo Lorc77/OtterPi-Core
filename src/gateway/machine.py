@@ -527,22 +527,58 @@ def _disk(thresholds):
     }
 
 
-def _frequency():
+def _frequency(state):
     base = SYS / "devices/system/cpu/cpu0/cpufreq"
     current = _read(base / "scaling_cur_freq")
+    minimum = _read(base / "scaling_min_freq")
     maximum = _read(base / "cpuinfo_max_freq")
     governor = _read(base / "scaling_governor") or None
-    try:
-        current_mhz = int(current) // 1000 if current else None
-    except ValueError:
-        current_mhz = None
-    try:
-        max_ghz = round(int(maximum) / 1000000, 1) if maximum else None
-    except ValueError:
-        max_ghz = None
+
+    def mhz(raw):
+        try:
+            return int(raw) // 1000 if raw else None
+        except ValueError:
+            return None
+
+    current_mhz = mhz(current)
+    min_mhz = mhz(minimum)
+    max_mhz = mhz(maximum)
+    max_ghz = round(max_mhz / 1000, 1) if max_mhz else None
+
+    snapshot = {}
+    for cpu in range(os.cpu_count() or 1):
+        path = SYS / "devices/system/cpu" / f"cpu{cpu}" / "cpufreq/stats/time_in_state"
+        for line in _read(path).splitlines():
+            parts = line.split()
+            if len(parts) != 2:
+                continue
+            try:
+                freq = int(parts[0])
+                ticks = int(parts[1])
+            except ValueError:
+                continue
+            snapshot[freq] = snapshot.get(freq, 0) + ticks
+
+    previous = state.get("frequency")
+    state["frequency"] = snapshot
+    avg_mhz = None
+    if previous and snapshot:
+        total = 0
+        weighted = 0
+        for freq, ticks in snapshot.items():
+            delta = ticks - previous.get(freq, 0)
+            if delta > 0:
+                total += delta
+                weighted += freq * delta
+        if total > 0:
+            avg_mhz = round(weighted / total / 1000)
+
     return {
         "current_mhz": current_mhz,
+        "min_mhz": min_mhz,
+        "max_mhz": max_mhz,
         "max_ghz": max_ghz,
+        "avg_mhz": avg_mhz,
         "governor": governor,
     }
 
@@ -823,7 +859,7 @@ def collect(thresholds, state=None, units=None):
         "network": _network(),
         "fan": _fan(),
         "disk": _disk(thresholds),
-        "frequency": _frequency(),
+        "frequency": _frequency(state),
         "processes": _processes(),
         "diskio": _diskio(state),
         "netdev": _netdev(state),

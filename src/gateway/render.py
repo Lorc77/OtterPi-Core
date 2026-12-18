@@ -197,6 +197,17 @@ def _card_performance(machine):
         )
     )
 
+    freq_parts = []
+    if freq.get("current_mhz") is not None:
+        freq_parts.append("%s MHz jetzt" % freq["current_mhz"])
+    if freq.get("avg_mhz") is not None:
+        freq_parts.append("%s MHz Ø" % freq["avg_mhz"])
+    if freq.get("min_mhz") is not None and freq.get("max_mhz") is not None:
+        freq_parts.append("(%s–%s MHz)" % (freq["min_mhz"], freq["max_mhz"]))
+    if freq.get("governor"):
+        freq_parts.append(escape(freq["governor"]))
+    freq_text = " · ".join(freq_parts) or "—"
+
     return (
         '<div class="card"><h2>⚡ Leistung</h2>\n'
         "<p><b>CPU-Temperatur:</b></p>\n"
@@ -208,7 +219,7 @@ def _card_performance(machine):
         "</div><span>%s °C</span></div>\n"
         "<p><b>CPU-Auslastung:</b></p>\n%s\n"
         "<p><b>CPU-Last:</b></p>\n%s\n"
-        "<p><b>CPU-Frequenz:</b><br>%s MHz aktuell / %s GHz max · %s</p>\n"
+        "<p><b>CPU-Frequenz:</b><br>%s</p>\n"
         "<p><b>Prozesse:</b><br>%s gesamt</p>\n"
         "</div>"
         % (
@@ -217,9 +228,7 @@ def _card_performance(machine):
             temp_value if temp_value is not None else "—",
             cpu_row,
             "\n".join(load_rows),
-            freq.get("current_mhz") or "—",
-            freq.get("max_ghz") or "—",
-            escape(freq.get("governor") or "—"),
+            freq_text,
             procs.get("count") or "—",
         )
     )

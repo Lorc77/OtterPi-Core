@@ -220,7 +220,14 @@ MACHINE_PERFORMANCE = {
     "temperature": {"value": 48.7, "status": "ok"},
     "load": {"1": 0.5, "5": 0.4, "15": 0.3, "percent": 12.5, "status": "ok"},
     "cpu": {"percent": 1.5, "status": "ok"},
-    "frequency": {"current_mhz": 1800, "max_ghz": 1.8, "governor": "ondemand"},
+    "frequency": {
+        "current_mhz": 1800,
+        "min_mhz": 600,
+        "max_mhz": 1800,
+        "max_ghz": 1.8,
+        "avg_mhz": 795,
+        "governor": "ondemand",
+    },
     "processes": {"count": 224},
 }
 
@@ -235,6 +242,8 @@ def test_render_performance_card():
     )
     assert "⚡ Leistung" in html
     assert "48.7" in html
-    assert "1800" in html
+    assert "1800 MHz jetzt" in html
+    assert "795 MHz Ø" in html
+    assert "600–1800 MHz" in html
     assert "ondemand" in html
     assert "224" in html
