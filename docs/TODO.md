@@ -163,6 +163,7 @@ Stand: 2026-12-16
 - [x] Tests und Ruff (`tests/`, `pyproject.toml`)
 - [x] Aufräumen: `/var/www/makki/backups/`, alte Dateien
 - [x] `/var/www/makki/` auf ACME-Pfad reduziert (bleibt als Webroot)
+- [ ] Kernel-Ignore ins Register heben (`[filters]`), `KERNEL_IGNORE` aus `machine.py` entfernen 🟢/🟡
 
 ---
 

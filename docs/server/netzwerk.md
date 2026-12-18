@@ -68,6 +68,22 @@ Alle → `192.168.178.100`.
 `mesh.makki.route64.de` löst im LAN direkt auf den Otter auf, nicht über
 das CDN. Das spart den Umweg und funktioniert auch bei DS-Lite.
 
+## Bekannte Kernel-Meldungen
+
+Der NAS hängt per CIFS an `/mnt/otterbox`. Die FRITZ!Box liefert beim
+`stat` einen Link-Count von 0, was ungültig ist:
+
+```
+CIFS: VFS: bogus file nlink value 0
+```
+
+Kein Datenverlust, kein Ausfall – aber die Meldung steht dauerhaft im
+Kernel-Log und würde die Ampel der Statusseite dauerhaft auf „Warnung"
+setzen. Sie wird deshalb in `machine.py` über `KERNEL_IGNORE` gefiltert.
+
+**Offen:** Die Ignore-Liste gehört ins Register (`[filters]` in
+`system.toml`), nicht in den Code. Siehe `TODO.md`.
+
 ## Firewall
 
 Es gibt keine Host-Firewall. Die FRITZ!Box ist die Grenze; nach außen

@@ -634,3 +634,21 @@ def test_kernel_errors_ignore(monkeypatch):
     result = machine._kernel_errors()
     assert result["count"] == 1
     assert result["last"] == "usb 1-1: error -110"
+
+
+def test_mmc_errors(monkeypatch):
+    monkeypatch.setattr(
+        machine,
+        "_run",
+        lambda cmd, timeout=5: (0, "[123.456] mmc0: error -110\n"),
+    )
+    result = machine._mmc_errors()
+    assert result["count"] == 1
+    assert result["last"] == "[123.456] mmc0: error -110"
+
+
+def test_mmc_errors_none(monkeypatch):
+    monkeypatch.setattr(machine, "_run", lambda cmd, timeout=5: (0, ""))
+    result = machine._mmc_errors()
+    assert result["count"] == 0
+    assert result["last"] is None

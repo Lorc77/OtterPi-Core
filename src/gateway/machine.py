@@ -626,6 +626,16 @@ def _kernel_errors():
     return {"count": len(lines), "last": lines[-1] if lines else None}
 
 
+def _mmc_errors():
+    rc, out = _run(["dmesg"])
+    if rc != 0:
+        return {"count": None, "last": None}
+    lines = [
+        line for line in out.splitlines() if "mmc" in line and "error" in line.lower()
+    ]
+    return {"count": len(lines), "last": lines[-1] if lines else None}
+
+
 def _diskio(state):
     raw = _read(PROC / "diskstats")
     if not raw:
@@ -903,6 +913,7 @@ def collect(thresholds, state=None, units=None):
         "time_sync": _time_sync(),
         "failed_units": _failed_units(),
         "kernel_errors": _kernel_errors(),
+        "mmc_errors": _mmc_errors(),
         "diskio": _diskio(state),
         "netdev": _netdev(state),
         "journal": _journal(state),
