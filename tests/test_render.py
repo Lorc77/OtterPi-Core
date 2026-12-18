@@ -271,7 +271,7 @@ def test_render_card_memory():
             },
         },
     }
-    html = render(data=data, results={}, machine=machine)
+    html = render(data=data, results={}, tier="system", tab="services", machine=machine)
     assert "17.2 MB" in html
     assert "Peak 71.8 MB" in html
     assert "Swap 18.8 MB" in html
@@ -295,7 +295,7 @@ def test_render_card_uptime():
             "test.service": {"since": "gestern", "hours": 12.5},
         },
     }
-    html = render(data=data, results={}, machine=machine)
+    html = render(data=data, results={}, tier="system", tab="services", machine=machine)
     assert "seit 12.5 h" in html
 
 
@@ -317,5 +317,63 @@ def test_render_card_uptime_days():
             "test.service": {"since": "vorgestern", "hours": 45.4},
         },
     }
-    html = render(data=data, results={}, machine=machine)
+    html = render(data=data, results={}, tier="system", tab="services", machine=machine)
     assert "seit 1 T 21 h" in html
+
+
+def test_render_gateway_hides_values():
+    data = {
+        "groups": {"dienstlich": {"title": "D", "order": 1, "tier": "gateway"}},
+        "services": {
+            "app": {
+                "name": "Test-App",
+                "group": "dienstlich",
+                "kind": "app",
+                "node": "otterpi",
+                "unit": "test.service",
+            },
+        },
+    }
+    machine = {
+        "service_memory": {"test.service": {"current_mb": 17.2}},
+        "service_uptime": {"test.service": {"hours": 12.5}},
+    }
+    html = render(data=data, results={}, machine=machine)
+    assert "card-memory" not in html
+    assert "card-uptime" not in html
+
+
+def test_render_services_shows_all_groups():
+    data = {
+        "groups": {
+            "dienstlich": {"title": "Dienstlich", "order": 1, "tier": "gateway"},
+            "dienste": {"title": "Dienste", "order": 4, "tier": "system"},
+        },
+        "services": {
+            "app": {
+                "name": "Test-App",
+                "group": "dienstlich",
+                "kind": "app",
+                "node": "otterpi",
+                "unit": "app.service",
+            },
+            "infra": {
+                "name": "Test-Infra",
+                "group": "dienste",
+                "kind": "platform",
+                "node": "otterpi",
+                "unit": "infra.service",
+            },
+        },
+    }
+    machine = {
+        "service_memory": {
+            "app.service": {"current_mb": 17.2},
+            "infra.service": {"current_mb": 5.0},
+        },
+    }
+    html = render(data=data, results={}, tier="system", tab="services", machine=machine)
+    assert "Test-App" in html
+    assert "Test-Infra" in html
+    assert "17.2 MB" in html
+    assert "5.0 MB" in html

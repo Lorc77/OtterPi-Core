@@ -401,7 +401,8 @@ def render(
     by_group = {}
     for name, svc in services.items():
         group = svc.get("group", "")
-        if groups.get(group, {}).get("tier", "gateway") != tier:
+        group_tier = groups.get(group, {}).get("tier", "gateway")
+        if tab != "services" and group_tier != tier:
             continue
         by_group.setdefault(group, []).append((name, svc))
 
@@ -409,16 +410,25 @@ def render(
     if tab in ("overview", "performance", "storage"):
         by_group = {}
 
+    # Werte nur auf Etage 2 - die Einstiegsseite ist oeffentlich (ADR-005)
+    show_values = tier == "system"
+    memory_by_unit = (machine or {}).get("service_memory", {}) if show_values else {}
+    uptime_by_unit = (machine or {}).get("service_uptime", {}) if show_values else {}
+
+    def group_key(g):
+        group = groups.get(g, {})
+        return (group.get("tier", "gateway") != "gateway", group.get("order", 99))
+
     sections = []
-    for gname in sorted(by_group, key=lambda g: groups.get(g, {}).get("order", 99)):
+    for gname in sorted(by_group, key=group_key):
         title = groups.get(gname, {}).get("title", gname)
         cards = "\n".join(
             card(
                 name,
                 svc,
                 results.get(name, {}).get("state", "grey"),
-                (machine or {}).get("service_memory", {}).get(svc.get("unit")),
-                (machine or {}).get("service_uptime", {}).get(svc.get("unit")),
+                memory_by_unit.get(svc.get("unit")),
+                uptime_by_unit.get(svc.get("unit")),
             )
             for name, svc in by_group[gname]
         )
