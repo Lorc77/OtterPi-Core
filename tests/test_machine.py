@@ -489,3 +489,24 @@ def test_service_memory(monkeypatch):
     assert result["otterpi-blast.service"]["current_mb"] == 17.2
     assert result["otterpi-blast.service"]["peak_mb"] == 71.8
     assert result["otterpi-blast.service"]["swap_mb"] == 18.8
+
+
+def test_service_uptime(tmp_path, monkeypatch):
+    (tmp_path / "uptime").write_text("90000.0 1000.0\n", encoding="utf-8")
+
+    def fake_run(cmd, timeout=5):
+        return 0, (
+            "Id=nginx.service\n"
+            "ActiveEnterTimestamp=Thu 2026-12-17 03:30:00 CET\n"
+            "ActiveEnterTimestampMonotonic=86400000000\n"
+            "Id=otterpi-blast.service\n"
+            "ActiveEnterTimestamp=\n"
+            "ActiveEnterTimestampMonotonic=0\n"
+        )
+
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    monkeypatch.setattr(machine, "_run", fake_run)
+    result = machine.service_uptime(["nginx.service", "otterpi-blast.service"])
+    assert result["nginx.service"]["hours"] == 1.0
+    assert result["nginx.service"]["since"] == "Thu 2026-12-17 03:30:00 CET"
+    assert result["otterpi-blast.service"]["hours"] is None

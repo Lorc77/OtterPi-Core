@@ -758,6 +758,58 @@ def service_memory(units):
     return result
 
 
+def _uptime_value(entry):
+    since = entry.get("ActiveEnterTimestamp") or None
+    stamp = entry.get("ActiveEnterTimestampMonotonic", "")
+    if not stamp or stamp == "0":
+        return {"since": since, "hours": None}
+    try:
+        entered = int(stamp) / 1000000
+    except ValueError:
+        return {"since": since, "hours": None}
+    try:
+        uptime = float(_read(PROC / "uptime").split()[0])
+    except (ValueError, IndexError):
+        return {"since": since, "hours": None}
+    return {"since": since, "hours": round((uptime - entered) / 3600, 1)}
+
+
+def service_uptime(units):
+    if not units:
+        return {}
+    rc, out = _run(
+        [
+            "systemctl",
+            "show",
+            "-p",
+            "Id",
+            "-p",
+            "ActiveEnterTimestamp",
+            "-p",
+            "ActiveEnterTimestampMonotonic",
+        ]
+        + list(units),
+        timeout=10,
+    )
+    if rc != 0:
+        return {}
+    result = {}
+    current = {}
+    for line in out.splitlines():
+        if "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        if key == "Id":
+            if current.get("Id"):
+                result[current["Id"]] = _uptime_value(current)
+            current = {"Id": value}
+        else:
+            current[key] = value
+    if current.get("Id"):
+        result[current["Id"]] = _uptime_value(current)
+    return result
+
+
 def collect(thresholds, state=None, units=None):
     state = state if state is not None else {}
     result = {
@@ -780,6 +832,7 @@ def collect(thresholds, state=None, units=None):
     }
     if units:
         result["service_memory"] = service_memory(units)
+        result["service_uptime"] = service_uptime(units)
     return result
 
 
