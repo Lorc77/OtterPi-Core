@@ -284,6 +284,19 @@ footer {
     height: 100%;
 }
 
+.inode-info {
+    font-size: .85rem;
+    color: #d1d5db;
+    opacity: .85;
+    line-height: 1.6;
+}
+
+.small {
+    font-size: .85rem;
+    color: #d1d5db;
+    opacity: .85;
+}
+
 @media(max-width:700px) {
     body { padding: 15px; }
     .container { width: 100%; padding: 20px; border-radius: 18px; }

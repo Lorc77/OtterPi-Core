@@ -225,6 +225,87 @@ def _card_performance(machine):
     )
 
 
+def _usage_bar(percent, status, markers):
+    marker_html = "".join(
+        '<div class="bar-marker" style="left:%s%%;"></div>' % m for m in markers
+    )
+    value = ("%.1f" % percent) if percent is not None else "—"
+    return (
+        '<div class="usage-line"><div class="bar">%s'
+        '<div class="fill fill-%s" style="width:%s%%"></div>'
+        "</div><span>%s %%</span></div>"
+        % (marker_html, _fill_class(status), percent or 0, value)
+    )
+
+
+def _card_storage(machine):
+    ram = machine.get("ram", {})
+    swap = machine.get("swap", {})
+    disk = machine.get("disk", {})
+
+    ram_bar = _usage_bar(ram.get("percent"), ram.get("status", "unknown"), (70, 85))
+    swap_bar = _usage_bar(swap.get("percent"), swap.get("status", "unknown"), (50, 80))
+    disk_bar = _usage_bar(disk.get("percent"), disk.get("status", "unknown"), (75, 90))
+    inode_bar = _usage_bar(
+        disk.get("inode_percent"), disk.get("inode_status", "unknown"), (80, 90)
+    )
+
+    return (
+        '<div class="card"><h2>🧠 RAM</h2>\n'
+        "<p><b>%s GB RAM (%s MB nutzbar)</b></p>\n"
+        "%s\n"
+        "<p>%s MB genutzt / %s MB verfügbar</p>\n"
+        "<p><b>zram-Swap (%s MB gesamt)</b></p>\n"
+        "%s\n"
+        "<p>%s MB genutzt / %s MB verfügbar</p>\n"
+        '<div class="inode-info"><b>Swap-Gerät:</b> %s · '
+        "<b>Typ:</b> %s · <b>Status:</b> %s</div>\n"
+        "</div>"
+        % (
+            ram.get("total_mb", 0) // 1024,
+            ram.get("total_mb") or "—",
+            ram_bar,
+            ram.get("used_mb") or "—",
+            ram.get("available_mb") or "—",
+            swap.get("total_mb") or "—",
+            swap_bar,
+            swap.get("used_mb") or "—",
+            swap.get("available_mb") or "—",
+            escape(swap.get("device") or "—"),
+            escape(swap.get("type") or "—"),
+            escape(swap.get("state") or "—"),
+        )
+    ) + (
+        '<div class="card"><h2>💾 SD-Karte</h2>\n'
+        '<div class="usage-line"><b>Modell: %s · Typ: %s (%s GB gesamt)</b>'
+        '<span class="small"><b>Herstellung:</b> %s</span></div>\n'
+        "%s\n"
+        "<p>%s GB genutzt / %s GB verfügbar</p>\n"
+        "<p><b>Inodes (%s gesamt)</b></p>\n"
+        "%s\n"
+        "<p>%s genutzt / %s verfügbar</p>\n"
+        '<div class="inode-info"><b>Root-Partition:</b> %s · '
+        "<b>Dateisystem:</b> %s · <b>Status:</b> %s</div>\n"
+        "</div>"
+        % (
+            escape(disk.get("sd_model") or "—"),
+            escape(disk.get("sd_type") or "—"),
+            disk.get("size_gb") or "—",
+            escape(disk.get("sd_date") or "—"),
+            disk_bar,
+            disk.get("used_gb") or "—",
+            disk.get("free_gb") or "—",
+            disk.get("inode_total") or "—",
+            inode_bar,
+            disk.get("inode_used") or "—",
+            (disk.get("inode_total") or 0) - (disk.get("inode_used") or 0) or "—",
+            escape(disk.get("source") or "—"),
+            escape(disk.get("fstype") or "—"),
+            escape(disk.get("mount_mode") or "—"),
+        )
+    )
+
+
 def _card_system(machine):
     system = machine.get("system", {})
     rows = [
@@ -293,6 +374,8 @@ def render(
         sections.append(_card_network(machine or {}))
     if tab == "performance":
         sections.append(_card_performance(machine or {}))
+    if tab == "storage":
+        sections.append(_card_storage(machine or {}))
 
     if not sections:
         sections.append(

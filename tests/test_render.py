@@ -117,9 +117,57 @@ def test_render_tab_performance_shows_card():
     assert "⚡ Leistung" in html
 
 
-def test_render_tab_storage_placeholder():
-    html = render(data=DATA, results={}, tier="system", tab="storage")
-    assert "machine.py" in html
+MACHINE_STORAGE = {
+    "ram": {
+        "total_mb": 905,
+        "used_mb": 520,
+        "available_mb": 384,
+        "percent": 57.5,
+        "status": "ok",
+    },
+    "swap": {
+        "total_mb": 904,
+        "used_mb": 394,
+        "available_mb": 510,
+        "percent": 43.5,
+        "device": "/dev/zram0",
+        "type": "zram",
+        "state": "aktiv",
+        "status": "ok",
+    },
+    "disk": {
+        "size_gb": 58.0,
+        "used_gb": 27.2,
+        "free_gb": 28.3,
+        "percent": 50,
+        "status": "ok",
+        "source": "/dev/mmcblk0p2",
+        "fstype": "ext4",
+        "mount_mode": "rw",
+        "inode_total": 3828864,
+        "inode_used": 263389,
+        "inode_percent": 7,
+        "inode_status": "ok",
+        "sd_model": "SN64G",
+        "sd_type": "SD",
+        "sd_date": "05/2026",
+    },
+}
+
+
+def test_render_storage_card():
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="storage",
+        machine=MACHINE_STORAGE,
+    )
+    assert "🧠 RAM" in html
+    assert "💾 SD-Karte" in html
+    assert "57.5" in html
+    assert "SN64G" in html
+    assert "zram" in html
 
 
 MACHINE = {
