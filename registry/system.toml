@@ -20,9 +20,9 @@ dienstlich = { title = "🏢 Dienstlich",          order = 1, tier = "gateway" }
 privat     = { title = "🏠 Privat",              order = 2, tier = "gateway" }
 
 netzwerk   = { title = "🌐 Netzwerk",            order = 1, tier = "system" }
-timer      = { title = "⏱ Timer",                order = 2, tier = "system" }
+timer      = { title = "⏱️ Timer",               order = 2, tier = "system" }
 hardware   = { title = "🔧 Hardware",            order = 3, tier = "system" }
-dienste    = { title = "⚙ Dienste",              order = 4, tier = "system" }
+dienste    = { title = "⚙️ Dienste",             order = 4, tier = "system" }
 
 # ── Schwellen ────────────────────────────────────────────────────────
 # Jedes Maß hat ein Urteil. Die Grenzen gelten global, nicht pro Dienst.

@@ -396,7 +396,7 @@ repo     = "https://github.com/Lorc77/OtterPi-DeCalendar"
 
 [services.otterpi-ofb-admin]
 name     = "OtterPi-OFB Hopfgarten"
-icon     = "⛪"
+icon     = "⛪️"
 subtitle = "Ortsfamilienbuch · Hopfgarten/Thüringen"
 group    = "privat"
 kind     = "app"

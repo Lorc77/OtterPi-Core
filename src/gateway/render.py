@@ -243,7 +243,7 @@ def _card_performance(machine):
     freq_text = " · ".join(freq_parts) or "—"
 
     return (
-        '<div class="card"><h2>⚡ Leistung</h2>\n'
+        '<div class="card"><h2>⚡️ Leistung</h2>\n'
         "<p><b>CPU-Temperatur:</b></p>\n"
         '<div class="usage-line">'
         '<div class="bar">'
@@ -652,7 +652,7 @@ def _card_services_head(machine, results):
         )
 
     return (
-        '<div class="card"><h2>⚙ Dienste</h2>\n'
+        '<div class="card"><h2>⚙️ Dienste</h2>\n'
         '<div class="service-summary">\n'
         '<div class="service-stats">\n%s\n</div>\n'
         '<div class="service-totals">\n'
