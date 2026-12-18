@@ -271,19 +271,40 @@ footer {
 
 .service-summary {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 2fr 1fr;
     gap: 20px;
 }
 
-.service-states {
+.service-stats {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 20px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
 }
 
-.service-failed {
+.service-totals {
     display: grid;
-    gap: 6px;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.service-stat {
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #d1d5db;
+}
+
+.stat-value.green { color: #22c55e; }
+.stat-value.yellow { color: #eab308; }
+.stat-value.red { color: #ef4444; }
+.stat-value.grey { color: #6b7280; }
+
+.stat-label {
+    font-size: .8rem;
+    color: #9ca3af;
 }
 
 .service-failed-list {

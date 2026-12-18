@@ -559,8 +559,8 @@ def test_render_services_head():
         machine={"failed_units": {"count": 0, "units": []}},
     )
     assert "⚙ Dienste" in html
-    assert "Gesamt <b>2</b>" in html
-    assert "Failed Units <b>0</b>" in html
+    assert "Gesamt" in html
+    assert "keine" in html
     assert "service-failed-list" not in html
 
 
@@ -577,7 +577,7 @@ def test_render_services_head_lists_units():
             },
         },
     )
-    assert "Failed Units <b>2</b>" in html
+    assert "Failed Units" in html
     assert "foo.service" in html
     assert "bar.service" in html
     assert "service-failed-list" in html

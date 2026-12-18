@@ -624,10 +624,18 @@ def _card_services_head(machine, results):
 
     failed = machine.get("failed_units", {})
     failed_count = failed.get("count")
-    failed_text = "unbekannt" if failed_count is None else str(failed_count)
+    if failed_count is None:
+        failed_text = "unbekannt"
+    elif failed_count == 0:
+        failed_text = "keine"
+    else:
+        failed_text = str(failed_count)
 
     states = "\n".join(
-        "<span>%s %s <b>%d</b></span>" % (lamp(state, small=True), label, counts[state])
+        '<div class="service-stat">'
+        '<div class="stat-value %s">%d</div>'
+        '<div class="stat-label">%s</div>'
+        "</div>" % (state, counts[state], label)
         for state, label in (
             ("green", "grün"),
             ("yellow", "gelb"),
@@ -646,10 +654,16 @@ def _card_services_head(machine, results):
     return (
         '<div class="card"><h2>⚙ Dienste</h2>\n'
         '<div class="service-summary">\n'
-        '<div class="service-states">\n%s\n</div>\n'
-        '<div class="service-failed">\n'
-        "<span>Gesamt <b>%d</b></span>\n"
-        "<span>Failed Units <b>%s</b></span>\n"
+        '<div class="service-stats">\n%s\n</div>\n'
+        '<div class="service-totals">\n'
+        '<div class="service-stat">'
+        '<div class="stat-value">%d</div>'
+        '<div class="stat-label">Gesamt</div>'
+        "</div>\n"
+        '<div class="service-stat">'
+        '<div class="stat-value">%s</div>'
+        '<div class="stat-label">Failed Units</div>'
+        "</div>\n"
         "</div>\n</div>\n"
         "%s\n</div>" % (states, len(results), escape(failed_text), list_html)
     )
