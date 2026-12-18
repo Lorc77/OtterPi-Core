@@ -151,6 +151,7 @@ h1 { text-align: center; margin-top: 0; font-size: 2.5rem; }
     height: 10px;
     border-radius: 50%;
     margin-left: auto;
+    margin-right: 6px;
     flex: none;
     vertical-align: middle;
     box-shadow: 0 0 0 1px rgba(255,255,255,.12);

@@ -335,3 +335,25 @@ def test_disk(tmp_path, monkeypatch):
     assert disk["sd_model"] == "SD32G"
     assert disk["sd_type"] == "SD"
     assert disk["sd_date"] == "01/2024"
+
+
+def test_frequency(tmp_path, monkeypatch):
+    cpufreq = tmp_path / "devices/system/cpu/cpu0/cpufreq"
+    cpufreq.mkdir(parents=True)
+    (cpufreq / "scaling_cur_freq").write_text("1500000\n", encoding="utf-8")
+    (cpufreq / "cpuinfo_max_freq").write_text("1800000\n", encoding="utf-8")
+    (cpufreq / "scaling_governor").write_text("ondemand\n", encoding="utf-8")
+    monkeypatch.setattr(machine, "SYS", tmp_path)
+    result = machine.collect(THRESHOLDS)
+    assert result["frequency"]["current_mhz"] == 1500
+    assert result["frequency"]["max_ghz"] == 1.8
+    assert result["frequency"]["governor"] == "ondemand"
+
+
+def test_processes(tmp_path, monkeypatch):
+    for pid in ("1", "42", "1234"):
+        (tmp_path / pid).mkdir()
+    (tmp_path / "self").mkdir()
+    monkeypatch.setattr(machine, "PROC", tmp_path)
+    result = machine.collect(THRESHOLDS)
+    assert result["processes"]["count"] == 3

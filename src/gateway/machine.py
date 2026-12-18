@@ -497,6 +497,37 @@ def _disk(thresholds):
     }
 
 
+def _frequency():
+    base = SYS / "devices/system/cpu/cpu0/cpufreq"
+    current = _read(base / "scaling_cur_freq")
+    maximum = _read(base / "cpuinfo_max_freq")
+    governor = _read(base / "scaling_governor") or None
+    try:
+        current_mhz = int(current) // 1000 if current else None
+    except ValueError:
+        current_mhz = None
+    try:
+        max_ghz = round(int(maximum) / 1000000, 1) if maximum else None
+    except ValueError:
+        max_ghz = None
+    return {
+        "current_mhz": current_mhz,
+        "max_ghz": max_ghz,
+        "governor": governor,
+    }
+
+
+def _processes():
+    count = 0
+    try:
+        for entry in PROC.iterdir():
+            if entry.name.isdigit():
+                count += 1
+    except OSError:
+        return {"count": None}
+    return {"count": count}
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
@@ -510,6 +541,8 @@ def collect(thresholds, state=None):
         "network": _network(),
         "fan": _fan(),
         "disk": _disk(thresholds),
+        "frequency": _frequency(),
+        "processes": _processes(),
     }
 
 
