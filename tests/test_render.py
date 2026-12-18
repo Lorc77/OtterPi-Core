@@ -444,6 +444,11 @@ MACHINE_OVERVIEW = {
     "load": {"1": 0.72, "5": 0.22, "15": 0.12, "status": "ok"},
     "ram": {"percent": 57.5, "status": "ok"},
     "swap": {"percent": 43.5, "status": "ok", "state": "aktiv"},
+    "cpu": {"percent": 1.5, "status": "ok"},
+    "time_sync": {"synced": True},
+    "failed_units": {"count": 0, "units": []},
+    "kernel_errors": {"count": 0, "last": None},
+    "mmc_errors": {"count": 0, "last": None},
 }
 
 
@@ -464,6 +469,11 @@ def test_render_overview_card():
     assert "1 / 1 aktiv" in html
     assert "Warnungen" in html
     assert "Fehler" in html
+    assert "CPU-Auslastung" in html
+    assert "MMC-Fehler" in html
+    assert "Failed Units" in html
+    assert "Kernel-Fehler" in html
+    assert "synchronisiert" in html
 
 
 def test_render_overview_critical():
@@ -480,3 +490,58 @@ def test_render_overview_critical():
     )
     assert "Kritisch" in html
     assert "lamp red" in html
+
+
+def test_render_overview_service_warn():
+    html = render(
+        data=DATA,
+        results={"app": {"state": "yellow"}},
+        tier="system",
+        tab="overview",
+        machine=MACHINE_OVERVIEW,
+    )
+    assert "Warnung" in html
+    assert "0 / 1 aktiv" in html
+
+
+def test_render_overview_hardware_missing():
+    machine = dict(MACHINE_OVERVIEW)
+    machine["hardware"] = {"available": False, "status": "unknown"}
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="overview",
+        machine=machine,
+    )
+    assert "Unterspannung" not in html
+    assert "Hardware" in html
+
+
+def test_render_overview_root_ro():
+    machine = dict(MACHINE_OVERVIEW)
+    machine["disk"] = dict(MACHINE_OVERVIEW["disk"])
+    machine["disk"]["mount_mode"] = "ro"
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="overview",
+        machine=machine,
+    )
+    assert "nicht beschreibbar (ro)" in html
+    assert "Kritisch" in html
+
+
+def test_render_overview_swap_inactive():
+    machine = dict(MACHINE_OVERVIEW)
+    machine["swap"] = dict(MACHINE_OVERVIEW["swap"])
+    machine["swap"]["state"] = "inaktiv"
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="overview",
+        machine=machine,
+    )
+    assert "Warnung" in html

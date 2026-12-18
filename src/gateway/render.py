@@ -390,6 +390,22 @@ def _load_text(load):
     return " / ".join("—" if value is None else str(value) for value in values)
 
 
+def _count_state(count, bad="critical"):
+    if count is None:
+        return "unknown"
+    return "ok" if count == 0 else bad
+
+
+def _count_text(entry, key):
+    count = entry.get("count")
+    if count is None:
+        return "unbekannt"
+    if count == 0:
+        return "0"
+    value = entry.get(key)
+    return value if value else str(count)
+
+
 def _card_overview(machine, results):
     hardware = machine.get("hardware", {})
     fan = machine.get("fan", {})
@@ -398,6 +414,11 @@ def _card_overview(machine, results):
     load = machine.get("load", {})
     ram = machine.get("ram", {})
     swap = machine.get("swap", {})
+    cpu = machine.get("cpu", {})
+    time_sync = machine.get("time_sync", {})
+    failed_units = machine.get("failed_units", {})
+    kernel_errors = machine.get("kernel_errors", {})
+    mmc_errors = machine.get("mmc_errors", {})
 
     counts = {"green": 0, "yellow": 0, "red": 0, "grey": 0}
     for res in results.values():
@@ -420,6 +441,18 @@ def _card_overview(machine, results):
     swap_state = swap.get("status", "unknown")
     if swap.get("state") != "aktiv":
         swap_state = "warn"
+
+    synced = time_sync.get("synced")
+    if synced is None:
+        time_state, time_text = "unknown", "unbekannt"
+    elif synced:
+        time_state, time_text = "ok", "synchronisiert"
+    else:
+        time_state, time_text = "warn", "nicht synchronisiert"
+
+    failed_state = _count_state(failed_units.get("count"))
+    kernel_state = _count_state(kernel_errors.get("count"), bad="warn")
+    mmc_state = _count_state(mmc_errors.get("count"))
 
     integrity = [
         (
@@ -464,6 +497,12 @@ def _card_overview(machine, results):
             "integrity-subline",
         ),
         (
+            "MMC-Fehler",
+            mmc_state,
+            _count_text(mmc_errors, "last"),
+            "integrity-line",
+        ),
+        (
             "Root-Dateisystem",
             root_state,
             mount_text,
@@ -475,6 +514,19 @@ def _card_overview(machine, results):
             "%d / %d aktiv" % (counts["green"], len(results)),
             "integrity-line",
         ),
+        (
+            "Failed Units",
+            failed_state,
+            _count_text(failed_units, "units"),
+            "integrity-line",
+        ),
+        (
+            "Kernel-Fehler",
+            kernel_state,
+            _count_text(kernel_errors, "last"),
+            "integrity-line",
+        ),
+        ("Zeit", time_state, time_text, "integrity-line"),
     ]
 
     resources = [
@@ -482,6 +534,12 @@ def _card_overview(machine, results):
             "CPU-Temperatur",
             temp.get("status", "unknown"),
             _value_text(temp.get("value"), "°C"),
+            "integrity-line",
+        ),
+        (
+            "CPU-Auslastung",
+            cpu.get("status", "unknown"),
+            _value_text(cpu.get("percent"), "%"),
             "integrity-line",
         ),
         (
