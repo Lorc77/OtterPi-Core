@@ -670,8 +670,16 @@ def _backups_uncached():
     result = {}
     for name, (path, pattern) in BACKUPS.items():
         rc, out = _run(
-            ["find", path, "-maxdepth", "1", "-name", pattern,
-             "-printf", "%T@ %s %f\n"],
+            [
+                "find",
+                path,
+                "-maxdepth",
+                "1",
+                "-name",
+                pattern,
+                "-printf",
+                "%T@ %s %f\n",
+            ],
             timeout=5,
         )
         if rc != 0 or not out.strip():
