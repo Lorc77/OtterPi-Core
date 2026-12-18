@@ -422,7 +422,7 @@ def _card_overview(machine, results):
             "Hardware",
             hardware.get("status", "unknown"),
             _status_text(hardware.get("status")),
-            False,
+            "integrity-line",
         ),
     ]
     if hardware.get("available"):
@@ -431,25 +431,25 @@ def _card_overview(machine, results):
                 "Unterspannung",
                 hardware.get("undervoltage", "unknown"),
                 _flag_text(hardware.get("undervoltage")),
-                True,
+                "integrity-subline",
             ),
             (
                 "Frequenzbegrenzung",
                 hardware.get("freq_limit", "unknown"),
                 _flag_text(hardware.get("freq_limit")),
-                True,
+                "integrity-subline",
             ),
             (
                 "Drosselung",
                 hardware.get("throttle", "unknown"),
                 _flag_text(hardware.get("throttle")),
-                True,
+                "integrity-subline",
             ),
             (
                 "Temperatur-Limit",
                 hardware.get("temp_limit", "unknown"),
                 _flag_text(hardware.get("temp_limit")),
-                True,
+                "integrity-subline",
             ),
         ]
     integrity += [
@@ -457,14 +457,19 @@ def _card_overview(machine, results):
             "Lüfter",
             fan.get("status", "unknown"),
             _status_text(fan.get("status")),
-            True,
+            "integrity-subline",
         ),
-        ("Root-Dateisystem", root_state, mount or "—", False),
+        (
+            "Root-Dateisystem",
+            root_state,
+            mount or "—",
+            "integrity-line integrity-gap",
+        ),
         (
             "Dienste",
             services_state,
             "%d / %d aktiv" % (counts["green"], len(results)),
-            False,
+            "integrity-line",
         ),
     ]
 
@@ -473,33 +478,43 @@ def _card_overview(machine, results):
             "CPU-Temperatur",
             temp.get("status", "unknown"),
             _value_text(temp.get("value"), "°C"),
-            False,
+            "integrity-line",
         ),
-        ("CPU-Last", load.get("status", "unknown"), _load_text(load), False),
+        (
+            "CPU-Last",
+            load.get("status", "unknown"),
+            _load_text(load),
+            "integrity-line",
+        ),
         (
             "Lüfter",
             fan.get("status", "unknown"),
             _value_text(fan.get("rpm"), "RPM"),
-            False,
+            "integrity-line",
         ),
         (
             "RAM",
             ram.get("status", "unknown"),
             _value_text(ram.get("percent"), "%"),
-            False,
+            "integrity-line",
         ),
-        ("zram-Swap", swap_state, _value_text(swap.get("percent"), "%"), False),
+        (
+            "zram-Swap",
+            swap_state,
+            _value_text(swap.get("percent"), "%"),
+            "integrity-line",
+        ),
         (
             "SD-Karte",
             disk.get("status", "unknown"),
             _value_text(disk.get("percent"), "%"),
-            False,
+            "integrity-line",
         ),
         (
             "Inodes",
             disk.get("inode_status", "unknown"),
             _value_text(disk.get("inode_percent"), "%"),
-            False,
+            "integrity-line",
         ),
     ]
 
@@ -516,19 +531,15 @@ def _card_overview(machine, results):
     def rows(items):
         return "\n".join(
             '<p class="%s"><span>%s %s</span><span>%s</span></p>'
-            % (
-                "integrity-subline" if sub else "integrity-line",
-                lamp(_lamp_class(state), small=True),
-                escape(label),
-                escape(text),
-            )
-            for label, state, text, sub in items
+            % (cls, lamp(_lamp_class(state), small=True), escape(label), escape(text))
+            for label, state, text, cls in items
         )
 
-    foot = "\n".join(
-        '<p class="integrity-line integrity-foot"><span>%s</span><span>%s</span></p>'
-        % (escape(label), value)
-        for label, value in (("Warnungen", warnings), ("Fehler", errors))
+    foot = (
+        '<p class="integrity-line integrity-foot integrity-foot-first">'
+        "<span>Warnungen</span><span>%d</span></p>\n"
+        '<p class="integrity-line integrity-foot">'
+        "<span>Fehler</span><span>%d</span></p>" % (warnings, errors)
     )
 
     return (
