@@ -19,6 +19,10 @@ SYS = Path("/sys")
 OS_RELEASE = Path("/etc/os-release")
 RUNTIME = Path("/run/otterpi")
 
+JOURNAL_TTL = 900  # 15 min
+BACKUP_TTL = 43200  # 12 h
+CERT_TTL = 86400  # 24 h
+
 
 def _read(path, default=""):
     try:
@@ -47,6 +51,16 @@ def _status(value, warn, crit):
     if value >= warn:
         return "warn"
     return "ok"
+
+
+def _cached(state, key, ttl, fn):
+    now = time.monotonic()
+    entry = state.get(key)
+    if entry and now - entry[0] < ttl:
+        return entry[1]
+    value = fn()
+    state[key] = (now, value)
+    return value
 
 
 def _temperature(thresholds):
@@ -614,6 +628,29 @@ def _netdev(state):
     return {"rx_mb": None, "tx_mb": None, "rx_rate": None, "tx_rate": None}
 
 
+def _journal_uncached():
+    rc, out = _run(["journalctl", "--disk-usage"])
+    if rc != 0:
+        return {"size_mb": None}
+    for token in out.split():
+        if token and token[-1] in "KMG":
+            try:
+                value = float(token[:-1])
+            except ValueError:
+                continue
+            unit = token[-1]
+            if unit == "G":
+                value *= 1024
+            elif unit == "K":
+                value /= 1024
+            return {"size_mb": round(value, 1)}
+    return {"size_mb": None}
+
+
+def _journal(state):
+    return _cached(state, "journal", JOURNAL_TTL, _journal_uncached)
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
@@ -631,6 +668,7 @@ def collect(thresholds, state=None):
         "processes": _processes(),
         "diskio": _diskio(state),
         "netdev": _netdev(state),
+        "journal": _journal(state),
     }
 
 

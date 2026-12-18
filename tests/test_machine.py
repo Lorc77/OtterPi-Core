@@ -370,16 +370,16 @@ def test_diskio(tmp_path, monkeypatch):
     times = iter([1000.0, 1002.0])
     monkeypatch.setattr(machine.time, "monotonic", lambda: next(times))
     state = {}
-    machine.collect(THRESHOLDS, state)
+    machine._diskio(state)
     stat.write_text(
         "   8       0 sda 1 2 3 4 5 6 7 8 9 10 11\n"
         " 179       0 mmcblk0 100 0 4096 0 50 0 8192 0 0 0 0\n",
         encoding="utf-8",
     )
-    result = machine.collect(THRESHOLDS, state)
-    assert result["diskio"]["read_mb"] == 2.0
-    assert result["diskio"]["read_rate"] == 0.5
-    assert result["diskio"]["write_rate"] == 1.0
+    result = machine._diskio(state)
+    assert result["read_mb"] == 2.0
+    assert result["read_rate"] == 0.5
+    assert result["write_rate"] == 1.0
 
 
 def test_netdev(tmp_path, monkeypatch):
@@ -397,7 +397,7 @@ def test_netdev(tmp_path, monkeypatch):
     times = iter([1000.0, 1002.0])
     monkeypatch.setattr(machine.time, "monotonic", lambda: next(times))
     state = {}
-    machine.collect(THRESHOLDS, state)
+    machine._netdev(state)
     dev.write_text(
         "Inter-|   Receive                                                |  Transmit\n"
         " face |bytes    packets errs drop fifo frame compressed multicast"
@@ -406,7 +406,35 @@ def test_netdev(tmp_path, monkeypatch):
         "  eth0: 4194304 200 0 0 0 0 0 0 2097152 100 0 0 0 0 0 0\n",
         encoding="utf-8",
     )
-    result = machine.collect(THRESHOLDS, state)
-    assert result["netdev"]["rx_mb"] == 4.0
-    assert result["netdev"]["rx_rate"] == 1024.0
-    assert result["netdev"]["tx_rate"] == 512.0
+    result = machine._netdev(state)
+    assert result["rx_mb"] == 4.0
+    assert result["rx_rate"] == 1024.0
+    assert result["tx_rate"] == 512.0
+
+
+def test_journal(monkeypatch):
+    monkeypatch.setattr(
+        machine,
+        "_run",
+        lambda cmd, timeout=5: (
+            0,
+            "Archived and active journals take up 12.3M in the file system.\n",
+        ),
+    )
+    state = {}
+    result = machine._journal(state)
+    assert result["size_mb"] == 12.3
+
+
+def test_journal_cache(monkeypatch):
+    calls = []
+
+    def fake_run(cmd, timeout=5):
+        calls.append(cmd)
+        return 0, "Archived and active journals take up 12.3M in the file system.\n"
+
+    monkeypatch.setattr(machine, "_run", fake_run)
+    state = {}
+    machine._journal(state)
+    machine._journal(state)
+    assert len(calls) == 1
