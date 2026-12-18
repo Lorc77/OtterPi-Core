@@ -601,6 +601,14 @@ def _time_sync():
     return {"synced": out.strip().endswith("yes")}
 
 
+def _failed_units():
+    rc, out = _run(["systemctl", "--failed", "--no-legend", "--no-pager"])
+    if rc != 0:
+        return {"count": None, "units": []}
+    units = [line.split()[0] for line in out.splitlines() if line.strip()]
+    return {"count": len(units), "units": units}
+
+
 def _diskio(state):
     raw = _read(PROC / "diskstats")
     if not raw:
@@ -876,6 +884,7 @@ def collect(thresholds, state=None, units=None):
         "frequency": _frequency(state),
         "processes": _processes(),
         "time_sync": _time_sync(),
+        "failed_units": _failed_units(),
         "diskio": _diskio(state),
         "netdev": _netdev(state),
         "journal": _journal(state),

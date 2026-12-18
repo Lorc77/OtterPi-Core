@@ -584,3 +584,21 @@ def test_time_sync(monkeypatch):
 def test_time_sync_missing(monkeypatch):
     monkeypatch.setattr(machine, "_run", lambda cmd, timeout=5: (127, ""))
     assert machine._time_sync()["synced"] is None
+
+
+def test_failed_units(monkeypatch):
+    monkeypatch.setattr(
+        machine,
+        "_run",
+        lambda cmd, timeout=5: (0, "foo.service loaded failed failed\n"),
+    )
+    result = machine._failed_units()
+    assert result["count"] == 1
+    assert result["units"] == ["foo.service"]
+
+
+def test_failed_units_none(monkeypatch):
+    monkeypatch.setattr(machine, "_run", lambda cmd, timeout=5: (0, ""))
+    result = machine._failed_units()
+    assert result["count"] == 0
+    assert result["units"] == []
