@@ -360,20 +360,32 @@ def test_processes(tmp_path, monkeypatch):
 
 
 def test_diskio(tmp_path, monkeypatch):
-    (tmp_path / "diskstats").write_text(
+    stat = tmp_path / "diskstats"
+    stat.write_text(
         "   8       0 sda 1 2 3 4 5 6 7 8 9 10 11\n"
         " 179       0 mmcblk0 100 0 2048 0 50 0 4096 0 0 0 0\n",
         encoding="utf-8",
     )
     monkeypatch.setattr(machine, "PROC", tmp_path)
-    result = machine.collect(THRESHOLDS)
-    assert result["diskio"]["read_mb"] == 1.0
-    assert result["diskio"]["write_mb"] == 2.0
+    times = iter([1000.0, 1002.0])
+    monkeypatch.setattr(machine.time, "monotonic", lambda: next(times))
+    state = {}
+    machine.collect(THRESHOLDS, state)
+    stat.write_text(
+        "   8       0 sda 1 2 3 4 5 6 7 8 9 10 11\n"
+        " 179       0 mmcblk0 100 0 4096 0 50 0 8192 0 0 0 0\n",
+        encoding="utf-8",
+    )
+    result = machine.collect(THRESHOLDS, state)
+    assert result["diskio"]["read_mb"] == 2.0
+    assert result["diskio"]["read_rate"] == 0.5
+    assert result["diskio"]["write_rate"] == 1.0
 
 
 def test_netdev(tmp_path, monkeypatch):
     (tmp_path / "net").mkdir()
-    (tmp_path / "net/dev").write_text(
+    dev = tmp_path / "net/dev"
+    dev.write_text(
         "Inter-|   Receive                                                |  Transmit\n"
         " face |bytes    packets errs drop fifo frame compressed multicast"
         "|bytes    packets errs drop fifo colls carrier compressed\n"
@@ -382,6 +394,19 @@ def test_netdev(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     monkeypatch.setattr(machine, "PROC", tmp_path)
-    result = machine.collect(THRESHOLDS)
-    assert result["netdev"]["rx_mb"] == 2.0
-    assert result["netdev"]["tx_mb"] == 1.0
+    times = iter([1000.0, 1002.0])
+    monkeypatch.setattr(machine.time, "monotonic", lambda: next(times))
+    state = {}
+    machine.collect(THRESHOLDS, state)
+    dev.write_text(
+        "Inter-|   Receive                                                |  Transmit\n"
+        " face |bytes    packets errs drop fifo frame compressed multicast"
+        "|bytes    packets errs drop fifo colls carrier compressed\n"
+        "    lo: 1000 10 0 0 0 0 0 0 1000 10 0 0 0 0 0 0\n"
+        "  eth0: 4194304 200 0 0 0 0 0 0 2097152 100 0 0 0 0 0 0\n",
+        encoding="utf-8",
+    )
+    result = machine.collect(THRESHOLDS, state)
+    assert result["netdev"]["rx_mb"] == 4.0
+    assert result["netdev"]["rx_rate"] == 1024.0
+    assert result["netdev"]["tx_rate"] == 512.0

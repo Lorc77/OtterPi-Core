@@ -10,6 +10,7 @@ Aufruf:
 import os
 import socket
 import subprocess
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -528,26 +529,57 @@ def _processes():
     return {"count": count}
 
 
-def _diskio():
+def _diskio(state):
     raw = _read(PROC / "diskstats")
     if not raw:
-        return {"read_mb": None, "write_mb": None}
+        return {
+            "read_mb": None,
+            "write_mb": None,
+            "read_rate": None,
+            "write_rate": None,
+        }
     for line in raw.splitlines():
         parts = line.split()
         if len(parts) >= 14 and parts[2].startswith("mmcblk") and "p" not in parts[2]:
             try:
-                read_mb = round(int(parts[5]) * 512 / 1048576, 1)
-                write_mb = round(int(parts[9]) * 512 / 1048576, 1)
+                read_sectors = int(parts[5])
+                write_sectors = int(parts[9])
             except ValueError:
-                return {"read_mb": None, "write_mb": None}
-            return {"read_mb": read_mb, "write_mb": write_mb}
-    return {"read_mb": None, "write_mb": None}
+                return {
+                    "read_mb": None,
+                    "write_mb": None,
+                    "read_rate": None,
+                    "write_rate": None,
+                }
+            now = time.monotonic()
+            previous = state.get("diskio")
+            state["diskio"] = (read_sectors, write_sectors, now)
+            read_mb = round(read_sectors * 512 / 1048576, 1)
+            write_mb = round(write_sectors * 512 / 1048576, 1)
+            read_rate = write_rate = None
+            if previous is not None:
+                prev_read, prev_write, prev_time = previous
+                elapsed = now - prev_time
+                if elapsed > 0:
+                    read_rate = round(
+                        (read_sectors - prev_read) * 512 / elapsed / 1048576, 2
+                    )
+                    write_rate = round(
+                        (write_sectors - prev_write) * 512 / elapsed / 1048576, 2
+                    )
+            return {
+                "read_mb": read_mb,
+                "write_mb": write_mb,
+                "read_rate": read_rate,
+                "write_rate": write_rate,
+            }
+    return {"read_mb": None, "write_mb": None, "read_rate": None, "write_rate": None}
 
 
-def _netdev():
+def _netdev(state):
     raw = _read(PROC / "net/dev")
     if not raw:
-        return {"rx_mb": None, "tx_mb": None}
+        return {"rx_mb": None, "tx_mb": None, "rx_rate": None, "tx_rate": None}
     for line in raw.splitlines()[2:]:
         if ":" not in line:
             continue
@@ -557,12 +589,29 @@ def _netdev():
         parts = rest.split()
         if len(parts) >= 9:
             try:
-                rx_mb = round(int(parts[0]) / 1048576, 1)
-                tx_mb = round(int(parts[8]) / 1048576, 1)
+                rx_bytes = int(parts[0])
+                tx_bytes = int(parts[8])
             except ValueError:
-                return {"rx_mb": None, "tx_mb": None}
-            return {"rx_mb": rx_mb, "tx_mb": tx_mb}
-    return {"rx_mb": None, "tx_mb": None}
+                return {"rx_mb": None, "tx_mb": None, "rx_rate": None, "tx_rate": None}
+            now = time.monotonic()
+            previous = state.get("netdev")
+            state["netdev"] = (rx_bytes, tx_bytes, now)
+            rx_mb = round(rx_bytes / 1048576, 1)
+            tx_mb = round(tx_bytes / 1048576, 1)
+            rx_rate = tx_rate = None
+            if previous is not None:
+                prev_rx, prev_tx, prev_time = previous
+                elapsed = now - prev_time
+                if elapsed > 0:
+                    rx_rate = round((rx_bytes - prev_rx) / elapsed / 1024, 1)
+                    tx_rate = round((tx_bytes - prev_tx) / elapsed / 1024, 1)
+            return {
+                "rx_mb": rx_mb,
+                "tx_mb": tx_mb,
+                "rx_rate": rx_rate,
+                "tx_rate": tx_rate,
+            }
+    return {"rx_mb": None, "tx_mb": None, "rx_rate": None, "tx_rate": None}
 
 
 def collect(thresholds, state=None):
@@ -580,8 +629,8 @@ def collect(thresholds, state=None):
         "disk": _disk(thresholds),
         "frequency": _frequency(),
         "processes": _processes(),
-        "diskio": _diskio(),
-        "netdev": _netdev(),
+        "diskio": _diskio(state),
+        "netdev": _netdev(state),
     }
 
 
