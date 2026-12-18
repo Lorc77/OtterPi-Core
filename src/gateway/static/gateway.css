@@ -277,8 +277,8 @@ footer {
 
 .service-stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
 }
 
 .service-totals {
@@ -295,6 +295,10 @@ footer {
     font-size: 1.5rem;
     font-weight: 600;
     color: #d1d5db;
+}
+
+.stat-text {
+    font-size: 1.1rem;
 }
 
 .stat-value.green { color: #22c55e; }
