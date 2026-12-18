@@ -319,13 +319,18 @@ def _card_fan(machine):
     rpm_bar = min(rpm * 100 // 5000, 100)
 
     points = []
+    if curve:
+        points.append(
+            '<span class="fan-curve-point fan-curve-point-temp" '
+            'style="left:0%%">&lt;%s °C</span>'
+            '<span class="fan-curve-point fan-curve-point-pwm" '
+            'style="left:0%%">0 %%</span>' % curve[0].get("temp")
+        )
     for index, point in enumerate(curve):
         pos = point.get("pwm", 0)
         cls = " curve-current" if point.get("pwm") == pwm else ""
-        if index == 0:
-            label = "<%s °C" % point.get("temp")
-        elif index == len(curve) - 1:
-            label = ">%s °C" % point.get("temp")
+        if index == len(curve) - 1:
+            label = "&gt;%s °C" % point.get("temp")
         else:
             label = "%s °C" % point.get("temp")
         points.append(
@@ -365,8 +370,8 @@ def _card_fan(machine):
         '<div class="fan-curve-bar">\n%s\n'
         '<div class="fan-curve-marker" style="left:%s%%"></div>\n'
         "</div>\n%s\n</div>\n"
-        '<p class="small"><b>Regelung:</b> Hysterese %s °C · '
-        "<b>Intervall:</b> %s s</p>\n"
+        '<p class="small" style="margin-top:16px;"><b>Regelung:</b> '
+        "Hysterese %s °C · <b>Intervall:</b> %s s</p>\n"
         "</div>"
         % (
             _fill_class(fan.get("status", "unknown")),
