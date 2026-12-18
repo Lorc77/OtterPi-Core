@@ -93,7 +93,12 @@ class State:
 
         with self.lock:
             thresholds = (self.data or {}).get("thresholds", {})
-        machine = collect_machine(thresholds, self.machine_state)
+            units = [
+                svc["unit"]
+                for svc in (self.data or {}).get("services", {}).values()
+                if svc.get("unit")
+            ]
+        machine = collect_machine(thresholds, self.machine_state, units)
 
         with self.lock:
             self.machine = machine

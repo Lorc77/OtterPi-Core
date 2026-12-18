@@ -706,9 +706,61 @@ def _backups(state):
     return _cached(state, "backups", BACKUP_TTL, _backups_uncached)
 
 
-def collect(thresholds, state=None):
-    state = state if state is not None else {}
+def _memory_values(entry):
+    def to_mb(value):
+        try:
+            return round(int(value) / 1048576, 1)
+        except (TypeError, ValueError):
+            return None
+
     return {
+        "current_mb": to_mb(entry.get("MemoryCurrent")),
+        "peak_mb": to_mb(entry.get("MemoryPeak")),
+        "swap_mb": to_mb(entry.get("MemorySwapCurrent")),
+    }
+
+
+def service_memory(units):
+    if not units:
+        return {}
+    rc, out = _run(
+        [
+            "systemctl",
+            "show",
+            "-p",
+            "Id",
+            "-p",
+            "MemoryCurrent",
+            "-p",
+            "MemoryPeak",
+            "-p",
+            "MemorySwapCurrent",
+        ]
+        + list(units),
+        timeout=10,
+    )
+    if rc != 0:
+        return {}
+    result = {}
+    current = {}
+    for line in out.splitlines():
+        if "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        if key == "Id":
+            if current.get("Id"):
+                result[current["Id"]] = _memory_values(current)
+            current = {"Id": value}
+        else:
+            current[key] = value
+    if current.get("Id"):
+        result[current["Id"]] = _memory_values(current)
+    return result
+
+
+def collect(thresholds, state=None, units=None):
+    state = state if state is not None else {}
+    result = {
         "temperature": _temperature(thresholds),
         "load": _load(thresholds),
         "cpu": _cpu(thresholds, state),
@@ -726,6 +778,9 @@ def collect(thresholds, state=None):
         "journal": _journal(state),
         "backups": _backups(state),
     }
+    if units:
+        result["service_memory"] = service_memory(units)
+    return result
 
 
 if __name__ == "__main__":

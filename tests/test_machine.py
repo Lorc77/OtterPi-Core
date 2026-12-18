@@ -467,3 +467,25 @@ def test_backups_cache(monkeypatch):
     machine._backups(state)
     machine._backups(state)
     assert len(calls) == 3
+
+
+def test_service_memory(monkeypatch):
+    def fake_run(cmd, timeout=5):
+        return 0, (
+            "Id=nginx.service\n"
+            "MemoryCurrent=5242880\n"
+            "MemoryPeak=8388608\n"
+            "MemorySwapCurrent=0\n"
+            "Id=otterpi-blast.service\n"
+            "MemoryCurrent=18034688\n"
+            "MemoryPeak=75317248\n"
+            "MemorySwapCurrent=19763200\n"
+        )
+
+    monkeypatch.setattr(machine, "_run", fake_run)
+    result = machine.service_memory(["nginx.service", "otterpi-blast.service"])
+    assert result["nginx.service"]["current_mb"] == 5.0
+    assert result["nginx.service"]["peak_mb"] == 8.0
+    assert result["otterpi-blast.service"]["current_mb"] == 17.2
+    assert result["otterpi-blast.service"]["peak_mb"] == 71.8
+    assert result["otterpi-blast.service"]["swap_mb"] == 18.8
