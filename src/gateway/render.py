@@ -153,6 +153,7 @@ def _network_state(value):
 
 def _card_network(machine):
     network = machine.get("network", {})
+    netdev = machine.get("netdev", {})
     rows = [
         ("IPv4", network.get("ipv4")),
         ("Gateway", network.get("gateway")),
@@ -177,9 +178,26 @@ def _card_network(machine):
         )
         for label, value in interfaces
     )
+
+    traffic_parts = []
+    if netdev.get("rx_mb") is not None:
+        traffic_parts.append("%.1f MB empfangen" % netdev["rx_mb"])
+    if netdev.get("tx_mb") is not None:
+        traffic_parts.append("%.1f MB gesendet" % netdev["tx_mb"])
+    traffic_text = " / ".join(traffic_parts) or "—"
+
+    rate_parts = []
+    if netdev.get("rx_rate") is not None:
+        rate_parts.append("%.1f KB/s empfangen" % netdev["rx_rate"])
+    if netdev.get("tx_rate") is not None:
+        rate_parts.append("%.1f KB/s gesendet" % netdev["tx_rate"])
+    rate_text = " / ".join(rate_parts) or "—"
+
     return (
         '<div class="card"><h2>🌐 Netzwerk</h2>\n%s\n'
-        '<p style="margin-top:28px;"><b>Interfaces:</b></p>\n%s\n</div>' % (body, lines)
+        '<p style="margin-top:28px;"><b>Interfaces:</b></p>\n%s\n'
+        '<p class="small">Traffic seit Boot: %s · jetzt: %s</p>\n</div>'
+        % (body, lines, traffic_text, rate_text)
     )
 
 

@@ -216,6 +216,12 @@ MACHINE_NETWORK = {
         "eth0": "verbunden",
         "wlan0": "blockiert",
     },
+    "netdev": {
+        "rx_mb": 4.0,
+        "tx_mb": 2.0,
+        "rx_rate": 1024.0,
+        "tx_rate": 512.0,
+    },
 }
 
 
@@ -231,6 +237,9 @@ def test_render_network_card():
     assert "192.168.178.100" in html
     assert "lamp-small green" in html
     assert "lamp-small red" in html
+    assert "Traffic seit Boot" in html
+    assert "4.0 MB empfangen" in html
+    assert "1024.0 KB/s empfangen" in html
 
 
 MACHINE_PERFORMANCE = {
