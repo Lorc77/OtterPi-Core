@@ -570,3 +570,17 @@ def test_blocks():
     assert blocks[0]["MemoryCurrent"] == "1"
     assert blocks[1]["Id"] == "b.service"
     assert blocks[1]["MemoryCurrent"] == "2"
+
+
+def test_time_sync(monkeypatch):
+    monkeypatch.setattr(
+        machine,
+        "_run",
+        lambda cmd, timeout=5: (0, "NTPSynchronized=yes\n"),
+    )
+    assert machine._time_sync()["synced"] is True
+
+
+def test_time_sync_missing(monkeypatch):
+    monkeypatch.setattr(machine, "_run", lambda cmd, timeout=5: (127, ""))
+    assert machine._time_sync()["synced"] is None

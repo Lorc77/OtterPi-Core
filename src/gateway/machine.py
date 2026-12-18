@@ -594,6 +594,13 @@ def _processes():
     return {"count": count}
 
 
+def _time_sync():
+    rc, out = _run(["timedatectl", "show", "-p", "NTPSynchronized"])
+    if rc != 0:
+        return {"synced": None}
+    return {"synced": out.strip().endswith("yes")}
+
+
 def _diskio(state):
     raw = _read(PROC / "diskstats")
     if not raw:
@@ -868,6 +875,7 @@ def collect(thresholds, state=None, units=None):
         "disk": _disk(thresholds),
         "frequency": _frequency(state),
         "processes": _processes(),
+        "time_sync": _time_sync(),
         "diskio": _diskio(state),
         "netdev": _netdev(state),
         "journal": _journal(state),
