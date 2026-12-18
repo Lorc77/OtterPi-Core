@@ -373,7 +373,7 @@ def _status_text(state):
 
 def _flag_text(state):
     return {
-        "ok": "nein",
+        "ok": "OK",
         "warn": "früher",
         "critical": "jetzt",
     }.get(state, "unbekannt")
