@@ -36,8 +36,15 @@ Die Zeiten sind bewusst gestaffelt – kein Timer blockiert einen anderen.
 Eine Freigabe auf der FRITZ!Box, per CIFS eingebunden. 11 GB, davon
 rund 510 MB belegt.
 
-Die Backups liegen unter `/mnt/otterbox/OtterPi/backups_<dienst>/` und
-sind nach Datum benannt (`<dienst>_YYYY-MM-DD.sql`).
+Die Backups liegen unter `/mnt/otterbox/OtterPi/backups_<projekt>/` und
+sind nach Datum benannt (`<projekt>_YYYY-MM-DD.sql`). Die Verzeichnisse
+heißen nach dem Projekt, nicht nach dem Dienst:
+
+| Dienst | Verzeichnis |
+|---|---|
+| `backup-loggerpi` | `backups_loggerpi-otterpi` |
+| `backup-smarthome` | `backups_otterpi-smarthome` |
+| `backup-foodster` | `backups_otterpi-foodster` |
 
 ## Was gesichert wird
 

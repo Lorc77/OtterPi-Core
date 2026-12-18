@@ -24,9 +24,9 @@ BACKUP_TTL = 43200  # 12 h
 CERT_TTL = 86400  # 24 h
 
 BACKUPS = {
-    "LoggerPi": "/mnt/otterbox/OtterPi/backups_loggerpi",
-    "SmartHome": "/mnt/otterbox/OtterPi/backups_smarthome",
-    "Foodster": "/mnt/otterbox/OtterPi/backups_foodster",
+    "LoggerPi": "/mnt/otterbox/OtterPi/backups_loggerpi-otterpi",
+    "SmartHome": "/mnt/otterbox/OtterPi/backups_otterpi-smarthome",
+    "Foodster": "/mnt/otterbox/OtterPi/backups_otterpi-foodster",
 }
 
 

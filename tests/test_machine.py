@@ -442,7 +442,7 @@ def test_journal_cache(monkeypatch):
 
 def test_backups(monkeypatch):
     def fake_run(cmd, timeout=5):
-        if "backups_loggerpi" in cmd[1]:
+        if "backups_loggerpi-otterpi" in cmd[1]:
             return 0, "1700000000.0 loggerpi_2026-12-17.sql\n"
         return 127, ""
 
