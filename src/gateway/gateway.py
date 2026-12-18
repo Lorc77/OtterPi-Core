@@ -93,10 +93,11 @@ class State:
 
         with self.lock:
             thresholds = (self.data or {}).get("thresholds", {})
+            # Nur Units des eigenen Knotens - `results` enthaelt nur diese
             units = [
                 svc["unit"]
-                for svc in (self.data or {}).get("services", {}).values()
-                if svc.get("unit")
+                for name, svc in (self.data or {}).get("services", {}).items()
+                if svc.get("unit") and name in results
             ]
         machine = collect_machine(thresholds, self.machine_state, units)
 

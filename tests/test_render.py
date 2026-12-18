@@ -419,5 +419,5 @@ def test_render_job_shows_only_peak():
         "service_uptime": {"job.service": {"hours": None}},
     }
     html = render(data=data, results={}, tier="system", tab="services", machine=machine)
-    assert "Peak 9.3 MB" in html
+    assert "Peak 9.3 MB (Lauf)" in html
     assert "seit" not in html

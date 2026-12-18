@@ -889,7 +889,14 @@ if __name__ == "__main__":
 
     registry = Path(__file__).resolve().parent.parent.parent / "registry"
     data, _ = load_registry(registry)
+    units = [
+        svc["unit"] for svc in data.get("services", {}).values() if svc.get("unit")
+    ]
     state = {}
-    collect(data["thresholds"], state)
+    collect(data["thresholds"], state, units)
     time.sleep(1)
-    print(json.dumps(collect(data["thresholds"], state), indent=2, ensure_ascii=False))
+    print(
+        json.dumps(
+            collect(data["thresholds"], state, units), indent=2, ensure_ascii=False
+        )
+    )

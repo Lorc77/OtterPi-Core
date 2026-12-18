@@ -104,7 +104,8 @@ def card(name, svc, state, memory=None, uptime=None, show_buttons=True):
         if not is_job and memory.get("current_mb") is not None:
             meta_parts.append("%.1f MB" % memory["current_mb"])
         if memory.get("peak_mb") is not None:
-            meta_parts.append("Peak %.1f MB" % memory["peak_mb"])
+            label = "Peak %.1f MB (Lauf)" if is_job else "Peak %.1f MB"
+            meta_parts.append(label % memory["peak_mb"])
         if not is_job and memory.get("swap_mb"):
             meta_parts.append("Swap %.1f MB" % memory["swap_mb"])
     if not is_job and uptime and uptime.get("hours") is not None:
