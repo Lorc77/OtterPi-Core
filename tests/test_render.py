@@ -153,6 +153,13 @@ MACHINE_STORAGE = {
         "sd_date": "05/2026",
     },
     "mmc_errors": {"count": 0, "last": None},
+    "journal": {"size_mb": 12.3},
+    "diskio": {
+        "read_mb": 2.0,
+        "write_mb": 1.5,
+        "read_rate": 0.5,
+        "write_rate": 1.0,
+    },
 }
 
 
@@ -171,6 +178,10 @@ def test_render_storage_card():
     assert "SN64G" in html
     assert "zram" in html
     assert "MMC-Fehler" in html
+    assert "12.3 MB" in html
+    assert "2.0 MB gelesen" in html
+    assert "1.5 MB geschrieben" in html
+    assert "0.50 / 1.00 MB/s" in html
 
 
 MACHINE = {

@@ -295,6 +295,8 @@ def _card_storage(machine):
     swap = machine.get("swap", {})
     disk = machine.get("disk", {})
     mmc_errors = machine.get("mmc_errors", {})
+    journal = machine.get("journal", {})
+    diskio = machine.get("diskio", {})
 
     ram_bar = _usage_bar(ram.get("percent"), ram.get("status", "unknown"), (70, 85))
     swap_bar = _usage_bar(
@@ -307,6 +309,17 @@ def _card_storage(machine):
         (80, 90),
         small=True,
     )
+
+    io_parts = []
+    if diskio.get("read_mb") is not None:
+        io_parts.append("%.1f MB gelesen" % diskio["read_mb"])
+    if diskio.get("write_mb") is not None:
+        io_parts.append("%.1f MB geschrieben" % diskio["write_mb"])
+    if diskio.get("read_rate") is not None and diskio.get("write_rate") is not None:
+        io_parts.append(
+            "%.2f / %.2f MB/s" % (diskio["read_rate"], diskio["write_rate"])
+        )
+    io_text = " · ".join(io_parts) or "—"
 
     return (
         '<div class="card"><h2>🧠 RAM</h2>\n'
@@ -345,6 +358,8 @@ def _card_storage(machine):
         '<div class="inode-info"><b>Root-Partition:</b> %s · '
         "<b>Dateisystem:</b> %s · <b>Status:</b> %s</div>\n"
         '<div class="inode-info"><b>MMC-Fehler:</b> %s</div>\n'
+        '<div class="inode-info"><b>Journal:</b> %s · '
+        "<b>Disk-I/O:</b> %s</div>\n"
         "</div>"
         % (
             escape(disk.get("sd_model") or "—"),
@@ -362,6 +377,8 @@ def _card_storage(machine):
             escape(disk.get("fstype") or "—"),
             escape(disk.get("mount_mode") or "—"),
             _count_text(mmc_errors, "last"),
+            _value_text(journal.get("size_mb"), "MB"),
+            io_text,
         )
     )
 
