@@ -690,3 +690,38 @@ def test_render_backups_card_missing():
         machine={"backups": {"LoggerPi": {"file": None}}},
     )
     assert "keine Datei" in html
+
+
+MACHINE_FAN = {
+    "fan": {
+        "rpm": 1200,
+        "pwm": 40,
+        "curve": [
+            {"temp": 40, "pwm": 0},
+            {"temp": 45, "pwm": 20},
+            {"temp": 50, "pwm": 40},
+            {"temp": 55, "pwm": 60},
+            {"temp": 60, "pwm": 80},
+            {"temp": 65, "pwm": 100},
+        ],
+        "interval": 5,
+        "hysteresis": 3,
+        "status": "ok",
+    },
+    "temperature": {"value": 48.7, "status": "ok"},
+}
+
+
+def test_render_fan_card():
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="performance",
+        machine=MACHINE_FAN,
+    )
+    assert "❄️ Kühlung" in html
+    assert "1200 RPM" in html
+    assert "Hysterese 3 °C" in html
+    assert "Intervall:</b> 5 s" in html
+    assert "fan-curve-marker" in html

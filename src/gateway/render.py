@@ -309,6 +309,79 @@ def _card_performance(machine):
     )
 
 
+def _card_fan(machine):
+    fan = machine.get("fan", {})
+    temp = machine.get("temperature", {})
+    rpm = fan.get("rpm") or 0
+    pwm = fan.get("pwm") or 0
+    curve = fan.get("curve") or []
+
+    rpm_bar = min(rpm * 100 // 5000, 100)
+
+    points = []
+    for index, point in enumerate(curve):
+        pos = point.get("pwm", 0)
+        cls = " curve-current" if point.get("pwm") == pwm else ""
+        if index == 0:
+            label = "<%s °C" % point.get("temp")
+        elif index == len(curve) - 1:
+            label = ">%s °C" % point.get("temp")
+        else:
+            label = "%s °C" % point.get("temp")
+        points.append(
+            '<span class="fan-curve-point fan-curve-point-temp%s" '
+            'style="left:%s%%">%s</span>'
+            '<span class="fan-curve-point fan-curve-point-pwm%s" '
+            'style="left:%s%%">%s %%</span>'
+            % (cls, pos, label, cls, pos, point.get("pwm"))
+        )
+
+    markers = "".join(
+        '<div class="bar-marker" style="left:%s%%;"></div>' % point.get("pwm")
+        for point in curve[:-1]
+    )
+
+    current = (
+        '<div class="fan-curve-current" style="left:%s%%">'
+        '<span class="fan-curve-arrow">▲</span>'
+        '<span class="fan-curve-current-value">'
+        "%s °C<br>%s %% PWM<br>%s RPM"
+        "</span></div>" % (pwm, temp.get("value"), pwm, rpm)
+    )
+
+    return (
+        '<div class="card"><h2>❄️ Kühlung</h2>\n'
+        "<p><b>Lüfterdrehzahl:</b></p>\n"
+        '<div class="usage-line"><div class="bar">'
+        '<div class="bar-marker" style="left:50%%;"></div>'
+        '<div class="bar-marker" style="left:80%%;"></div>'
+        '<div class="fill fill-%s" style="width:%s%%"></div>'
+        "</div><span>%s RPM</span></div>\n"
+        '<p class="small" style="text-align:right; margin-top:-8px;">'
+        "5000 RPM max.</p>\n"
+        "<p><b>Lüfterkennlinie:</b></p>\n"
+        '<div class="fan-curve">\n'
+        '<div class="fan-curve-axis">\n%s\n</div>\n'
+        '<div class="fan-curve-bar">\n%s\n'
+        '<div class="fan-curve-marker" style="left:%s%%"></div>\n'
+        "</div>\n%s\n</div>\n"
+        '<p class="small"><b>Regelung:</b> Hysterese %s °C · '
+        "<b>Intervall:</b> %s s</p>\n"
+        "</div>"
+        % (
+            _fill_class(fan.get("status", "unknown")),
+            rpm_bar,
+            rpm,
+            "\n".join(points),
+            markers,
+            pwm,
+            current,
+            fan.get("hysteresis"),
+            fan.get("interval"),
+        )
+    )
+
+
 def _usage_bar(percent, status, markers, small=False):
     marker_html = "".join(
         '<div class="bar-marker" style="left:%s%%;"></div>' % m for m in markers
@@ -825,6 +898,7 @@ def render(
         sections.append(_card_backups(machine or {}))
     if tab == "performance":
         sections.append(_card_performance(machine or {}))
+        sections.append(_card_fan(machine or {}))
     if tab == "storage":
         sections.append(_card_storage(machine or {}))
 

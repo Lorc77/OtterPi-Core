@@ -398,6 +398,76 @@ footer {
     opacity: .85;
 }
 
+.fan-curve {
+    margin-left: 20px;
+    margin-right: 20px;
+}
+
+.fan-curve-axis {
+    position: relative;
+    height: 38px;
+    font-size: .8rem;
+    color: #d1d5db;
+}
+
+.fan-curve-point {
+    position: absolute;
+    transform: translateX(-50%);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.fan-curve-point-temp { top: 0; }
+.fan-curve-point-pwm { top: 18px; }
+
+.fan-curve-point.curve-current {
+    color: #38bdf8;
+    font-weight: 700;
+}
+
+.fan-curve-bar {
+    position: relative;
+    height: 18px;
+    background: #374151;
+    border-radius: 10px;
+    overflow: visible;
+}
+
+.fan-curve-marker {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 3px;
+    background: #38bdf8;
+    transform: translateX(-50%);
+    z-index: 2;
+    box-shadow: 0 0 7px rgba(56,189,248,.85);
+}
+
+.fan-curve-current {
+    position: relative;
+    height: 52px;
+    font-size: .8rem;
+    color: #38bdf8;
+    font-weight: 700;
+}
+
+.fan-curve-arrow {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    line-height: 16px;
+}
+
+.fan-curve-current-value {
+    position: absolute;
+    top: 16px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    text-align: center;
+    line-height: 16px;
+}
+
 @media(max-width:700px) {
     body { padding: 15px; }
     .container { width: 100%; padding: 20px; border-radius: 18px; }
