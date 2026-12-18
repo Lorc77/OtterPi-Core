@@ -756,6 +756,31 @@ def _memory_values(entry):
     }
 
 
+def _blocks(out):
+    """Zerlegt `systemctl show` in Blöcke - eine Leerzeile trennt.
+
+    Die Reihenfolge der Properties hängt vom Aufruf ab: Bei
+    `-p Id -p MemoryCurrent` steht `Id` am Ende, bei
+    `-p Id -p ActiveEnterTimestamp` am Anfang. Die Leerzeile ist
+    die einzige verlässliche Grenze.
+    """
+    blocks = []
+    current = {}
+    for line in out.splitlines():
+        if not line.strip():
+            if current:
+                blocks.append(current)
+                current = {}
+            continue
+        if "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        current[key] = value
+    if current:
+        blocks.append(current)
+    return blocks
+
+
 def service_memory(units):
     if not units:
         return {}
@@ -778,19 +803,10 @@ def service_memory(units):
     if rc != 0:
         return {}
     result = {}
-    current = {}
-    for line in out.splitlines():
-        if "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        if key == "Id":
-            if current.get("Id"):
-                result[current["Id"]] = _memory_values(current)
-            current = {"Id": value}
-        else:
-            current[key] = value
-    if current.get("Id"):
-        result[current["Id"]] = _memory_values(current)
+    for block in _blocks(out):
+        unit = block.get("Id")
+        if unit:
+            result[unit] = _memory_values(block)
     return result
 
 
@@ -830,19 +846,10 @@ def service_uptime(units):
     if rc != 0:
         return {}
     result = {}
-    current = {}
-    for line in out.splitlines():
-        if "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        if key == "Id":
-            if current.get("Id"):
-                result[current["Id"]] = _uptime_value(current)
-            current = {"Id": value}
-        else:
-            current[key] = value
-    if current.get("Id"):
-        result[current["Id"]] = _uptime_value(current)
+    for block in _blocks(out):
+        unit = block.get("Id")
+        if unit:
+            result[unit] = _uptime_value(block)
     return result
 
 

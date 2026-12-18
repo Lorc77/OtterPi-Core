@@ -96,15 +96,18 @@ def card(name, svc, state, memory=None, uptime=None, show_buttons=True):
         if external:
             buttons += '<div class="card-external">%s</div>' % "".join(external)
 
+    # Jobs laufen als oneshot: kein Current, kein Swap, keine Laufzeit.
+    # Vom letzten Lauf bleibt nur der Peak.
+    is_job = svc.get("kind") == "job"
     meta_parts = []
     if memory:
-        if memory.get("current_mb") is not None:
+        if not is_job and memory.get("current_mb") is not None:
             meta_parts.append("%.1f MB" % memory["current_mb"])
         if memory.get("peak_mb") is not None:
             meta_parts.append("Peak %.1f MB" % memory["peak_mb"])
-        if memory.get("swap_mb"):
+        if not is_job and memory.get("swap_mb"):
             meta_parts.append("Swap %.1f MB" % memory["swap_mb"])
-    if uptime and uptime.get("hours") is not None:
+    if not is_job and uptime and uptime.get("hours") is not None:
         meta_parts.append(_uptime_text(uptime["hours"]))
 
     meta_html = ""

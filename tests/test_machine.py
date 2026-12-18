@@ -520,14 +520,15 @@ def test_backups_cache(monkeypatch):
 def test_service_memory(monkeypatch):
     def fake_run(cmd, timeout=5):
         return 0, (
-            "Id=nginx.service\n"
             "MemoryCurrent=5242880\n"
             "MemoryPeak=8388608\n"
             "MemorySwapCurrent=0\n"
-            "Id=otterpi-blast.service\n"
+            "Id=nginx.service\n"
+            "\n"
             "MemoryCurrent=18034688\n"
             "MemoryPeak=75317248\n"
             "MemorySwapCurrent=19763200\n"
+            "Id=otterpi-blast.service\n"
         )
 
     monkeypatch.setattr(machine, "_run", fake_run)
@@ -547,6 +548,7 @@ def test_service_uptime(tmp_path, monkeypatch):
             "Id=nginx.service\n"
             "ActiveEnterTimestamp=Thu 2026-12-17 03:30:00 CET\n"
             "ActiveEnterTimestampMonotonic=86400000000\n"
+            "\n"
             "Id=otterpi-blast.service\n"
             "ActiveEnterTimestamp=\n"
             "ActiveEnterTimestampMonotonic=0\n"
@@ -558,3 +560,13 @@ def test_service_uptime(tmp_path, monkeypatch):
     assert result["nginx.service"]["hours"] == 1.0
     assert result["nginx.service"]["since"] == "Thu 2026-12-17 03:30:00 CET"
     assert result["otterpi-blast.service"]["hours"] is None
+
+
+def test_blocks():
+    out = "MemoryCurrent=1\nId=a.service\n\nId=b.service\nMemoryCurrent=2\n"
+    blocks = machine._blocks(out)
+    assert len(blocks) == 2
+    assert blocks[0]["Id"] == "a.service"
+    assert blocks[0]["MemoryCurrent"] == "1"
+    assert blocks[1]["Id"] == "b.service"
+    assert blocks[1]["MemoryCurrent"] == "2"

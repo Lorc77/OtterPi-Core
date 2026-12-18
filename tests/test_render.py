@@ -397,3 +397,27 @@ def test_render_services_hides_buttons():
     html = render(data=data, results={}, tier="system", tab="services")
     assert "Test-Infra" in html
     assert "card-actions" not in html
+
+
+def test_render_job_shows_only_peak():
+    data = {
+        "groups": {"timer": {"title": "Timer", "order": 2, "tier": "system"}},
+        "services": {
+            "job": {
+                "name": "Test-Job",
+                "group": "timer",
+                "kind": "job",
+                "node": "otterpi",
+                "unit": "job.service",
+            },
+        },
+    }
+    machine = {
+        "service_memory": {
+            "job.service": {"current_mb": None, "peak_mb": 9.3, "swap_mb": None},
+        },
+        "service_uptime": {"job.service": {"hours": None}},
+    }
+    html = render(data=data, results={}, tier="system", tab="services", machine=machine)
+    assert "Peak 9.3 MB" in html
+    assert "seit" not in html
