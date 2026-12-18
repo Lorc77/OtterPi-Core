@@ -198,12 +198,12 @@ def _card_performance(machine):
     )
 
     freq_parts = []
-    if freq.get("current_mhz") is not None:
-        freq_parts.append("%s MHz jetzt" % freq["current_mhz"])
     if freq.get("avg_mhz") is not None:
         freq_parts.append("%s MHz Ø" % freq["avg_mhz"])
+    if freq.get("current_mhz") is not None:
+        freq_parts.append("jetzt: %s MHz" % freq["current_mhz"])
     if freq.get("min_mhz") is not None and freq.get("max_mhz") is not None:
-        freq_parts.append("(%s–%s MHz)" % (freq["min_mhz"], freq["max_mhz"]))
+        freq_parts.append("min–max: %s–%s MHz" % (freq["min_mhz"], freq["max_mhz"]))
     if freq.get("governor"):
         freq_parts.append(escape(freq["governor"]))
     freq_text = " · ".join(freq_parts) or "—"

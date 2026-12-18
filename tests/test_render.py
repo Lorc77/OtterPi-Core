@@ -242,8 +242,8 @@ def test_render_performance_card():
     )
     assert "⚡ Leistung" in html
     assert "48.7" in html
-    assert "1800 MHz jetzt" in html
     assert "795 MHz Ø" in html
-    assert "600–1800 MHz" in html
+    assert "jetzt: 1800 MHz" in html
+    assert "min–max: 600–1800 MHz" in html
     assert "ondemand" in html
     assert "224" in html
