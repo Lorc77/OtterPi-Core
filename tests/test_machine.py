@@ -443,13 +443,13 @@ def test_journal_cache(monkeypatch):
 def test_backups(monkeypatch):
     def fake_run(cmd, timeout=5):
         if "backups_loggerpi-otterpi" in cmd[1]:
-            return 0, "1700000000.0 loggerpi_2026-12-17.sql\n"
+            return 0, "1700000000.0 batches_2026-12-17.sql\n"
         return 127, ""
 
     monkeypatch.setattr(machine, "_run", fake_run)
     state = {}
     result = machine._backups(state)
-    assert result["LoggerPi"]["file"] == "loggerpi_2026-12-17.sql"
+    assert result["LoggerPi"]["file"] == "batches_2026-12-17.sql"
     assert result["LoggerPi"]["age_hours"] is not None
     assert result["SmartHome"]["file"] is None
 

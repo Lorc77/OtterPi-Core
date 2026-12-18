@@ -24,9 +24,18 @@ BACKUP_TTL = 43200  # 12 h
 CERT_TTL = 86400  # 24 h
 
 BACKUPS = {
-    "LoggerPi": "/mnt/otterbox/OtterPi/backups_loggerpi-otterpi",
-    "SmartHome": "/mnt/otterbox/OtterPi/backups_otterpi-smarthome",
-    "Foodster": "/mnt/otterbox/OtterPi/backups_otterpi-foodster",
+    "LoggerPi": (
+        "/mnt/otterbox/OtterPi/backups_loggerpi-otterpi",
+        "batches_*.sql",
+    ),
+    "SmartHome": (
+        "/mnt/otterbox/OtterPi/backups_otterpi-smarthome",
+        "smarthome_*.sql",
+    ),
+    "Foodster": (
+        "/mnt/otterbox/OtterPi/backups_otterpi-foodster",
+        "foodster_*.sql",
+    ),
 }
 
 
@@ -659,9 +668,9 @@ def _journal(state):
 
 def _backups_uncached():
     result = {}
-    for name, path in BACKUPS.items():
+    for name, (path, pattern) in BACKUPS.items():
         rc, out = _run(
-            ["find", path, "-maxdepth", "1", "-name", "*.sql", "-printf", "%T@ %f\n"],
+            ["find", path, "-maxdepth", "1", "-name", pattern, "-printf", "%T@ %f\n"],
             timeout=5,
         )
         if rc != 0 or not out.strip():
