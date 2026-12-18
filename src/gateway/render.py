@@ -599,7 +599,7 @@ def _card_overview(machine, results):
 
     return (
         '<div class="card"><h2><span>🛡 Systemstatus</span>'
-        '<span class="card-state">· %s %s</span>'
+        '<span class="card-state">%s&nbsp; %s</span>'
         '<span class="card-counts">Warnungen: %d · Fehler: %d</span></h2>\n'
         '<div class="integrity-grid">\n'
         '<div class="integrity-list">\n<p><b>Integrität</b></p>\n%s\n</div>\n'
