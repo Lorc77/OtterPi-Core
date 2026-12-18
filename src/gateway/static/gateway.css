@@ -269,6 +269,30 @@ footer {
     opacity: .85;
 }
 
+.service-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.service-states {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 20px;
+}
+
+.service-failed {
+    display: grid;
+    gap: 6px;
+}
+
+.service-failed-list {
+    margin: 12px 0 0 0;
+    padding-left: 18px;
+    font-size: .85rem;
+    color: #d1d5db;
+}
+
 .card p {
     margin: 0 0 12px 0;
     line-height: 1.5;

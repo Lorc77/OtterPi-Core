@@ -545,3 +545,39 @@ def test_render_overview_swap_inactive():
         machine=machine,
     )
     assert "Warnung" in html
+
+
+def test_render_services_head():
+    html = render(
+        data=DATA,
+        results={
+            "app": {"state": "green"},
+            "infra": {"state": "red"},
+        },
+        tier="system",
+        tab="services",
+        machine={"failed_units": {"count": 0, "units": []}},
+    )
+    assert "⚙ Dienste" in html
+    assert "Gesamt <b>2</b>" in html
+    assert "Failed Units <b>0</b>" in html
+    assert "service-failed-list" not in html
+
+
+def test_render_services_head_lists_units():
+    html = render(
+        data=DATA,
+        results={"app": {"state": "green"}},
+        tier="system",
+        tab="services",
+        machine={
+            "failed_units": {
+                "count": 2,
+                "units": ["foo.service", "bar.service"],
+            },
+        },
+    )
+    assert "Failed Units <b>2</b>" in html
+    assert "foo.service" in html
+    assert "bar.service" in html
+    assert "service-failed-list" in html

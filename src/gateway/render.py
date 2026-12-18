@@ -616,6 +616,45 @@ def _card_overview(machine, results):
     )
 
 
+def _card_services_head(machine, results):
+    counts = {"green": 0, "yellow": 0, "red": 0, "grey": 0}
+    for res in results.values():
+        state = res.get("state", "grey")
+        counts[state] = counts.get(state, 0) + 1
+
+    failed = machine.get("failed_units", {})
+    failed_count = failed.get("count")
+    failed_text = "unbekannt" if failed_count is None else str(failed_count)
+
+    states = "\n".join(
+        "<span>%s %s <b>%d</b></span>" % (lamp(state, small=True), label, counts[state])
+        for state, label in (
+            ("green", "grün"),
+            ("yellow", "gelb"),
+            ("red", "rot"),
+            ("grey", "grau"),
+        )
+    )
+
+    units = failed.get("units") or []
+    list_html = ""
+    if units:
+        list_html = '<ul class="service-failed-list">%s</ul>' % "".join(
+            "<li>%s</li>" % escape(unit) for unit in units
+        )
+
+    return (
+        '<div class="card"><h2>⚙ Dienste</h2>\n'
+        '<div class="service-summary">\n'
+        '<div class="service-states">\n%s\n</div>\n'
+        '<div class="service-failed">\n'
+        "<span>Gesamt <b>%d</b></span>\n"
+        "<span>Failed Units <b>%s</b></span>\n"
+        "</div>\n</div>\n"
+        "%s\n</div>" % (states, len(results), escape(failed_text), list_html)
+    )
+
+
 def _card_system(machine):
     system = machine.get("system", {})
     rows = [
@@ -678,6 +717,8 @@ def render(
         return (group.get("tier", "gateway") != "gateway", group.get("order", 99))
 
     sections = []
+    if tab == "services":
+        sections.append(_card_services_head(machine or {}, results))
     for gname in sorted(by_group, key=group_key):
         title = groups.get(gname, {}).get("title", gname)
         cards = "\n".join(
