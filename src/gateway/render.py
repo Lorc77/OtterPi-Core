@@ -570,7 +570,7 @@ def _card_overview(machine, results):
             "Dienste",
             services_state,
             "%d / %d aktiv" % (counts["green"], len(results)),
-            "integrity-line",
+            "integrity-line integrity-gap",
         ),
         (
             "Failed Units",
@@ -597,25 +597,20 @@ def _card_overview(machine, results):
             for label, state, text, cls in items
         )
 
-    foot = (
-        '<p class="integrity-line integrity-foot integrity-foot-first">'
-        "<span>Warnungen</span><span>%d</span></p>\n"
-        '<p class="integrity-line integrity-foot">'
-        "<span>Fehler</span><span>%d</span></p>" % (warnings, errors)
-    )
-
     return (
-        '<div class="card"><h2>🛡 Systemstatus - %s %s</h2>\n'
+        '<div class="card"><h2><span>🛡 Systemstatus - %s %s</span>'
+        '<span class="card-counts">Warnungen: %d · Fehler: %d</span></h2>\n'
         '<div class="integrity-grid">\n'
-        "<div>\n<p><b>Integrität</b></p>\n%s\n</div>\n"
-        '<div class="resource-list">\n<p><b>Betrieb</b></p>\n%s\n%s\n</div>\n'
+        '<div class="integrity-list">\n<p><b>Integrität</b></p>\n%s\n</div>\n'
+        '<div class="resource-list">\n<p><b>Betrieb</b></p>\n%s\n</div>\n'
         "</div>\n</div>"
         % (
             lamp(_lamp_class(global_state)),
             escape(global_text),
+            warnings,
+            errors,
             rows(integrity),
             rows(resources),
-            foot,
         )
     )
 

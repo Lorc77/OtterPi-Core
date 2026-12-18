@@ -90,6 +90,10 @@ h1 { text-align: center; margin-top: 0; font-size: 2.5rem; }
     margin: 0 0 16px 0;
 }
 
+.card .integrity-list .integrity-line {
+    margin-bottom: 10px;
+}
+
 .card .resource-list .integrity-line {
     margin-bottom: 8px;
 }
@@ -104,14 +108,6 @@ h1 { text-align: center; margin-top: 0; font-size: 2.5rem; }
 
 .card .integrity-gap {
     margin-top: 24px;
-}
-
-.card .resource-list .integrity-foot {
-    margin: 0 0 2px 0;
-}
-
-.card .resource-list .integrity-foot-first {
-    margin-top: 16px;
 }
 
 .card-actions {
@@ -254,8 +250,19 @@ footer {
 }
 
 .card h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
     margin-top: 0;
     font-size: 1.2rem;
+}
+
+.card-counts {
+    margin-left: auto;
+    font-size: .8rem;
+    font-weight: 400;
+    color: #9ca3af;
+    opacity: .85;
 }
 
 .card p {
