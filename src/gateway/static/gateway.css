@@ -106,11 +106,11 @@ h1 { text-align: center; margin-top: 0; font-size: 2.5rem; }
     margin-top: 24px;
 }
 
-.card .integrity-foot {
+.card .resource-list .integrity-foot {
     margin: 0 0 2px 0;
 }
 
-.card .integrity-foot-first {
+.card .resource-list .integrity-foot-first {
     margin-top: 16px;
 }
 
