@@ -247,3 +247,75 @@ def test_render_performance_card():
     assert "min–max: 600–1800 MHz" in html
     assert "ondemand" in html
     assert "224" in html
+
+
+def test_render_card_memory():
+    data = {
+        "groups": {"dienstlich": {"title": "D", "order": 1, "tier": "gateway"}},
+        "services": {
+            "app": {
+                "name": "Test-App",
+                "group": "dienstlich",
+                "kind": "app",
+                "node": "otterpi",
+                "unit": "test.service",
+            },
+        },
+    }
+    machine = {
+        "service_memory": {
+            "test.service": {
+                "current_mb": 17.2,
+                "peak_mb": 71.8,
+                "swap_mb": 18.8,
+            },
+        },
+    }
+    html = render(data=data, results={}, machine=machine)
+    assert "17.2 MB" in html
+    assert "Peak 71.8 MB" in html
+    assert "Swap 18.8 MB" in html
+
+
+def test_render_card_uptime():
+    data = {
+        "groups": {"dienstlich": {"title": "D", "order": 1, "tier": "gateway"}},
+        "services": {
+            "app": {
+                "name": "Test-App",
+                "group": "dienstlich",
+                "kind": "app",
+                "node": "otterpi",
+                "unit": "test.service",
+            },
+        },
+    }
+    machine = {
+        "service_uptime": {
+            "test.service": {"since": "gestern", "hours": 12.5},
+        },
+    }
+    html = render(data=data, results={}, machine=machine)
+    assert "seit 12.5 h" in html
+
+
+def test_render_card_uptime_days():
+    data = {
+        "groups": {"dienstlich": {"title": "D", "order": 1, "tier": "gateway"}},
+        "services": {
+            "app": {
+                "name": "Test-App",
+                "group": "dienstlich",
+                "kind": "app",
+                "node": "otterpi",
+                "unit": "test.service",
+            },
+        },
+    }
+    machine = {
+        "service_uptime": {
+            "test.service": {"since": "vorgestern", "hours": 45.4},
+        },
+    }
+    html = render(data=data, results={}, machine=machine)
+    assert "seit 1 T 21 h" in html

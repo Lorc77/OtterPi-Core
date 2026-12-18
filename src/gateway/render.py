@@ -58,7 +58,14 @@ def lamp(state, small=False):
     )
 
 
-def card(name, svc, state):
+def _uptime_text(hours):
+    if hours >= 24:
+        days, rest = divmod(int(round(hours)), 24)
+        return "seit %d T %d h" % (days, rest)
+    return "seit %.1f h" % hours
+
+
+def card(name, svc, state, memory=None, uptime=None):
     classes = "card"
     if svc.get("planned"):
         classes += " card-planned"
@@ -87,10 +94,30 @@ def card(name, svc, state):
     if external:
         buttons += '<div class="card-external">%s</div>' % "".join(external)
 
+    memory_html = ""
+    if memory:
+        parts = []
+        if memory.get("current_mb") is not None:
+            parts.append("%.1f MB" % memory["current_mb"])
+        if memory.get("peak_mb") is not None:
+            parts.append("Peak %.1f MB" % memory["peak_mb"])
+        if memory.get("swap_mb"):
+            parts.append("Swap %.1f MB" % memory["swap_mb"])
+        if parts:
+            memory_html = '<div class="card-memory">%s</div>' % " · ".join(parts)
+
+    uptime_html = ""
+    if uptime and uptime.get("hours") is not None:
+        uptime_html = '<div class="card-uptime">%s</div>' % _uptime_text(
+            uptime["hours"]
+        )
+
     return (
         '<div class="%s">'
         '<div class="card-header">%s %s%s</div>'
         '<div class="card-subtitle">%s</div>'
+        "%s"
+        "%s"
         '<div class="card-actions">%s</div>'
         "</div>"
     ) % (
@@ -99,6 +126,8 @@ def card(name, svc, state):
         escape(svc.get("name", name)),
         lamp(state, small=True),
         escape(svc.get("subtitle", "")),
+        memory_html,
+        uptime_html,
         buttons,
     )
 
@@ -384,7 +413,13 @@ def render(
     for gname in sorted(by_group, key=lambda g: groups.get(g, {}).get("order", 99)):
         title = groups.get(gname, {}).get("title", gname)
         cards = "\n".join(
-            card(name, svc, results.get(name, {}).get("state", "grey"))
+            card(
+                name,
+                svc,
+                results.get(name, {}).get("state", "grey"),
+                (machine or {}).get("service_memory", {}).get(svc.get("unit")),
+                (machine or {}).get("service_uptime", {}).get(svc.get("unit")),
+            )
             for name, svc in by_group[gname]
         )
         sections.append(
