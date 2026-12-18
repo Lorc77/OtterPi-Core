@@ -47,9 +47,11 @@ PAGE = """<!DOCTYPE html>
 """
 
 
-def lamp(state):
+def lamp(state, small=False):
     state = state if state in LAMP_TITLE else "grey"
-    return '<span class="lamp %s" title="%s"></span>' % (
+    cls = "lamp-small" if small else "lamp"
+    return '<span class="%s %s" title="%s"></span>' % (
+        cls,
         state,
         escape(LAMP_TITLE[state]),
     )
@@ -94,7 +96,7 @@ def card(name, svc, state):
         classes,
         escape(svc.get("icon", "")),
         escape(svc.get("name", name)),
-        lamp(state),
+        lamp(state, small=True),
         escape(svc.get("subtitle", "")),
         buttons,
     )

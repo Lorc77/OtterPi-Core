@@ -47,7 +47,7 @@ def test_render_shows_gateway_tier():
 
 def test_render_lamp_state():
     html = render(data=DATA, results={"app": {"state": "yellow"}})
-    assert "lamp yellow" in html
+    assert "lamp-small yellow" in html
 
 
 def test_render_footer_version():
@@ -86,7 +86,7 @@ def test_render_extern_node_is_grey():
         },
     }
     html = render(data=data, results={})
-    assert "lamp grey" in html
+    assert "lamp-small grey" in html
 
 
 def test_render_system_tier():
