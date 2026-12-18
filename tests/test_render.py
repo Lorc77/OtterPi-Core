@@ -339,8 +339,7 @@ def test_render_gateway_hides_values():
         "service_uptime": {"test.service": {"hours": 12.5}},
     }
     html = render(data=data, results={}, machine=machine)
-    assert "card-memory" not in html
-    assert "card-uptime" not in html
+    assert "card-meta" not in html
 
 
 def test_render_services_shows_all_groups():
@@ -377,3 +376,24 @@ def test_render_services_shows_all_groups():
     assert "Test-Infra" in html
     assert "17.2 MB" in html
     assert "5.0 MB" in html
+
+
+def test_render_services_hides_buttons():
+    data = {
+        "groups": {"dienste": {"title": "Dienste", "order": 4, "tier": "system"}},
+        "services": {
+            "infra": {
+                "name": "Test-Infra",
+                "group": "dienste",
+                "kind": "platform",
+                "node": "otterpi",
+                "unit": "infra.service",
+                "buttons": [
+                    {"label": "Admin", "url": "https://x/admin", "style": "admin"},
+                ],
+            },
+        },
+    }
+    html = render(data=data, results={}, tier="system", tab="services")
+    assert "Test-Infra" in html
+    assert "card-actions" not in html

@@ -69,11 +69,10 @@ h1 { text-align: center; margin-top: 0; font-size: 2.5rem; }
     line-height: 1.4;
 }
 
-.card-memory,
-.card-uptime {
-    font-size: .7rem;
-    color: #6b7280;
-    opacity: .8;
+.card-meta {
+    font-size: .75rem;
+    color: #b8c7d1;
+    opacity: .9;
     line-height: 1.3;
 }
 

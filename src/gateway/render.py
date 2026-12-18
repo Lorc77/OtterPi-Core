@@ -65,52 +65,55 @@ def _uptime_text(hours):
     return "seit %.1f h" % hours
 
 
-def card(name, svc, state, memory=None, uptime=None):
+def card(name, svc, state, memory=None, uptime=None, show_buttons=True):
     classes = "card"
     if svc.get("planned"):
         classes += " card-planned"
 
-    normal = []
-    external = []
-    for b in svc.get("buttons", []):
-        style = b.get("style", "")
-        if style == "external":
-            external.append(
-                '<a class="btn-external" href="%s" target="_blank" '
-                'rel="noopener">%s</a>'
-                % (escape(b.get("url", "")), escape(b.get("label", "")))
-            )
-        else:
-            normal.append(
-                '<a class="%s" href="%s" target="_blank" rel="noopener">%s</a>'
-                % (
-                    "btn btn-admin" if style == "admin" else "btn",
-                    escape(b.get("url", "")),
-                    escape(b.get("label", "")),
+    buttons = ""
+    if show_buttons:
+        normal = []
+        external = []
+        for b in svc.get("buttons", []):
+            style = b.get("style", "")
+            if style == "external":
+                external.append(
+                    '<a class="btn-external" href="%s" target="_blank" '
+                    'rel="noopener">%s</a>'
+                    % (escape(b.get("url", "")), escape(b.get("label", "")))
                 )
-            )
+            else:
+                normal.append(
+                    '<a class="%s" href="%s" target="_blank" rel="noopener">%s</a>'
+                    % (
+                        "btn btn-admin" if style == "admin" else "btn",
+                        escape(b.get("url", "")),
+                        escape(b.get("label", "")),
+                    )
+                )
 
-    buttons = "".join(normal)
-    if external:
-        buttons += '<div class="card-external">%s</div>' % "".join(external)
+        buttons = "".join(normal)
+        if external:
+            buttons += '<div class="card-external">%s</div>' % "".join(external)
 
-    memory_html = ""
+    meta_parts = []
     if memory:
-        parts = []
         if memory.get("current_mb") is not None:
-            parts.append("%.1f MB" % memory["current_mb"])
+            meta_parts.append("%.1f MB" % memory["current_mb"])
         if memory.get("peak_mb") is not None:
-            parts.append("Peak %.1f MB" % memory["peak_mb"])
+            meta_parts.append("Peak %.1f MB" % memory["peak_mb"])
         if memory.get("swap_mb"):
-            parts.append("Swap %.1f MB" % memory["swap_mb"])
-        if parts:
-            memory_html = '<div class="card-memory">%s</div>' % " · ".join(parts)
-
-    uptime_html = ""
+            meta_parts.append("Swap %.1f MB" % memory["swap_mb"])
     if uptime and uptime.get("hours") is not None:
-        uptime_html = '<div class="card-uptime">%s</div>' % _uptime_text(
-            uptime["hours"]
-        )
+        meta_parts.append(_uptime_text(uptime["hours"]))
+
+    meta_html = ""
+    if meta_parts:
+        meta_html = '<div class="card-meta">%s</div>' % " · ".join(meta_parts)
+
+    actions_html = ""
+    if buttons:
+        actions_html = '<div class="card-actions">%s</div>' % buttons
 
     return (
         '<div class="%s">'
@@ -118,7 +121,6 @@ def card(name, svc, state, memory=None, uptime=None):
         '<div class="card-subtitle">%s</div>'
         "%s"
         "%s"
-        '<div class="card-actions">%s</div>'
         "</div>"
     ) % (
         classes,
@@ -126,9 +128,8 @@ def card(name, svc, state, memory=None, uptime=None):
         escape(svc.get("name", name)),
         lamp(state, small=True),
         escape(svc.get("subtitle", "")),
-        memory_html,
-        uptime_html,
-        buttons,
+        meta_html,
+        actions_html,
     )
 
 
@@ -429,6 +430,7 @@ def render(
                 results.get(name, {}).get("state", "grey"),
                 memory_by_unit.get(svc.get("unit")),
                 uptime_by_unit.get(svc.get("unit")),
+                show_buttons=not show_values,
             )
             for name, svc in by_group[gname]
         )
