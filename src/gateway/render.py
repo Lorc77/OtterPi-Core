@@ -625,11 +625,11 @@ def _card_services_head(machine, results):
     failed = machine.get("failed_units", {})
     failed_count = failed.get("count")
     if failed_count is None:
-        failed_text, failed_class = "unbekannt", "stat-value stat-text"
+        failed_text = "unbekannt"
     elif failed_count == 0:
-        failed_text, failed_class = "keine", "stat-value stat-text"
+        failed_text = "keine"
     else:
-        failed_text, failed_class = str(failed_count), "stat-value"
+        failed_text = str(failed_count)
 
     states = "\n".join(
         '<div class="service-stat">'
@@ -661,12 +661,11 @@ def _card_services_head(machine, results):
         '<div class="stat-label">Gesamt</div>'
         "</div>\n"
         '<div class="service-stat">'
-        '<div class="%s">%s</div>'
+        '<div class="stat-value">%s</div>'
         '<div class="stat-label">Failed Units</div>'
         "</div>\n"
         "</div>\n</div>\n"
-        "%s\n</div>"
-        % (states, len(results), failed_class, escape(failed_text), list_html)
+        "%s\n</div>" % (states, len(results), escape(failed_text), list_html)
     )
 
 
