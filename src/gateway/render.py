@@ -9,6 +9,7 @@ Aufruf:
     python3 render.py > x.html   # in eine Datei
 """
 
+import os
 import sys
 from html import escape
 from pathlib import Path
@@ -148,6 +149,82 @@ def _card_network(machine):
     )
 
 
+def _fill_class(status):
+    return status if status in ("ok", "warn", "critical") else "unknown"
+
+
+def _card_performance(machine):
+    temp = machine.get("temperature", {})
+    load = machine.get("load", {})
+    cpu = machine.get("cpu", {})
+    freq = machine.get("frequency", {})
+    procs = machine.get("processes", {})
+
+    temp_value = temp.get("value")
+    temp_percent = min(temp_value or 0, 100)
+
+    load_rows = []
+    for label, key in (("1 min Ø", "1"), ("5 min Ø", "5"), ("15 min Ø", "15")):
+        value = load.get(key)
+        percent = min((value or 0) / (os.cpu_count() or 1) * 100, 100)
+        load_rows.append(
+            '<div class="load-line"><span>%s</span>'
+            '<div class="load-bar">'
+            '<div class="bar-marker" style="left:50%%;"></div>'
+            '<div class="bar-marker" style="left:87.5%%;"></div>'
+            '<div class="load-fill fill-%s" style="width:%s%%"></div>'
+            "</div><span>%s</span></div>"
+            % (
+                label,
+                _fill_class(load.get("status", "unknown")),
+                round(percent, 1),
+                value if value is not None else "—",
+            )
+        )
+
+    cpu_percent = cpu.get("percent")
+    cpu_row = (
+        '<div class="usage-line">'
+        '<div class="bar">'
+        '<div class="bar-marker" style="left:80%%;"></div>'
+        '<div class="bar-marker" style="left:95%%;"></div>'
+        '<div class="fill fill-%s" style="width:%s%%"></div>'
+        "</div><span>%s</span></div>"
+        % (
+            _fill_class(cpu.get("status", "unknown")),
+            cpu_percent or 0,
+            ("%.1f %%" % cpu_percent) if cpu_percent is not None else "—",
+        )
+    )
+
+    return (
+        '<div class="card"><h2>⚡ Leistung</h2>\n'
+        "<p><b>CPU-Temperatur:</b></p>\n"
+        '<div class="usage-line">'
+        '<div class="bar">'
+        '<div class="bar-marker" style="left:65%%;"></div>'
+        '<div class="bar-marker" style="left:80%%;"></div>'
+        '<div class="fill fill-%s" style="width:%s%%"></div>'
+        "</div><span>%s °C</span></div>\n"
+        "<p><b>CPU-Auslastung:</b></p>\n%s\n"
+        "<p><b>CPU-Last:</b></p>\n%s\n"
+        "<p><b>CPU-Frequenz:</b><br>%s MHz aktuell / %s GHz max · %s</p>\n"
+        "<p><b>Prozesse:</b><br>%s gesamt</p>\n"
+        "</div>"
+        % (
+            _fill_class(temp.get("status", "unknown")),
+            temp_percent,
+            temp_value if temp_value is not None else "—",
+            cpu_row,
+            "\n".join(load_rows),
+            freq.get("current_mhz") or "—",
+            freq.get("max_ghz") or "—",
+            escape(freq.get("governor") or "—"),
+            procs.get("count") or "—",
+        )
+    )
+
+
 def _card_system(machine):
     system = machine.get("system", {})
     rows = [
@@ -214,6 +291,8 @@ def render(
     if tab == "overview":
         sections.append(_card_system(machine or {}))
         sections.append(_card_network(machine or {}))
+    if tab == "performance":
+        sections.append(_card_performance(machine or {}))
 
     if not sections:
         sections.append(
