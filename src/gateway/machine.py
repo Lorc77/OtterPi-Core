@@ -528,6 +528,43 @@ def _processes():
     return {"count": count}
 
 
+def _diskio():
+    raw = _read(PROC / "diskstats")
+    if not raw:
+        return {"read_mb": None, "write_mb": None}
+    for line in raw.splitlines():
+        parts = line.split()
+        if len(parts) >= 14 and parts[2].startswith("mmcblk") and "p" not in parts[2]:
+            try:
+                read_mb = round(int(parts[5]) * 512 / 1048576, 1)
+                write_mb = round(int(parts[9]) * 512 / 1048576, 1)
+            except ValueError:
+                return {"read_mb": None, "write_mb": None}
+            return {"read_mb": read_mb, "write_mb": write_mb}
+    return {"read_mb": None, "write_mb": None}
+
+
+def _netdev():
+    raw = _read(PROC / "net/dev")
+    if not raw:
+        return {"rx_mb": None, "tx_mb": None}
+    for line in raw.splitlines()[2:]:
+        if ":" not in line:
+            continue
+        name, _, rest = line.partition(":")
+        if name.strip() != "eth0":
+            continue
+        parts = rest.split()
+        if len(parts) >= 9:
+            try:
+                rx_mb = round(int(parts[0]) / 1048576, 1)
+                tx_mb = round(int(parts[8]) / 1048576, 1)
+            except ValueError:
+                return {"rx_mb": None, "tx_mb": None}
+            return {"rx_mb": rx_mb, "tx_mb": tx_mb}
+    return {"rx_mb": None, "tx_mb": None}
+
+
 def collect(thresholds, state=None):
     state = state if state is not None else {}
     return {
@@ -543,6 +580,8 @@ def collect(thresholds, state=None):
         "disk": _disk(thresholds),
         "frequency": _frequency(),
         "processes": _processes(),
+        "diskio": _diskio(),
+        "netdev": _netdev(),
     }
 
 
