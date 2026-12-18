@@ -165,6 +165,7 @@ def test_render_storage_card():
     )
     assert "🧠 RAM" in html
     assert "💾 SD-Karte" in html
+    assert "1 GB RAM" in html
     assert "57.5" in html
     assert "SN64G" in html
     assert "zram" in html

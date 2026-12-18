@@ -276,7 +276,7 @@ def _card_storage(machine):
         "<b>Typ:</b> %s · <b>Status:</b> %s</div>\n"
         "</div>"
         % (
-            ram.get("total_mb", 0) // 1024,
+            round((ram.get("total_mb") or 0) / 1024),
             ram.get("total_mb") or "—",
             ram_bar,
             ram.get("used_mb") or "—",
