@@ -929,7 +929,10 @@ def _card_history(history):
 
 
 def _card_logs(services):
-    options = "".join(
+    options = (
+        '<option value="__system__">System (alle)</option>'
+        '<option value="__kernel__">Kernel</option>'
+    ) + "".join(
         '<option value="%s">%s</option>'
         % (escape(svc.get("unit")), escape(svc.get("name", name)))
         for name, svc in sorted(

@@ -133,6 +133,11 @@ def checker(state, interval):
         time.sleep(interval)
 
 
+SPECIAL = {
+    "__system__": "System (alle)",
+    "__kernel__": "Kernel",
+}
+
 SINCE = {
     "1h": "1 hour ago",
     "6h": "6 hours ago",
@@ -208,7 +213,7 @@ class Handler(BaseHTTPRequestHandler):
             for svc in (data or {}).get("services", {}).values()
             if svc.get("unit")
         }
-        if unit not in units:
+        if unit not in units and unit not in SPECIAL:
             self.send_error(400, "Unbekannte Unit")
             return
 
@@ -217,23 +222,29 @@ class Handler(BaseHTTPRequestHandler):
         if priority not in ("err", "warning", "info"):
             priority = "err"
 
+        cmd = ["journalctl"]
+        if unit == "__kernel__":
+            cmd.append("-k")
+        elif unit != "__system__":
+            cmd.extend(["-u", unit])
+        cmd.extend(
+            [
+                "-p",
+                priority,
+                "--since",
+                SINCE[since],
+                "--no-pager",
+                "-o",
+                "short-iso",
+                "-n",
+                "200",
+            ]
+        )
+
         lines = 0
         try:
             result = subprocess.run(
-                [
-                    "journalctl",
-                    "-u",
-                    unit,
-                    "-p",
-                    priority,
-                    "--since",
-                    SINCE[since],
-                    "--no-pager",
-                    "-o",
-                    "short-iso",
-                    "-n",
-                    "200",
-                ],
+                cmd,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
                 timeout=5,
