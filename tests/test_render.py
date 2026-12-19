@@ -855,3 +855,30 @@ def test_render_history_empty():
         history=[],
     )
     assert "Keine Zustandswechsel" in html
+
+
+def test_render_findings_log_link():
+    data = {
+        "groups": {"dienstlich": {"title": "D", "order": 1, "tier": "gateway"}},
+        "services": {
+            "app": {
+                "name": "Test-App",
+                "group": "dienstlich",
+                "kind": "app",
+                "node": "otterpi",
+                "unit": "test.service",
+            },
+        },
+    }
+    html = render(
+        data=data,
+        results={
+            "app": {
+                "state": "red",
+                "checks": {"unit": {"ok": False, "state": "inactive"}},
+            },
+        },
+        tier="system",
+        tab="diagnostics",
+    )
+    assert "/system/diagnostics/log?unit=test.service" in html

@@ -571,6 +571,28 @@ footer {
     color: #bfdbfe;
 }
 
+.btn-log {
+    margin-left: auto;
+    font-size: .75rem;
+    color: #9ca3af;
+    text-decoration: none;
+}
+
+.btn-log:hover {
+    color: #bfdbfe;
+}
+
+.log-output {
+    background: rgba(0,0,0,.35);
+    padding: 15px;
+    border-radius: 10px;
+    font-size: .8rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 70vh;
+    overflow: auto;
+}
+
 @media(max-width:700px) {
     body { padding: 15px; }
     .container { width: 100%; padding: 20px; border-radius: 18px; }

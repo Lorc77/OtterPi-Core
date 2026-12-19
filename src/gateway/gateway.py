@@ -11,12 +11,15 @@ Aufruf:
 
 import argparse
 import logging
+import subprocess
 import sys
 import threading
 import time
 from collections import deque
+from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "utilities"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -134,6 +137,9 @@ class Handler(BaseHTTPRequestHandler):
     state: State
 
     def do_GET(self):
+        if self.path.startswith("/system/diagnostics/log"):
+            self.serve_log()
+            return
         route = ROUTES.get(self.path)
         if route is None:
             self.serve_static()
@@ -170,6 +176,71 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
+
+    def serve_log(self):
+        query = parse_qs(urlparse(self.path).query)
+        unit = (query.get("unit") or [""])[0]
+        since = (query.get("since") or ["1h"])[0]
+        priority = (query.get("priority") or ["err"])[0]
+
+        data, _, _, _ = self.state.snapshot()
+        units = {
+            svc.get("unit")
+            for svc in (data or {}).get("services", {}).values()
+            if svc.get("unit")
+        }
+        if unit not in units:
+            self.send_error(400, "Unbekannte Unit")
+            return
+
+        if since not in ("1h", "6h", "24h"):
+            since = "1h"
+        if priority not in ("err", "warning", "info"):
+            priority = "err"
+
+        try:
+            result = subprocess.run(
+                [
+                    "journalctl",
+                    "-u",
+                    unit,
+                    "-p",
+                    priority,
+                    "--since",
+                    "%s ago" % since,
+                    "--no-pager",
+                    "-o",
+                    "short-iso",
+                    "-n",
+                    "200",
+                ],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+                text=True,
+            )
+            output = result.stdout or "(keine Zeilen)"
+        except (OSError, subprocess.SubprocessError):
+            output = "Log-Abfrage fehlgeschlagen."
+
+        body = (
+            "<!DOCTYPE html><html lang='de'><head><meta charset='UTF-8'>"
+            "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+            "<link rel='icon' type='image/svg+xml' href='/favicon.svg'>"
+            "<title>Log: %s</title>"
+            "<link rel='stylesheet' href='/gateway.css'></head><body>"
+            "<div class='container'><h1>Log: %s</h1>"
+            "<p><a class='btn' href='/system/diagnostics'>← Zurück</a></p>"
+            "<pre class='log-output'>%s</pre></div></body></html>"
+            % (escape(unit), escape(unit), escape(output))
+        ).encode("utf-8")
+
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def serve_static(self):
         name = self.path.split("?", 1)[0].lstrip("/")

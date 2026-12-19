@@ -878,10 +878,11 @@ def _card_findings(results, services):
             if not detail.get("ok")
         ]
         if not failed:
-            rows.append((state, label, "keine prüfbaren Checks"))
+            rows.append((state, label, "keine prüfbaren Checks", None))
             continue
+        unit = services.get(name, {}).get("unit")
         for check, detail in failed:
-            rows.append((state, label, _finding_text(check, detail)))
+            rows.append((state, label, _finding_text(check, detail), unit))
     rows.sort(key=lambda row: order.get(row[0], 3))
 
     if not rows:
@@ -889,8 +890,19 @@ def _card_findings(results, services):
     else:
         body = "\n".join(
             '<div class="finding"><span class="lamp-small %s"></span>'
-            "<b>%s</b> <span>%s</span></div>" % (state, escape(label), escape(text))
-            for state, label, text in rows
+            "<b>%s</b> <span>%s</span>%s</div>"
+            % (
+                state,
+                escape(label),
+                escape(text),
+                (
+                    '<a class="btn-log" href="/system/diagnostics/log?unit=%s">'
+                    "Log</a>" % escape(unit)
+                    if unit
+                    else ""
+                ),
+            )
+            for state, label, text, unit in rows
         )
     return '<div class="card"><h2>🩺 Befunde</h2>\n%s\n</div>' % body
 
