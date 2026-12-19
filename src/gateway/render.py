@@ -751,7 +751,7 @@ def _card_overview(machine, results):
         )
 
     return (
-        '<div class="card"><h2><span>🛡 Systemstatus</span>'
+        '<div class="card"><h2><span>🛡️ Systemstatus</span>'
         '<span class="card-state">%s&nbsp; %s</span>'
         '<span class="card-counts">Warnungen: %d · Fehler: %d</span></h2>\n'
         '<div class="integrity-grid">\n'
@@ -838,11 +838,11 @@ def _card_system(machine):
         "<p><b>%s:</b><br>%s</p>" % (escape(label), escape(str(value or "—")))
         for label, value in rows
     )
-    return '<div class="card"><h2>🖥 System</h2>\n%s\n</div>' % body
+    return '<div class="card"><h2>🖥️ System</h2>\n%s\n</div>' % body
 
 
 TABS = (
-    ("overview", "🛡 Übersicht", "/system"),
+    ("overview", "🛡️ Übersicht", "/system"),
     ("performance", "⚡️ Leistung", "/system/performance"),
     ("storage", "💾 Speicher", "/system/storage"),
     ("services", "⚙️ Dienste", "/system/services"),

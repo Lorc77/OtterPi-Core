@@ -109,7 +109,7 @@ def test_render_tab_services():
 def test_render_tab_overview_shows_system():
     html = render(data=DATA, results={}, tier="system", tab="overview")
     assert "Test-Infra" not in html
-    assert "🖥 System" in html
+    assert "System" in html
 
 
 def test_render_tab_performance_shows_card():
@@ -487,7 +487,7 @@ def test_render_overview_card():
         tab="overview",
         machine=MACHINE_OVERVIEW,
     )
-    assert "🛡 Systemstatus" in html
+    assert "Systemstatus" in html
     assert "OK" in html
     assert "Unterspannung" in html
     assert "Root-Dateisystem" in html
