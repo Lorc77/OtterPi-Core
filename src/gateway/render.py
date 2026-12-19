@@ -12,6 +12,7 @@ Aufruf:
 import ipaddress
 import os
 import sys
+from datetime import datetime
 from html import escape
 from pathlib import Path
 
@@ -894,6 +895,27 @@ def _card_findings(results, services):
     return '<div class="card"><h2>🩺 Befunde</h2>\n%s\n</div>' % body
 
 
+def _card_history(history):
+    if not history:
+        body = '<p class="placeholder">Keine Zustandswechsel seit dem Start.</p>'
+    else:
+        body = "\n".join(
+            '<div class="history-line">'
+            '<span class="history-time">%s</span>'
+            '<span class="history-name">%s</span>'
+            '<span class="history-change">%s → %s</span>'
+            "</div>"
+            % (
+                datetime.fromtimestamp(stamp).strftime("%d.%m. %H:%M"),
+                escape(name),
+                escape(old),
+                escape(new),
+            )
+            for stamp, name, old, new in reversed(history)
+        )
+    return '<div class="card"><h2>🕘 Zustandswechsel</h2>\n%s\n</div>' % body
+
+
 TABS = (
     ("overview", "🛡️ Übersicht", "/system"),
     ("performance", "⚡️ Leistung", "/system/performance"),
@@ -946,6 +968,7 @@ def render(
     tab=None,
     machine=None,
     client_ip=None,
+    history=None,
 ):
     base = (
         Path(registry_dir)
@@ -1021,6 +1044,7 @@ def render(
         )
     if tab == "diagnostics":
         sections.append(_card_findings(results, services))
+        sections.append(_card_history(history or []))
 
     if not sections:
         sections.append(

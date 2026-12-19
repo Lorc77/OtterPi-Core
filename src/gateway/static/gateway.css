@@ -546,6 +546,31 @@ footer {
     font-size: .9rem;
 }
 
+.history-line {
+    display: grid;
+    grid-template-columns: 90px 180px 1fr;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    font-size: .9rem;
+}
+
+.history-line:last-child {
+    border-bottom: none;
+}
+
+.history-time {
+    color: #9ca3af;
+}
+
+.history-name {
+    color: #d1d5db;
+}
+
+.history-change {
+    color: #bfdbfe;
+}
+
 @media(max-width:700px) {
     body { padding: 15px; }
     .container { width: 100%; padding: 20px; border-radius: 18px; }

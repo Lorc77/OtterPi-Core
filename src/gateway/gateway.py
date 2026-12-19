@@ -113,7 +113,12 @@ class State:
 
     def snapshot(self):
         with self.lock:
-            return self.data, dict(self.results), dict(self.machine)
+            return (
+                self.data,
+                dict(self.results),
+                dict(self.machine),
+                list(self.history),
+            )
 
 
 def checker(state, interval):
@@ -135,7 +140,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         tier, tab = route
         try:
-            data, results, machine = self.state.snapshot()
+            data, results, machine, history = self.state.snapshot()
             client_ip = self.headers.get("X-Real-IP") or self.client_address[0]
             html = render(
                 registry_dir=self.state.registry_dir,
@@ -146,6 +151,7 @@ class Handler(BaseHTTPRequestHandler):
                 tab=tab,
                 machine=machine,
                 client_ip=client_ip,
+                history=history,
             )
         except Exception:
             LOG.exception("Rendern fehlgeschlagen")

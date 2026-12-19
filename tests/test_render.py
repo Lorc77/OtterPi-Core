@@ -832,3 +832,26 @@ def test_render_findings_empty():
         tab="diagnostics",
     )
     assert "Keine Befunde" in html
+
+
+def test_render_history():
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="diagnostics",
+        history=[(1700000000.0, "app", "green", "red")],
+    )
+    assert "Zustandswechsel" in html
+    assert "green → red" in html
+
+
+def test_render_history_empty():
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="diagnostics",
+        history=[],
+    )
+    assert "Keine Zustandswechsel" in html
