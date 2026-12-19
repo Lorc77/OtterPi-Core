@@ -430,6 +430,14 @@ def _card_storage(machine):
         small=True,
     )
 
+    journal_text = _value_text(journal.get("size_mb"), "MB")
+    journal_days = journal.get("days")
+    if journal_days is not None:
+        journal_text += " · %d Tage" % journal_days
+    journal_class = "inode-info"
+    if journal_days is not None and journal_days < 7:
+        journal_class = "inode-info warn"
+
     io_parts = []
     if diskio.get("read_mb") is not None:
         io_parts.append("%.1f MB gelesen" % diskio["read_mb"])
@@ -481,7 +489,7 @@ def _card_storage(machine):
         '<div class="inode-info"><b>Root-Partition:</b> %s · '
         "<b>Dateisystem:</b> %s · <b>Status:</b> %s</div>\n"
         '<div class="inode-info"><b>MMC-Fehler:</b> %s</div>\n'
-        '<div class="inode-info"><b>Journal:</b> %s · '
+        '<div class="%s"><b>Journal:</b> %s · '
         "<b>Disk-I/O seit Boot:</b> %s · <b>jetzt:</b> %s</div>\n"
         "</div>"
         % (
@@ -500,7 +508,8 @@ def _card_storage(machine):
             escape(disk.get("fstype") or "—"),
             escape(disk.get("mount_mode") or "—"),
             _count_text(mmc_errors, "last"),
-            _value_text(journal.get("size_mb"), "MB"),
+            journal_class,
+            journal_text,
             io_text,
             rate_text,
         )

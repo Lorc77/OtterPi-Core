@@ -722,22 +722,37 @@ def _netdev(state):
 
 
 def _journal_uncached():
+    size_mb = None
     rc, out = _run(["journalctl", "--disk-usage"])
-    if rc != 0:
-        return {"size_mb": None}
-    for token in out.split():
-        if token and token[-1] in "KMG":
-            try:
-                value = float(token[:-1])
-            except ValueError:
-                continue
-            unit = token[-1]
-            if unit == "G":
-                value *= 1024
-            elif unit == "K":
-                value /= 1024
-            return {"size_mb": round(value, 1)}
-    return {"size_mb": None}
+    if rc == 0:
+        for token in out.split():
+            if token and token[-1] in "KMG":
+                try:
+                    value = float(token[:-1])
+                except ValueError:
+                    continue
+                unit = token[-1]
+                if unit == "G":
+                    value *= 1024
+                elif unit == "K":
+                    value /= 1024
+                size_mb = round(value, 1)
+                break
+
+    days = None
+    rc, out = _run(["journalctl", "--list-boots", "--no-pager"])
+    if rc == 0:
+        lines = [line for line in out.splitlines() if line.strip()]
+        if len(lines) >= 2:
+            parts = lines[1].split()
+            if len(parts) >= 5:
+                try:
+                    first = datetime.strptime(" ".join(parts[3:5]), "%Y-%m-%d %H:%M:%S")
+                    days = (datetime.now() - first).days
+                except ValueError:
+                    days = None
+
+    return {"size_mb": size_mb, "days": days}
 
 
 def _journal(state):

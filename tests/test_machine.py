@@ -461,17 +461,25 @@ def test_netdev(tmp_path, monkeypatch):
 
 
 def test_journal(monkeypatch):
-    monkeypatch.setattr(
-        machine,
-        "_run",
-        lambda cmd, timeout=5: (
+    def fake_run(cmd, timeout=5):
+        if "--disk-usage" in cmd:
+            return (
+                0,
+                "Archived and active journals take up 12.3M in the file system.\n",
+            )
+        return (
             0,
-            "Archived and active journals take up 12.3M in the file system.\n",
-        ),
-    )
+            "IDX BOOT ID                          FIRST ENTRY"
+            "                 LAST ENTRY\n"
+            " -1 abc Tue 2026-12-15 04:02:26 CET Wed 2026-12-16 01:10:48 CET\n"
+            "  0 def Wed 2026-12-16 01:10:50 CET Sat 2026-12-19 02:04:54 CET\n",
+        )
+
+    monkeypatch.setattr(machine, "_run", fake_run)
     state = {}
     result = machine._journal(state)
     assert result["size_mb"] == 12.3
+    assert result["days"] is not None
 
 
 def test_journal_cache(monkeypatch):
@@ -485,7 +493,7 @@ def test_journal_cache(monkeypatch):
     state = {}
     machine._journal(state)
     machine._journal(state)
-    assert len(calls) == 1
+    assert len(calls) == 2
 
 
 def test_backups(monkeypatch):

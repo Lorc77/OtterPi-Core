@@ -392,6 +392,10 @@ footer {
     line-height: 1.6;
 }
 
+.inode-info.warn {
+    color: #eab308;
+}
+
 .small {
     font-size: .85rem;
     color: #d1d5db;
