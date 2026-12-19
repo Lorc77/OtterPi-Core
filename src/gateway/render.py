@@ -9,6 +9,7 @@ Aufruf:
     python3 render.py > x.html   # in eine Datei
 """
 
+import ipaddress
 import os
 import sys
 from html import escape
@@ -840,6 +841,31 @@ def _card_system(machine):
     return '<div class="card"><h2>🖥 System</h2>\n%s\n</div>' % body
 
 
+LAN_NETS = (
+    ipaddress.ip_network("192.168.178.0/24"),
+    ipaddress.ip_network("2a02:908:1a66:ecc0::/64"),
+    ipaddress.ip_network("fdb7:145b:1d9f:0::/64"),
+    ipaddress.ip_network("127.0.0.1/32"),
+    ipaddress.ip_network("::1/128"),
+)
+
+
+def _is_lan(ip):
+    if not ip:
+        return False
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(addr in net for net in LAN_NETS)
+
+
+def _etage_buttons(tier):
+    if tier == "gateway":
+        return '<div class="etage-nav"><a class="btn" href="/system">System →</a></div>'
+    return '<div class="etage-nav"><a class="btn" href="/">← Gateway</a></div>'
+
+
 def render(
     registry_dir=None,
     results=None,
@@ -848,6 +874,7 @@ def render(
     tier="gateway",
     tab=None,
     machine=None,
+    client_ip=None,
 ):
     base = (
         Path(registry_dir)
@@ -922,6 +949,9 @@ def render(
             "Dieser Tab kommt mit <code>machine.py</code>."
             "</p></div>"
         )
+
+    if _is_lan(client_ip):
+        sections.append(_etage_buttons(tier))
 
     return PAGE % ("\n".join(sections), version)
 

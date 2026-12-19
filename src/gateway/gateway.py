@@ -135,6 +135,7 @@ class Handler(BaseHTTPRequestHandler):
         tier, tab = route
         try:
             data, results, machine = self.state.snapshot()
+            client_ip = self.headers.get("X-Real-IP") or self.client_address[0]
             html = render(
                 registry_dir=self.state.registry_dir,
                 results=results,
@@ -143,6 +144,7 @@ class Handler(BaseHTTPRequestHandler):
                 tier=tier,
                 tab=tab,
                 machine=machine,
+                client_ip=client_ip,
             )
         except Exception:
             LOG.exception("Rendern fehlgeschlagen")

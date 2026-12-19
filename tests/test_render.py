@@ -726,3 +726,26 @@ def test_render_fan_card():
     assert "Hysterese 3 °C" in html
     assert "Intervall:</b> 5 s" in html
     assert "fan-curve-marker" in html
+
+
+def test_render_lan_shows_etage_button():
+    html = render(data=DATA, results={}, client_ip="192.168.178.50")
+    assert "etage-nav" in html
+    assert "System →" in html
+
+
+def test_render_public_hides_etage_button():
+    html = render(data=DATA, results={}, client_ip="91.99.98.96")
+    assert "etage-nav" not in html
+
+
+def test_render_system_shows_gateway_button():
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="overview",
+        client_ip="192.168.178.50",
+    )
+    assert "etage-nav" in html
+    assert "← Gateway" in html
