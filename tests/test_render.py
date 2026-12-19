@@ -749,3 +749,16 @@ def test_render_system_shows_gateway_button():
     )
     assert "etage-nav" in html
     assert "← Gateway" in html
+
+
+def test_render_tabs_on_system():
+    html = render(data=DATA, results={}, tier="system", tab="overview")
+    assert 'class="tabs"' in html
+    assert "Übersicht" in html
+    assert "Leistung" in html
+    assert "tab active" in html
+
+
+def test_render_no_tabs_on_gateway():
+    html = render(data=DATA, results={})
+    assert 'class="tabs"' not in html

@@ -841,6 +841,23 @@ def _card_system(machine):
     return '<div class="card"><h2>🖥 System</h2>\n%s\n</div>' % body
 
 
+TABS = (
+    ("overview", "🛡 Übersicht", "/system"),
+    ("performance", "⚡️ Leistung", "/system/performance"),
+    ("storage", "💾 Speicher", "/system/storage"),
+    ("services", "⚙️ Dienste", "/system/services"),
+)
+
+
+def _tabs(tab):
+    links = "".join(
+        '<a class="%s" href="%s">%s</a>'
+        % ("tab active" if key == tab else "tab", href, label)
+        for key, label, href in TABS
+    )
+    return '<nav class="tabs">%s</nav>' % links
+
+
 LAN_NETS = (
     ipaddress.ip_network("192.168.178.0/24"),
     ipaddress.ip_network("2a02:908:1a66:ecc0::/64"),
@@ -949,6 +966,9 @@ def render(
             "Dieser Tab kommt mit <code>machine.py</code>."
             "</p></div>"
         )
+
+    if tier == "system":
+        sections.insert(0, _tabs(tab))
 
     if _is_lan(client_ip):
         sections.append(_etage_buttons(tier))
