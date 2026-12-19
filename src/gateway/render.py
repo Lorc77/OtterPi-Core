@@ -839,6 +839,61 @@ def _card_system(machine):
     return '<div class="card card-tight"><h2>🖥️ System</h2>\n%s\n</div>' % body
 
 
+def _finding_text(check, detail):
+    if check in ("unit", "timer"):
+        return "%s: %s" % (check, detail.get("state", "?"))
+    if check == "result":
+        return "result: %s" % detail.get("result", "?")
+    if check == "port":
+        return "port: lauscht nicht"
+    if check == "bind":
+        return "bind: lauscht auf %s, erwartet %s" % (
+            detail.get("local", "?"),
+            detail.get("expected", "?"),
+        )
+    if check == "http":
+        return "http: %s" % detail.get("code", "?")
+    if check == "heartbeat":
+        if "reason" in detail:
+            return "heartbeat: %s" % detail["reason"]
+        return "heartbeat: %s s alt" % detail.get("age", "?")
+    if check == "journal":
+        return "journal: %s Fehler" % detail.get("errors", "?")
+    return "%s: %s" % (check, detail)
+
+
+def _card_findings(results, services):
+    order = {"red": 0, "yellow": 1, "grey": 2}
+    rows = []
+    for name, res in sorted(
+        results.items(), key=lambda item: order.get(item[1].get("state"), 3)
+    ):
+        state = res.get("state", "grey")
+        if state == "green":
+            continue
+        label = services.get(name, {}).get("name", name)
+        failed = [
+            (check, detail)
+            for check, detail in res.get("checks", {}).items()
+            if not detail.get("ok")
+        ]
+        if not failed:
+            rows.append((state, label, "keine prüfbaren Checks"))
+            continue
+        for check, detail in failed:
+            rows.append((state, label, _finding_text(check, detail)))
+
+    if not rows:
+        body = '<p class="placeholder">Keine Befunde.</p>'
+    else:
+        body = "\n".join(
+            '<div class="finding"><span class="lamp-small %s"></span>'
+            "<b>%s</b> <span>%s</span></div>" % (state, escape(label), escape(text))
+            for state, label, text in rows
+        )
+    return '<div class="card"><h2>🩺 Befunde</h2>\n%s\n</div>' % body
+
+
 TABS = (
     ("overview", "🛡️ Übersicht", "/system"),
     ("performance", "⚡️ Leistung", "/system/performance"),
@@ -965,11 +1020,7 @@ def render(
             '<div class="card-grid">\n%s\n</div>' % _card_storage(machine or {})
         )
     if tab == "diagnostics":
-        sections.append(
-            '<div class="section"><p class="placeholder">'
-            "Die Diagnose kommt mit den nächsten Schritten."
-            "</p></div>"
-        )
+        sections.append(_card_findings(results, services))
 
     if not sections:
         sections.append(

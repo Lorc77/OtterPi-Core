@@ -772,3 +772,35 @@ def test_render_overview_card_grid():
         machine=MACHINE_OVERVIEW,
     )
     assert "card-grid" in html
+
+
+def test_render_findings():
+    html = render(
+        data=DATA,
+        results={
+            "app": {
+                "state": "red",
+                "checks": {"unit": {"ok": False, "state": "inactive"}},
+            },
+            "infra": {
+                "state": "green",
+                "checks": {"unit": {"ok": True, "state": "active"}},
+            },
+        },
+        tier="system",
+        tab="diagnostics",
+    )
+    assert "Befunde" in html
+    assert "Test-App" in html
+    assert "unit: inactive" in html
+    assert "Test-Infra" not in html
+
+
+def test_render_findings_empty():
+    html = render(
+        data=DATA,
+        results={"app": {"state": "green", "checks": {}}},
+        tier="system",
+        tab="diagnostics",
+    )
+    assert "Keine Befunde" in html
