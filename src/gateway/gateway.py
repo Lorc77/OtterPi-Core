@@ -247,9 +247,11 @@ class Handler(BaseHTTPRequestHandler):
         journal_days = (machine or {}).get("journal", {}).get("days")
         info = ""
         if journal_days is not None:
+            day_word = "Tag" if journal_days == 1 else "Tage"
+            line_word = "Zeile" if lines == 1 else "Zeilen"
             info = (
-                "<p class='small'>Journal reicht %d Tage zurück · "
-                "%d Zeilen angezeigt</p>" % (journal_days, lines)
+                "<p class='small'>Journal reicht %d %s zurück · "
+                "%d %s angezeigt</p>" % (journal_days, day_word, lines, line_word)
             )
 
         form = (
