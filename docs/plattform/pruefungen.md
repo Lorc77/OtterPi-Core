@@ -1,7 +1,18 @@
 # Prüfungen
 
-Der Katalog: was die neue Statusseite prüfen soll. Das ist die Vorlage
-für die Check-Engine – nicht die Implementierung.
+Wie der Gateway zu seinen Urteilen kommt. Zwei Ebenen, zwei Quellen.
+
+## Die zwei Ebenen
+
+| Ebene | Datei | Was | Takt |
+|---|---|---|---|
+| **Dienste** | `checks.py` | register-getrieben: Unit, Port, Bind, HTTP, Heartbeat, Journal | 30 s / 5 min |
+| **Maschine** | `machine.py` | `/proc`, `/sys`, `systemctl show`, `dmesg` | 30 s |
+
+`checks.py` beantwortet: „Läuft dieser Dienst, und tut er seine Arbeit?"
+`machine.py` beantwortet: „Wie geht es der Maschine?"
+
+Die Ampel in `_card_overview` fasst beides zusammen.
 
 ## Vier Zustände
 
@@ -26,64 +37,64 @@ nichts geprüft wurde, wird nichts behauptet.
 Die Unterscheidung ist der Grund, warum ein Dienst, der läuft aber zu
 weit offen ist, gelb wird statt rot.
 
-## Prüfgruppen
-
-### Dienst
+## Die Dienst-Prüfungen (`checks.py`)
 
 | Prüfung | Typ | Quelle |
 |---|---|---|
 | Unit aktiv | `systemctl is-active` | Register: `unit` |
-| Port lauscht | `ss` | Register: `port`, `bind` |
-| HTTP antwortet | `http` | Register: `health_url` |
-| Version | `version_file` | Register |
-| Heartbeat | `file_age`, `log_age`, `sqlite_max` | Register |
-| Journal-Fehler | `journalctl -p err` | Register: `journal_ignore` |
+| Job-Ergebnis | `systemctl show -p Result` | Register: `kind = "job"` |
+| Timer aktiv | `systemctl is-active` | Register: `timer` |
+| Port lauscht | `ss -ltnH` | Register: `port` |
+| Bind-Adresse | `ss -ltnH` gegen `bind` | Register: `bind` |
+| HTTP antwortet | `curl -fsS` | Register: `health_url` |
+| Heartbeat | `file_age`, `log_age`, `sqlite_max` | Register: `heartbeat`, `heartbeat_target`, `max_age` |
+| Journal-Fehler | `journalctl -u … -p err -b` | Register: `journal_ignore` |
 
 **Nicht jeder Dienst hat einen Heartbeat.** Er ist für Dienste gedacht,
 die kontinuierlich liefern – LoggerPi und SmartHome alle 15 Minuten, bzw.
 wenn das SmartHome-Gateway sendet. Eine Web-App, die auf Klicks wartet,
-hat keinen Takt: Foodster, BLASTund OFB werden benutzt oder nicht. Dort
+hat keinen Takt: Foodster, BLAST und OFB werden benutzt oder nicht. Dort
 prüft die Engine nur Unit, Port und HTTP.
 
-### Netzwerk
+**Nicht gebaut:** `version_file` wird im Register geführt, aber nicht
+geprüft. Es gibt keinen `check_version`.
 
-- Gateway erreichbar
-- DNS löst auf
-- Internet erreichbar
-- `eth0` up, `wlan0` erwartet down
+## Die Maschinen-Werte (`machine.py`)
 
-### Hardware
+Diese Werte haben ein Urteil, stehen aber nicht in `checks.py`:
 
-- CPU-Temperatur (Schwellen aus `[thresholds]`)
-- `vcgencmd get_throttled`: Unterspannung, Drosselung, Temperatur-Limit
-- SD-Karte: Belegung, Inodes
+| Wert | Quelle | Urteil |
+|---|---|---|
+| CPU-Temperatur | `/sys/class/thermal/…` | `temp_warn` / `temp_crit` |
+| CPU-Auslastung | `/proc/stat`, zwei Messungen | `cpu_warn` / `cpu_crit` |
+| Load | `/proc/loadavg` | `load_warn` / `load_crit` |
+| RAM | `/proc/meminfo` | `ram_warn` / `ram_crit` |
+| zram-Swap | `/proc/meminfo`, `/proc/swaps` | `swap_warn` / `swap_crit` |
+| SD-Karte | `df`, `findmnt` | `disk_warn` / `disk_crit` |
+| Inodes | `df -i` | `inode_warn` / `inode_crit` |
+| Hardware | `vcgencmd get_throttled` | Bitmasken |
+| Root-Dateisystem | `findmnt` | `rw` → ok, `ro` → kritisch |
+| Zeit | `timedatectl show` | synchronisiert / nicht |
+| Failed Units | `systemctl --failed` | 0 → ok, n → kritisch |
+| Kernel-Fehler | `dmesg --level=err` | 0 → ok, n → Warnung |
+| MMC-Fehler | `dmesg`, gefiltert | 0 → ok, n → kritisch |
+| Journal-Alter | `journalctl --list-boots` | ≥ 7 Tage → ok |
+| Backups | `find` auf die NAS-Dateien | Alter pro Ziel |
 
-### Speicher
-
-- RAM, zram-Swap
-- Root-Dateisystem schreibbar
-
-### Sicherheit
-
-- Erwartete Ports offen
-- **Unerwartete** Listener → Warnung
-- Zertifikate gültig, Ablaufdatum
-
-### Backup
-
-- Alter der letzten Sicherung pro Ziel
-
-### Journal
-
-- Deckt das Journal mindestens `journal_min_days` (7) ab?
-  Weniger heißt: Die Historie ist zu kurz für eine Diagnose.
+Die Schwellen stehen in `[thresholds]` in `system.toml`.
 
 ## Was bewusst nicht geprüft wird
 
-- **Historie** – keine Verläufe, keine Datenbank
+- **Historie** – keine Verläufe, keine Datenbank (ADR-013)
 - **Top-Prozesse** – Momentaufnahme ohne Mehrwert für „ist etwas kaputt"
 - **Benachrichtigungen** – die Alarm-Engine läuft in den Projekten
 - **Volltext-Logs** – nur Zähler und die letzte Meldung
+- **Zertifikate** – `certbot` braucht Schreibzugriff auf
+  `/etc/letsencrypt/`, der Nutzen rechtfertigt keinen Rechte-Eingriff
+- **Netzwerk-Erreichbarkeit** – kein Ping, kein DNS-Test, kein
+  Internet-Check. Die Interfaces stehen in der Netzwerk-Karte, mehr nicht.
+- **Unerwartete Listener** – es gibt keinen Abgleich „welche Ports sollten
+  offen sein" gegen „welche sind offen"
 
 ## Prüftypen statt Shell
 
@@ -114,4 +125,5 @@ derselbe User, oder die API des Dienstes.
 
 - Register: `registry/services.toml`, `registry/system.toml`
 - Schwellen: `[thresholds]` in `system.toml`
-- Bestehende Seite: `plattform/statusseite.md`
+- Abgelöste Seite: `plattform/statusseite.md`
+- Nachfolger: `plattform/gateway.md`, `plattform/system-etage.md`

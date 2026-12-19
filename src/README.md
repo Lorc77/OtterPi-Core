@@ -9,7 +9,6 @@ Es gibt (noch) kein automatisches Deployment für sie.
 
 | Repo | Produktion |
 |---|---|
-| `dashboard/status.cgi` | `/var/www/status/cgi-bin/status.cgi` |
 | `systemd/pi-fan.service` | `/etc/systemd/system/pi-fan.service` |
 | `systemd/fan-rpm.service` | `/etc/systemd/system/fan-rpm.service` |
 | `utilities/check-mesh-cert.sh` | `/usr/local/sbin/check-mesh-cert.sh` |
@@ -59,10 +58,11 @@ Zoology (`static/zoology.html`) wird von **nginx** ausgeliefert, nicht
 vom Dienst. Der Vhost zeigt auf
 `/opt/otterpi-gateway/src/gateway/static/`.
 
-`src/index/` wird nicht mehr deployt. Die alte `index.html` bleibt als
-Referenz im Repo. `/var/www/makki/` enthält nur noch den ACME-Pfad
-(`.well-known/acme-challenge/`) — es ist der Certbot-Webroot für neun
-Zertifikate, nicht mehr das Portal.
+`src/index/` und `src/dashboard/` werden nicht mehr deployt. `index.html`
+und `status.cgi` sind abgelöst (Dezember 2026). `/var/www/makki/` und
+`/var/www/status/` enthalten nur noch den ACME-Pfad
+(`.well-known/acme-challenge/`) — sie sind die Certbot-Webroots, nicht
+mehr Portal und Statusseite.
 
 ## Werkzeuge
 
@@ -76,28 +76,36 @@ Diese Dateien werden **nicht** deployt. Sie laufen aus dem Repo heraus.
 | `utilities/validate_registry.py` | Register auf Fehler prüfen |
 | `utilities/audit_registry.py` | Register gegen Inventur halten |
 
-## Unklar
+## Archiv
 
-| Datei | Frage |
+Diese Dateien werden nicht mehr deployt und nicht mehr verwendet. Sie
+bleiben als Zeitdokument im Repo, bis sie nach `src/archiv/` wandern.
+
+| Datei | Warum |
 |---|---|
-| `index/index.html` | alte Portal-Fassung – bleibt als Referenz, bis das Gateway live ist |
+| `index/index.html` | alte Portal-Fassung, abgelöst durch den Gateway |
 | `index/otter1.png` | wird nirgends referenziert |
 | `index/*-favicon.png` | nur von der alten `index.html` referenziert |
-| `dashboard/otter2.png` | wird vom CGI verwendet? |
+| `dashboard/status.cgi` | abgelöst, liegt hier als Zeitdokument |
+| `dashboard/otter2.png` | wurde vom CGI verwendet, der Gateway hat sein eigenes |
 
 ## Prüfen, ob Repo und Produktion übereinstimmen
 
-Der billigste Weg ist ein Hash-Vergleich:
+Für den Gateway zeigt der Footer die Version:
+
+```bash
+curl -s http://127.0.0.1:8020/ | grep -o 'OtterPi-Core v[0-9.]*'
+```
+
+Für die Dateien, die von Hand kopiert werden (Lüftersteuerung,
+Zertifikatscheck), bleibt der Hash-Vergleich:
 
 ```bash
 # auf dem Pi
-md5sum /var/www/status/cgi-bin/status.cgi
+md5sum /usr/local/lib/otterpi/fan_control.py
 ```
 
 ```powershell
 # auf Windows
-Get-FileHash src\dashboard\status.cgi -Algorithm MD5
+Get-FileHash src\utilities\fan_control.py -Algorithm MD5
 ```
-
-Gleiche Hashes = gleicher Stand. Das ist bisher der einzige Weg,
-Abweichungen zu erkennen.

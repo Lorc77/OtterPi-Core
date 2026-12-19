@@ -30,7 +30,7 @@ Internet
         ┌──────────┬──────────┬──────────┼──────────┐
         │          │          │          │          │
      Gateway     Status    MeshCentral  BLAST    Foodster
-     :8020        CGI       :4430      :8000     :8002
+     :8020       :8020      :4430      :8000     :8002
 ```
 
 Der Anschluss hat **keine öffentliche IPv4** (DS-Lite). IPv4-Clients

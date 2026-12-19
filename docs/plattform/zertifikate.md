@@ -68,7 +68,7 @@ eigener Vorgang mit eigenem Risiko.
 
 ### Der ACME-Block in den Vhosts
 
-Fast jeder Vhost hat einen expliziten Block:
+Jeder Vhost hat einen expliziten Block:
 
 ```nginx
 location /.well-known/acme-challenge/ {
@@ -76,11 +76,11 @@ location /.well-known/acme-challenge/ {
 }
 ```
 
-**`makki` nicht.** Dort deckt `root /var/www/makki` den Pfad
-automatisch ab — die Challenge-Datei liegt im Dokumentenwurzel. Sobald
-der `root` wegfällt (Gateway-Umbau), muss der Block explizit hinein,
-sonst schlägt die nächste Erneuerung fehl. Nicht sofort, sondern in 30
-Tagen, wenn das Zertifikat abläuft.
+**`makki` hatte lange keinen.** Bis Dezember 2026 deckte
+`root /var/www/makki` den Pfad automatisch ab — die Challenge-Datei lag
+im Dokumentenwurzel. Beim Gateway-Umbau fiel der `root` weg (jetzt
+`proxy_pass`), also musste der Block explizit hinein. Er ist drin, und
+`certbot renew --dry-run` bestätigt es (11× success).
 
 **`hopfgarten`** hat zusätzlich `auth_basic off; allow all;` im
 ACME-Block, weil der Vhost sonst Basic Auth verlangt — und Let's Encrypt
@@ -97,11 +97,10 @@ trägt die Challenge direkt in die laufende Konfiguration ein. Deshalb die
 
 ### Das Muster ist gewachsen
 
-`makki` ist der älteste Vhost (5. August) und der einzige ohne
-ACME-Block. Als später die anderen Vhosts dazukamen, wurde der Block
-explizit eingetragen — nicht weil er nötig war, sondern weil man
-sichergehen wollte. Bei `zoology` ist er deshalb redundant, aber
-harmlos.
+`makki` ist der älteste Vhost (5. August) und hatte als einziger keinen
+ACME-Block — der `root` deckte den Pfad ab. Seit dem Gateway-Umbau
+(Dezember 2026) ist er explizit drin, wie bei allen anderen. Bei
+`zoology` ist er redundant, aber harmlos.
 
 ### Ein Zertifikat pro Name
 

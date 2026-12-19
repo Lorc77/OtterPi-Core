@@ -32,7 +32,7 @@ Gemessen per cgroup (`MemoryCurrent`), seit Dezember 2026:
 | `otterpi-gateway` | 17,1 MB |
 | `nginx` | 5,6 MB |
 
-Summe: **352,7 MB**. Bei 582 MB benutzt bleiben 229 MB für Desktop,
+Summe: **369,8 MB**. Bei 582 MB benutzt bleiben 212 MB für Desktop,
 Kernel, systemd und Journald.
 
 **cgroup zählt anders als RSS:** Jede Seite wird einmal gezählt, nicht
@@ -64,7 +64,7 @@ Per cgroup sind es **143,7 MB**. Die Differenz zur Delta-Zahl ist der
 Page-Cache und die Kernel-Zurechnung.
 
 Das ist der größte Einzelposten auf dem System. Zum Vergleich: alle
-sechs Python-Dienste zusammen kosten 106 MB.
+sechs Python-Dienste zusammen kosten 134,6 MB.
 
 ## Eine Messlücke
 

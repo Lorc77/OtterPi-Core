@@ -10,8 +10,12 @@ keine Struktur.
 
 - 2026-12-16 — Config-Backup für den Logger: reicht das `.env.example`,
   oder sind die echten Werte (Geräteadressen, Token) nicht im Repo?
-- 2026-12-16 — `MemoryPeak` und `MemorySwapCurrent` in die Statusseite?
 - 2026-12-16 — `smem` für Einmal-Analysen, wenn cgroup nicht reicht?
+
+## Umgesetzt
+
+- 2026-12-16 — `MemoryPeak` und `MemorySwapCurrent` in die Statusseite?
+  → Umgesetzt am 19.12.2026: Die Kacheln zeigen `Peak` und `Swap`.
 
 ## Verworfen
 

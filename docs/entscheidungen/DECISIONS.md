@@ -29,7 +29,7 @@ lebensfähig bleiben. Die Grenze steht im README unter „Nicht zuständig".
 
 ## ADR-002 · Ein Guss: Gateway und Statusseite werden eine Seite
 
-**Status:** entschieden · 2026-12-14
+**Status:** entschieden · 2026-12-14 · **umgesetzt 2026-12-19**
 
 **Kontext:** Portal (`index.html`) und Statusseite (`status.cgi`) sind
 unabhängig voneinander entstanden. Beide pflegen eine eigene
@@ -41,8 +41,10 @@ Portal wird die Startseite, die Statusseite die Tiefe darunter.
 **Alternativen:** Getrennt lassen. Verworfen – zwei Listen, zwei
 Wahrheiten, doppelte Pflege.
 
-**Konsequenzen:** `index.html` wird abgelöst. `status.cgi` bleibt
-produktiv, bis die neue Fassung bewiesen ist.
+**Konsequenzen:** `index.html` und `status.cgi` sind abgelöst.
+`fcgiwrap` ist deinstalliert, `/var/www/status` enthält nur noch den
+ACME-Webroot. Der Gateway bedient beide Vhosts (`makki.route64.de` und
+`status.makki.route64.de`). Siehe `plattform/statusseite.md`.
 
 ---
 
@@ -404,11 +406,14 @@ Vier Festlegungen gehören dazu:
 - **Ringpuffer im RAM.** Die letzten 100 Zustandswechsel, rund 15 KB,
   keine Datei, keine Datenbank. Nach einem Reboot ist er weg — das
   Journal ist die persistente Historie.
-- **Eigener Benutzer.** Genau zwei Rechte: `systemd-journal` und Lesen
-  auf `batches.sqlite3` und `smarthome.sqlite3`.
-- **`fcgiwrap` bleibt.** `status.cgi` bleibt produktiv, bis Etage 2 und 3
-  im neuen Dienst leben (ADR-002). Erst dann fallen `fcgiwrap.service`,
-  `fcgiwrap.socket` und das Paket weg.
+- **Benutzer `makki`.** Kein eigener User mit ACLs — der Dienst läuft als
+  `makki`, derselbe User wie die Observer, die die Datenbanken schreiben.
+  Ein Fremduser mit ACLs hat am 16. Dezember zwei Observer lahmgelegt.
+  Siehe `src/README.md`, „Warum der Dienst als makki läuft".
+- **`fcgiwrap` ist weg.** Seit dem 19. Dezember 2026 bedient der Gateway
+  beide Vhosts. `fcgiwrap.service`, `fcgiwrap.socket` und das Paket sind
+  entfernt, `status.cgi` ist gelöscht (liegt im Repo unter
+  `src/dashboard/status.cgi`).
 
 **Alternativen:**
 - *CGI unter `fcgiwrap`* — verworfen: teuer pro Aufruf, öffentlich

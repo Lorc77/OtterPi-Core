@@ -45,6 +45,7 @@ Edge-Firewall; der OtterPi sitzt dahinter im LAN.
 | **8001** | **OFB Admin** | **`0.0.0.0`** |
 | 8002 | Foodster | `127.0.0.1` |
 | 8003 | Decalendar | `127.0.0.1` |
+| **8020** | **Gateway** | **`127.0.0.1`** |
 | 8080 | Pi-hole Web | `0.0.0.0` |
 | 8090 | LoggerPi | `127.0.0.1` |
 | 8091 | SmartHome | `127.0.0.1` |

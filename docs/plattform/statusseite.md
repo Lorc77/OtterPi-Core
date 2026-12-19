@@ -1,21 +1,24 @@
-# Statusseite
+# Statusseite (abgelöst)
 
-Das Systemstatus-Dashboard – was es leistet, wie es gebaut ist und wo seine
-Grenzen liegen.
+Die alte `status.cgi` – was sie leistete, wie sie gebaut war und warum sie
+am 19. Dezember 2026 durch den Gateway ersetzt wurde.
 
-Stand: Dezember 2026
+**Status: abgelöst.** Die Seite existiert nicht mehr. `fcgiwrap` ist
+deinstalliert, `/var/www/status` enthält nur noch den ACME-Webroot.
+Der Nachfolger steht in `plattform/gateway.md` und
+`plattform/system-etage.md`.
 
 ## Zweck
 
-Die Statusseite ist **kein Monitoring-System**. Sie speichert nichts, sie
-zeigt nichts aus der Vergangenheit. Sie beantwortet eine Frage:
+Die Statusseite war **kein Monitoring-System**. Sie speicherte nichts, sie
+zeigte nichts aus der Vergangenheit. Sie beantwortete eine Frage:
 
 > Ist gerade etwas kaputt – und wenn ja, was?
 
-Dafür braucht sie keine Datenbank, keinen Daemon und keine Historie.
-Sie liest beim Aufruf, bewertet und rendert.
+Dafür brauchte sie keine Datenbank, keinen Daemon und keine Historie.
+Sie las beim Aufruf, bewertete und rendert.
 
-## Was sie zeigt
+## Was sie zeigte
 
 Acht Karten:
 
@@ -30,7 +33,7 @@ Acht Karten:
 | 🧠 RAM | RAM-Balken, zram-Swap |
 | 💾 SD-Karte | Modell, Typ, Herstellungsdatum, Belegung, Inodes |
 
-## Wie sie funktioniert
+## Wie sie funktionierte
 
 ```
 Browser → nginx → fcgiwrap → status.cgi → HTML
@@ -42,19 +45,19 @@ Browser → nginx → fcgiwrap → status.cgi → HTML
                                   └── /run/otterpi/fan-rpm
 ```
 
-Ein Shell-Skript, ein Aufruf, eine HTML-Seite. Der Prozess startet, liest,
-rendert, stirbt. Kein Dauer-RAM, kein Hintergrunddienst.
+Ein Shell-Skript, ein Aufruf, eine HTML-Seite. Der Prozess startete, las,
+rendert, starb. Kein Dauer-RAM, kein Hintergrunddienst.
 
-Ausgeliefert wird mit `Cache-Control: no-store` – ein zwischengespeicherter
+Ausgeliefert wurde mit `Cache-Control: no-store` – ein zwischengespeicherter
 Zustand wäre ein falscher Zustand.
 
-Die RPM-Erfassung ist **ausgelagert**: `fan-rpm.service` schreibt den
-letzten Wert nach `/run/otterpi/fan-rpm`, das CGI liest ihn nur. Dadurch
-blockiert eine fehlende Messung nie die Seite.
+Die RPM-Erfassung war **ausgelagert**: `fan-rpm.service` schreibt den
+letzten Wert nach `/run/otterpi/fan-rpm`, das CGI las ihn nur. Dadurch
+blockierte eine fehlende Messung nie die Seite.
 
 ## Die Bewertung
 
-Das ist der eigentliche Wert der Seite: **Jedes Maß hat ein Urteil.**
+Das war der eigentliche Wert der Seite: **Jedes Maß hatte ein Urteil.**
 
 | Maß | Gelb | Rot |
 |---|---|---|
@@ -63,7 +66,7 @@ Das ist der eigentliche Wert der Seite: **Jedes Maß hat ein Urteil.**
 | SD-Karte | 75 % | 90 % |
 | Load (1 min) | 50 % | 87,5 % |
 
-Dazu die globale Ampel, die alle Einzelurteile zusammenfasst, und das
+Dazu die globale Ampel, die alle Einzelurteile zusammenfasste, und das
 Integritätsgitter für die Pi-spezifischen Hardware-Warnungen
 (Unterspannung, Drosselung, Temperatur-Limit).
 
@@ -76,53 +79,61 @@ Vier Zustände, nicht drei:
 | 🔴 rot | kritisch |
 | ⚪ grau | nicht aktiv, deaktiviert oder nicht verfügbar |
 
-## Was gut ist
+## Warum sie abgelöst wurde
 
-- **Keine Infrastruktur.** Keine Datenbank, kein Daemon, keine Historie.
-- **Schnell.** Ein Prozessstart, ein paar Dateizugriffe.
-- **Ehrlich.** Die Seite zeigt, was sie messen kann, und bewertet es.
-- **Entkoppelt.** Die RPM-Messung läuft unabhängig; ihr Ausfall blockiert nichts.
-
-## Was nicht gut ist
-
-**Die Datei ist 2.856 Zeilen lang.** Sie ist gewachsen, weil jeder Dienst
+**Die Datei war 2.856 Zeilen lang.** Sie war gewachsen, weil jeder Dienst
 ein Sonderfall war: eine Variable, ein `systemctl is-active`, eine Zeile
-im HTML. Ein neuer Dienst heißt: das CGI anfassen.
+im HTML. Ein neuer Dienst hieß: das CGI anfassen.
 
-**Die Schwellen stehen im Code.** 65/80, 70/85, 75/90 – hart verdrahtet.
-Ändern heißt: Shell editieren.
+**Die Schwellen standen im Code.** 65/80, 70/85, 75/90 – hart verdrahtet.
+Ändern hieß: Shell editieren.
 
-**Die Dienstliste ist veraltet.** Sie nennt noch `ZOOLOGY-Observer` und
-`ZOOLOGY-Blast` und kennt weder SmartHome noch LoggerPi, Foodster oder OFB.
+**Die Dienstliste war veraltet.** Sie nannte noch `ZOOLOGY-Observer` und
+`ZOOLOGY-Blast` und kannte weder SmartHome noch LoggerPi, Foodster oder OFB.
 
-**Es lag eine zweite Fassung im Repo.** `status-on-demand.cgi` (2.804 Zeilen)
-war eine ältere Variante ohne Observer, BLAST und Zertifikatsprüfung.
-Sie wurde im Dezember 2026 entfernt.
+**Sie lief als `www-data`.** Deshalb konnte sie die SQLite-Datenbanken
+nicht lesen (die gehören `makki`) – Heartbeats waren nicht prüfbar.
 
-Die produktive Datei ist `status.cgi` – per MD5 gegen
+**Sie prüfte bei jedem Aufruf.** Jeder Seitenaufruf startete alle
+`systemctl`- und `journalctl`-Abfragen neu. Die Startseite ist öffentlich,
+und `makki.route64.de` hat kein Rate-Limit: Ein Bot konnte die Prüfung
+beliebig oft auslösen.
+
+Die produktive Datei war per MD5 gegen
 `/var/www/status/cgi-bin/status.cgi` verifiziert:
 
 ```
 c83bf026d35ba4a363d4828521d27258
 ```
 
-## Der Plan
+Sie liegt unverändert im Repo unter `src/dashboard/status.cgi` – als
+Zeitdokument, nicht als Betriebsmittel.
 
-Die Seite wird durch eine **register-getriebene** Fassung ersetzt:
+## Was daraus wurde
 
-- Die Dienste kommen aus `registry/services.toml`, nicht aus dem Code
-- Die Schwellen kommen aus `registry/system.toml`
-- Die Prüfungen sind generisch: Unit aktiv, Port offen, HTTP antwortet,
-  Version, Heartbeat, Journal
-- Ein neuer Dienst ist eine Zeile im Register, kein CGI-Eingriff
+Der Gateway ist ein **eigener Dienst** auf `127.0.0.1:8020`, nginx proxied
+davor. Er prüft im Hintergrund und hält das Ergebnis im Speicher; der
+Seitenaufruf liest nur.
 
-Damit wird die Seite vom **Sonderfall-Sammler** zum **Prüfer des Registers**.
+| | `status.cgi` | Gateway |
+|---|---|---|
+| Form | CGI, ein Prozess pro Aufruf | Dauerprozess, Prüfung alle 30 s |
+| Dienste | im Code | im Register |
+| Schwellen | im Code | in `system.toml` |
+| Benutzer | `www-data` | `makki` |
+| Heartbeats | nicht prüfbar | prüfbar |
+| Karten | acht, fest | acht, register-getrieben |
 
-Bis dahin bleibt die alte Fassung produktiv – sie funktioniert, und ein
-bewährtes Werkzeug tauscht man nicht gegen ein unerprobtes.
+Die Karten sind nachgebaut: Systemstatus, System, Netzwerk, Dienste,
+Leistung, Kühlung, RAM, SD-Karte. Dazu kamen Werte, die `status.cgi`
+nicht hatte: Zeit-Synchronisation, Failed Units, Kernel-Fehler,
+MMC-Fehler, Journal-Alter, Backups.
+
+Siehe `plattform/system-etage.md` und `plattform/gateway.md`.
 
 ## Bezug
 
+- Nachfolger: `plattform/gateway.md`, `plattform/system-etage.md`
 - Register: `registry/services.toml`, `registry/system.toml`
 - Lüfter: `plattform/lueftersteuerung.md`
-- Audit: `src/utilities/audit_registry.py`
+- Entscheidung: `entscheidungen/DECISIONS.md`, ADR-002 und ADR-020

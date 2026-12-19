@@ -113,7 +113,7 @@ Reichweite. Siehe `plattform/zertifikate.md`.
 ## Nach einem Neustart
 
 ```
-systemctl status nginx meshcentral pihole-FTL fcgiwrap \
+systemctl status nginx meshcentral pihole-FTL \
                  NetworkManager systemd-timesyncd
 systemctl list-timers
 ```

@@ -10,6 +10,9 @@ dokumentieren sich selbst.
 **Einstieg:** [`docs/README.md`](docs/README.md) – dort stehen die
 Grundsätze und die Navigation durch die Dokumentation.
 
+**Änderungen:** [`CHANGELOG.md`](CHANGELOG.md) – was sich wann geändert
+hat.
+
 ## Aufbau
 
 | Pfad | Inhalt |

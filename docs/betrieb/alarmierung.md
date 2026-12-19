@@ -37,7 +37,7 @@ Klimaschrank-Grenzen, Sensorbereiche. Sie gehören zum jeweiligen Projekt.
 
 Die Schwellen für **Systemmaße** (RAM, CPU-Temperatur, SD-Karte, Load)
 stehen dagegen in `registry/system.toml` und betreffen nur die Bewertung
-auf der Statusseite.
+im Gateway.
 
 ## Details
 

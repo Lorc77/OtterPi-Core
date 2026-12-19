@@ -116,7 +116,7 @@ Stand: 2026-12-16
 
 - [x] `cert-check`: „nicht prüfbar" ist kein Fehler mehr
 - [x] Deploy und Test
-- [ ] Gelb/rot im neuen Gateway (nicht in der alten `status.cgi`) 🟢/🟡
+- [x] Gelb/rot im neuen Gateway (nicht in der alten `status.cgi`)
 
 ### Sicherheit
 
@@ -163,19 +163,25 @@ Stand: 2026-12-16
 - [x] Tests und Ruff (`tests/`, `pyproject.toml`)
 - [x] Aufräumen: `/var/www/makki/backups/`, alte Dateien
 - [x] `/var/www/makki/` auf ACME-Pfad reduziert (bleibt als Webroot)
+- [x] Etage 2: Ampel, System, Netzwerk, Backups, Leistung, Kühlung, RAM, SD
+- [x] Vier stille Fehler: Zeit, Failed Units, Kernel, MMC
+- [x] Journal-Alter (`--list-boots`, gelb unter 7 Tagen)
+- [x] Tab-Leiste auf Etage 2
+- [x] LAN-Buttons (Renderer prüft `X-Real-IP`)
+- [x] `status.cgi` abgelöst, `fcgiwrap` deinstalliert
 - [ ] Kernel-Ignore ins Register heben (`[filters]`), `KERNEL_IGNORE` aus `machine.py` entfernen 🟢/🟡
 
 ---
 
 ## Statusseite
 
-- [ ] Register-getriebene Fassung 🟢/🔴
-- [ ] System-Karten aus dem alten CGI 🟢/🔴
+- [x] Register-getriebene Fassung
+- [x] System-Karten aus dem alten CGI
 - [ ] Diagnose-Etage 🟢/🔴
-- [ ] Gelb/rot aus `last_status` 🟢/🟡
-- [ ] `journal_min_days` prüfen 🟢/🟡
-- [ ] `MemoryCurrent`/`MemoryPeak`/`MemorySwapCurrent` pro Dienst 🟢/🟡
-- [ ] `status.cgi` erst ablösen, wenn die neue nachweislich dasselbe kann 🟢/🔴
+- [x] Gelb/rot aus `last_status`
+- [x] `journal_min_days` prüfen
+- [x] `MemoryCurrent`/`MemoryPeak`/`MemorySwapCurrent` pro Dienst
+- [x] `status.cgi` ablösen
 
 ---
 

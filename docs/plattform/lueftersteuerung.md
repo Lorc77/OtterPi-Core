@@ -114,16 +114,10 @@ Dateien:
 - **Kein Polling des Tachos.** Flankenerkennung im Kernel, nicht in Python.
 - **Kein Dauer-Logging.** Die Regelung schreibt nichts.
 
-## Bekannte Abweichung
-
-Die Entwicklungsdoku nennt ein RPM-Messfenster von **2 Sekunden**.
-Der Code verwendet **5 Sekunden** (`MEASURE_SECONDS = 5.0`). Der Code ist
-maßgeblich; die Doku ist an dieser Stelle veraltet.
-
 ## Bezug zum Dashboard
 
-Die Statusseite zeigt Temperatur, RPM und die Kennlinie mit den neun
-Stützpunkten. Sie liest `/run/otterpi/fan-rpm` und
+Der Gateway zeigt Temperatur, RPM und die Kennlinie mit den neun
+Stützpunkten. Er liest `/run/otterpi/fan-rpm` und
 `/sys/class/thermal/thermal_zone0/temp` – dieselben Quellen wie die
 Dienste selbst.
 
@@ -135,7 +129,7 @@ Er hängt fest an 5 V und läuft permanent.
 Kein Dienst, kein PWM, keine Tacho-Auswertung. Das ist bewusst: Der Pi 3
 wird nicht so heiß wie der Pi 4, und ein Dauerläufer reicht dort.
 
-**Konsequenz für die Statusseite:** Für den Logger gibt es keine
+**Konsequenz für den Gateway:** Für den Logger gibt es keine
 Drehzahl. Was dort fehlt, ist nicht kaputt – es ist nicht vorhanden.
 
 Der Unterschied steht im Register unter `nodes.*.cooling`.
