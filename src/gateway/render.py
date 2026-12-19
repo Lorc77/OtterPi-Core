@@ -951,14 +951,20 @@ def render(
 
     if tab == "overview":
         sections.append(_card_overview(machine or {}, results))
-        sections.append(_card_system(machine or {}))
-        sections.append(_card_network(machine or {}))
+        sections.append(
+            '<div class="card-grid">\n%s\n%s\n</div>'
+            % (_card_system(machine or {}), _card_network(machine or {}))
+        )
         sections.append(_card_backups(machine or {}))
     if tab == "performance":
-        sections.append(_card_performance(machine or {}))
-        sections.append(_card_fan(machine or {}))
+        sections.append(
+            '<div class="card-grid">\n%s\n%s\n</div>'
+            % (_card_performance(machine or {}), _card_fan(machine or {}))
+        )
     if tab == "storage":
-        sections.append(_card_storage(machine or {}))
+        sections.append(
+            '<div class="card-grid">\n%s\n</div>' % _card_storage(machine or {})
+        )
 
     if not sections:
         sections.append(

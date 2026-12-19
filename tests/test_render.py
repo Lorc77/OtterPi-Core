@@ -762,3 +762,14 @@ def test_render_tabs_on_system():
 def test_render_no_tabs_on_gateway():
     html = render(data=DATA, results={})
     assert 'class="tabs"' not in html
+
+
+def test_render_overview_card_grid():
+    html = render(
+        data=DATA,
+        results={},
+        tier="system",
+        tab="overview",
+        machine=MACHINE_OVERVIEW,
+    )
+    assert "card-grid" in html
