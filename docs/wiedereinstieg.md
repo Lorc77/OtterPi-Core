@@ -163,6 +163,16 @@ Zeilenzahl: „Journal reicht 4 Tage zurück · 1 Zeile angezeigt".
 **Nie deployen, ohne vorher gepusht zu haben.** `otterpi-core-update`
 klont von GitHub.
 
+**Nur beim Bump:** Wenn die Version steigt, kommt ein Tag dazu:
+
+```
+git tag -a vX.Y.Z -m "vX.Y.Z: ..."
+git push --tags
+```
+
+Ein Tag ohne Bump ist Ballast. Ein Bump ohne Tag ist ein Release, das
+niemand findet. Beides gehört zusammen.
+
 ### 3.3 Tests
 
 | Regel | Warum |
