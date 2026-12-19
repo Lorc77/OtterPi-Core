@@ -216,6 +216,7 @@ MACHINE_NETWORK = {
         "mac": "d8:3a:dd:91:f9:71",
         "eth0": "verbunden",
         "wlan0": "blockiert",
+        "bluetooth": "blockiert",
     },
     "netdev": {
         "rx_mb": 4.0,
@@ -238,6 +239,7 @@ def test_render_network_card():
     assert "192.168.178.100" in html
     assert "lamp-small green" in html
     assert "lamp-small red" in html
+    assert "Bluetooth (hci0)" in html
     assert "Traffic seit Boot" in html
     assert "4.0 MB empfangen" in html
     assert "1024.0 KB/s empfangen" in html

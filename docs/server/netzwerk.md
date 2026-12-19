@@ -84,6 +84,31 @@ setzen. Sie wird deshalb in `machine.py` über `KERNEL_IGNORE` gefiltert.
 **Offen:** Die Ignore-Liste gehört ins Register (`[filters]` in
 `system.toml`), nicht in den Code. Siehe `TODO.md`.
 
+## Bluetooth
+
+`hci0` ist per `rfkill` blockiert, wie `wlan0`. Der Zustand liegt in
+`/var/lib/systemd/rfkill/` und wird von `systemd-rfkill.service` beim
+Boot wiederhergestellt.
+
+**Der Dienst ist aus.** `bluetooth.service` lief, obwohl das Gerät
+blockiert war, und loggte bei jedem Start:
+
+```
+bluetoothd: Failed to set mode: Failed (0x03)
+```
+
+Seit dem 19. Dezember 2026 ist er deaktiviert.
+
+**Wieder aktivieren:**
+
+```
+sudo rfkill unblock bluetooth
+sudo systemctl enable --now bluetooth.service
+```
+
+Dann verschwindet auch die Meldung — sie entsteht nur, wenn der Daemon
+läuft und das Gerät blockiert ist.
+
 ## Firewall
 
 Es gibt keine Host-Firewall. Die FRITZ!Box ist die Grenze; nach außen

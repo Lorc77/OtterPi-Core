@@ -398,6 +398,15 @@ def _interface(name):
     return "deaktiviert"
 
 
+def _bluetooth():
+    rc, out = _run(["rfkill", "list", "bluetooth"])
+    if "Soft blocked: yes" in out or "Hard blocked: yes" in out:
+        return "blockiert"
+    if "Soft blocked: no" in out:
+        return "aktiv"
+    return "nicht vorhanden"
+
+
 def _network():
     ipv4 = None
     rc, out = _run(["hostname", "-I"])
@@ -429,6 +438,7 @@ def _network():
         "mac": _read(SYS / "class/net/eth0/address") or None,
         "eth0": _interface("eth0"),
         "wlan0": _interface("wlan0"),
+        "bluetooth": _bluetooth(),
     }
 
 

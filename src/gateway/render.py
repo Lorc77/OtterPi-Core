@@ -169,6 +169,7 @@ def _card_network(machine):
     interfaces = [
         ("LAN (eth0)", network.get("eth0")),
         ("WLAN (wlan0)", network.get("wlan0")),
+        ("Bluetooth (hci0)", network.get("bluetooth")),
     ]
     lines = "\n".join(
         '<div class="network-line"><span>%s:</span><span>'
