@@ -754,6 +754,7 @@ def test_render_tabs_on_system():
     assert 'class="tabs"' in html
     assert "Übersicht" in html
     assert "Leistung" in html
+    assert "Diagnose" in html
     assert "tab active" in html
 
 

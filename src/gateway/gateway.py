@@ -56,6 +56,7 @@ ROUTES = {
     "/system/performance": ("system", "performance"),
     "/system/storage": ("system", "storage"),
     "/system/services": ("system", "services"),
+    "/system/diagnostics": ("system", "diagnostics"),
 }
 
 

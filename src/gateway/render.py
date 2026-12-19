@@ -844,6 +844,7 @@ TABS = (
     ("performance", "⚡️ Leistung", "/system/performance"),
     ("storage", "💾 Speicher", "/system/storage"),
     ("services", "⚙️ Dienste", "/system/services"),
+    ("diagnostics", "🩺 Diagnose", "/system/diagnostics"),
 )
 
 
@@ -914,7 +915,7 @@ def render(
         by_group.setdefault(group, []).append((name, svc))
 
     # Tabs: "services" zeigt die Dienste, die anderen die Maschine
-    if tab in ("overview", "performance", "storage"):
+    if tab in ("overview", "performance", "storage", "diagnostics"):
         by_group = {}
 
     # Werte nur auf Etage 2 - die Einstiegsseite ist oeffentlich (ADR-005)
@@ -962,6 +963,12 @@ def render(
     if tab == "storage":
         sections.append(
             '<div class="card-grid">\n%s\n</div>' % _card_storage(machine or {})
+        )
+    if tab == "diagnostics":
+        sections.append(
+            '<div class="section"><p class="placeholder">'
+            "Die Diagnose kommt mit den nächsten Schritten."
+            "</p></div>"
         )
 
     if not sections:
