@@ -202,7 +202,7 @@ class Handler(BaseHTTPRequestHandler):
         since = (query.get("since") or ["1h"])[0]
         priority = (query.get("priority") or ["err"])[0]
 
-        data, _, _, _ = self.state.snapshot()
+        data, _, machine, _ = self.state.snapshot()
         units = {
             svc.get("unit")
             for svc in (data or {}).get("services", {}).values()
@@ -217,6 +217,7 @@ class Handler(BaseHTTPRequestHandler):
         if priority not in ("err", "warning", "info"):
             priority = "err"
 
+        lines = 0
         try:
             result = subprocess.run(
                 [
@@ -239,8 +240,17 @@ class Handler(BaseHTTPRequestHandler):
                 text=True,
             )
             output = result.stdout or "(keine Zeilen)"
+            lines = len(result.stdout.splitlines()) if result.stdout else 0
         except (OSError, subprocess.SubprocessError):
             output = "Log-Abfrage fehlgeschlagen."
+
+        journal_days = (machine or {}).get("journal", {}).get("days")
+        info = ""
+        if journal_days is not None:
+            info = (
+                "<p class='small'>Journal reicht %d Tage zurück · "
+                "%d Zeilen angezeigt</p>" % (journal_days, lines)
+            )
 
         form = (
             '<form method="get" class="log-form">'
@@ -283,8 +293,9 @@ class Handler(BaseHTTPRequestHandler):
             "<div class='container'><h1>Log: %s</h1>"
             "<p><a class='btn' href='/system/diagnostics'>← Zurück</a></p>"
             "%s"
+            "%s"
             "<pre class='log-output'>%s</pre></div></body></html>"
-            % (escape(unit), escape(unit), form, escape(output))
+            % (escape(unit), escape(unit), form, info, escape(output))
         ).encode("utf-8")
 
         self.send_response(200)
