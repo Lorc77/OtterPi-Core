@@ -133,6 +133,17 @@ def checker(state, interval):
         time.sleep(interval)
 
 
+SINCE = {
+    "1h": "1 hour ago",
+    "6h": "6 hours ago",
+    "24h": "24 hours ago",
+    "3d": "3 days ago",
+    "7d": "7 days ago",
+    "14d": "14 days ago",
+    "30d": "30 days ago",
+}
+
+
 def _option(value, label, current):
     return '<option value="%s"%s>%s</option>' % (
         value,
@@ -201,7 +212,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(400, "Unbekannte Unit")
             return
 
-        if since not in ("1h", "6h", "24h"):
+        if since not in SINCE:
             since = "1h"
         if priority not in ("err", "warning", "info"):
             priority = "err"
@@ -215,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
                     "-p",
                     priority,
                     "--since",
-                    "%s ago" % since,
+                    SINCE[since],
                     "--no-pager",
                     "-o",
                     "short-iso",
@@ -246,6 +257,10 @@ class Handler(BaseHTTPRequestHandler):
                         ("1h", "1 Stunde"),
                         ("6h", "6 Stunden"),
                         ("24h", "24 Stunden"),
+                        ("3d", "3 Tage"),
+                        ("7d", "7 Tage"),
+                        ("14d", "14 Tage"),
+                        ("30d", "30 Tage"),
                     )
                 ),
                 "".join(
