@@ -7,6 +7,24 @@ die Versionierung [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
+Etage 3 ist vollständig. Der fünfte Tab.
+
+### Hinzugefügt
+
+- **Diagnose-Tab** `/system/diagnostics`
+- **Befunde-Karte** — was nicht grün ist, mit Log-Link pro Befund
+- **Zustandswechsel** — die letzten 100 Wechsel im RAM
+- **Logs-Karte** — Dropdown aller Units, Zeitraum, Priorität, Zeilen
+- **Log-Seite** — `journalctl` mit Leitplanken, Journal-Reichweite
+- **Sonderfälle** — System (alle) und Kernel
+
+### Geändert
+
+- **`_card_findings`** zählt alle Register-Dienste, nicht nur die
+  geprüften — der LoggerPi-Observer erscheint jetzt als „nicht prüfbar"
+
 ## [1.0.0] - 2026-12-19
 
 Etage 2 ist vollständig. `status.cgi` und `fcgiwrap` sind abgelöst.

@@ -67,32 +67,34 @@ Details: `plattform/statusseite.md`.
 
 ## 2. Was noch fehlt
 
-### Etage 3 — Diagnose
+### Etage 3 — Diagnose (fertig)
 
-Der größte offene Block. Ziel: **nur zeigen, was nicht grün ist.**
+Der fünfte Tab. Ziel: **nur zeigen, was nicht grün ist.**
 
 | Bereich | Inhalt |
 |---|---|
-| Befunde | eine Zeile pro nicht-grünem Check, mit Dienst, Check, Wert |
-| Log-Abfragen | pro Befund ein Knopf „Log", `journalctl` mit Leitplanken |
-| Ringpuffer | die letzten 100 Zustandswechsel |
+| Befunde | eine Zeile pro nicht-grünem Check, mit Log-Link |
+| Zustandswechsel | die letzten 100 Wechsel im RAM |
+| Logs | Dropdown aller Units, Zeitraum, Priorität, Zeilen |
 
 **Leitplanken für Log-Abfragen:**
 
 | | |
 |---|---|
 | Unit | aus dem Register, nicht frei |
-| Zeitraum | feste Liste (`1h`, `6h`, `24h`) |
-| Priorität | feste Liste (`err`, `warning`, `info`) |
-| Zeilen | max. 200 |
+| Zeitraum | `1h`, `6h`, `24h`, `3d`, `7d`, `14d`, `30d` |
+| Priorität | `err`, `warning`, `info` |
+| Zeilen | `200`, `500`, `1000` |
 | Timeout | 5 s |
 | Aufruf | `subprocess.run([...])`, nie `shell=True` |
 
-**Der Ringpuffer existiert schon:** `State.history = deque(maxlen=100)`
-in `gateway.py`. Er wird bei jedem Zustandswechsel gefüllt und muss nur
-gerendert werden.
+**Sonderfälle:** `__system__` (alle Units) und `__kernel__` (`-k`).
 
-**Ein neuer Tab** `/system/diagnose` kommt dazu — der fünfte.
+**Der Ringpuffer:** `State.history = deque(maxlen=100)` in `gateway.py`.
+Er wird bei jedem Zustandswechsel gefüllt und in der Karte gerendert.
+
+**Die Log-Seite** zeigt über dem `<pre>` die Journal-Reichweite und die
+Zeilenzahl: „Journal reicht 4 Tage zurück · 1 Zeile angezeigt".
 
 ### H — Aufräumen
 

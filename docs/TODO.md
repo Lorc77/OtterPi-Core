@@ -177,7 +177,7 @@ Stand: 2026-12-16
 
 - [x] Register-getriebene Fassung
 - [x] System-Karten aus dem alten CGI
-- [ ] Diagnose-Etage 🟢/🔴
+- [x] Diagnose-Etage
 - [x] Gelb/rot aus `last_status`
 - [x] `journal_min_days` prüfen
 - [x] `MemoryCurrent`/`MemoryPeak`/`MemorySwapCurrent` pro Dienst

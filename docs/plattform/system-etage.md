@@ -5,7 +5,7 @@ die Werte kommen und wie sie gebaut ist.
 
 Stand: Dezember 2026 · **gebaut**
 
-## Die vier Tabs
+## Die fünf Tabs
 
 | Tab | Pfad | Inhalt |
 |---|---|---|
@@ -13,6 +13,7 @@ Stand: Dezember 2026 · **gebaut**
 | ⚡️ **Leistung** | `/system/performance` | CPU-Temp, Auslastung, Last, Frequenz, Kühlung, Kennlinie |
 | 💾 **Speicher** | `/system/storage` | RAM, zram-Swap, SD-Karte, Inodes, Journal, Disk-I/O |
 | ⚙️ **Dienste** | `/system/services` | Kopf-Karte + alle Dienste, mit RAM und Uptime |
+| 🩺 **Diagnose** | `/system/diagnostics` | Befunde, Zustandswechsel, Log-Abfragen |
 
 ## Die zwei Darstellungsformen
 
@@ -101,6 +102,9 @@ self-contained.
 | Speicher | 🧠 RAM | RAM-Balken, zram-Swap |
 | Speicher | 💾 SD-Karte | Modell, Belegung, Inodes, MMC-Fehler, Journal, Disk-I/O |
 | Dienste | ⚙️ Dienste | Zustandsverteilung, Failed Units, Kacheln |
+| Diagnose | 🩺 Befunde | was nicht grün ist, mit Log-Link pro Befund |
+| Diagnose | 🕘 Zustandswechsel | die letzten 100 Wechsel im RAM |
+| Diagnose | 📜 Logs | Dropdown aller Units, Zeitraum, Priorität, Zeilen |
 
 ## Die Schwellen
 

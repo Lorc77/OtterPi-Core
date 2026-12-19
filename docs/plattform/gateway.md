@@ -16,7 +16,7 @@ Lampen, register-getrieben. Keine Diagnose, keine Zahlen (ADR-005).
 | **2 · System** | Maschine + Infrastruktur, vier Tabs | LAN | gebaut |
 | **3 · Diagnose** | nur Befunde | LAN | geplant |
 
-Etage 1 ist `/`, Etage 2 ist `/system`. Etage 3 fehlt noch.
+Etage 1 ist `/`, Etage 2 ist `/system`, Etage 3 ist `/system/diagnostics`.
 
 ## Dateien
 
@@ -60,7 +60,7 @@ RAM und Laufzeit.
 klein und rechtsbündig gestapelt. Auf Etage 2 werden die Buttons
 ausgeblendet — dort zählt der Betrieb, nicht die Navigation.
 
-## Die vier Tabs auf Etage 2
+## Die fünf Tabs auf Etage 2
 
 | Tab | Pfad | Inhalt |
 |---|---|---|
@@ -68,6 +68,7 @@ ausgeblendet — dort zählt der Betrieb, nicht die Navigation.
 | ⚡️ Leistung | `/system/performance` | Temp, Auslastung, Last, Frequenz, Kühlung |
 | 💾 Speicher | `/system/storage` | RAM, zram-Swap, SD-Karte, Journal, Disk-I/O |
 | ⚙️ Dienste | `/system/services` | Kopf-Karte + Kacheln |
+| 🩺 Diagnose | `/system/diagnostics` | Befunde, Zustandswechsel, Logs |
 
 Die Tab-Leiste erscheint nur auf Etage 2. Etage 1 ist streng die
 Anwendungsübersicht.
@@ -128,7 +129,6 @@ Quelle: `src/gateway/static/zoology.html`.
 
 ## Was noch fehlt
 
-- **Etage 3:** Diagnose, nur Befunde, Log-Abfragen, Ringpuffer-Anzeige
 - **Zoology:** ThingSpeak und WeatherHub als Buttons in der
   LoggerPi-Kachel
 - **Feinschliff:** Abstände und Schriftgrößen in den Karten
