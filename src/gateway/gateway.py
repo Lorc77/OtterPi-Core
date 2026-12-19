@@ -133,6 +133,8 @@ def checker(state, interval):
         time.sleep(interval)
 
 
+LINES = ("200", "500", "1000")
+
 SPECIAL = {
     "__system__": "System (alle)",
     "__kernel__": "Kernel",
@@ -206,6 +208,7 @@ class Handler(BaseHTTPRequestHandler):
         unit = (query.get("unit") or [""])[0]
         since = (query.get("since") or ["1h"])[0]
         priority = (query.get("priority") or ["err"])[0]
+        limit = (query.get("lines") or ["200"])[0]
 
         data, _, machine, _ = self.state.snapshot()
         units = {
@@ -221,6 +224,8 @@ class Handler(BaseHTTPRequestHandler):
             since = "1h"
         if priority not in ("err", "warning", "info"):
             priority = "err"
+        if limit not in LINES:
+            limit = "200"
 
         cmd = ["journalctl"]
         if unit == "__kernel__":
@@ -237,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
                 "-o",
                 "short-iso",
                 "-n",
-                "200",
+                limit,
             ]
         )
 
@@ -270,6 +275,7 @@ class Handler(BaseHTTPRequestHandler):
             '<input type="hidden" name="unit" value="%s">'
             '<select name="since">%s</select>'
             '<select name="priority">%s</select>'
+            '<select name="lines">%s</select>'
             '<button type="submit" class="btn">Anzeigen</button>'
             "</form>"
             % (
@@ -292,6 +298,14 @@ class Handler(BaseHTTPRequestHandler):
                         ("err", "Fehler"),
                         ("warning", "Warnungen"),
                         ("info", "Info"),
+                    )
+                ),
+                "".join(
+                    _option(value, label, limit)
+                    for value, label in (
+                        ("200", "200 Zeilen"),
+                        ("500", "500 Zeilen"),
+                        ("1000", "1000 Zeilen"),
                     )
                 ),
             )
