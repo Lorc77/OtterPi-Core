@@ -537,6 +537,12 @@ footer {
     border-bottom: none;
 }
 
+.finding .lamp-small {
+    margin-left: 0;
+    margin-right: 0;
+    flex: none;
+}
+
 .finding b {
     min-width: 180px;
 }
