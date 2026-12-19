@@ -201,6 +201,8 @@ def test_system(tmp_path, monkeypatch):
     result = machine.collect(THRESHOLDS)
     system = result["system"]
     assert system["uptime"] == "1 Tag, 1 Stunde, 1 Minute"
+    assert "November" in system["boot"]
+    assert system["boot"] == "14. November 2023, 23:13 Uhr"
     assert system["kernel"] == "6.18.65+rpt-rpi-v8"
     assert system["os"] == "Debian 13 (trixie)"
     assert system["cores"] == 4

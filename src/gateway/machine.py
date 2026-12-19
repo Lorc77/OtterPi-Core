@@ -19,6 +19,21 @@ SYS = Path("/sys")
 OS_RELEASE = Path("/etc/os-release")
 RUNTIME = Path("/run/otterpi")
 
+MONTHS = (
+    "Januar",
+    "Februar",
+    "März",
+    "April",
+    "Mai",
+    "Juni",
+    "Juli",
+    "August",
+    "September",
+    "Oktober",
+    "November",
+    "Dezember",
+)
+
 JOURNAL_TTL = 900  # 15 min
 BACKUP_TTL = 43200  # 12 h
 CERT_TTL = 86400  # 24 h
@@ -263,7 +278,14 @@ def _system():
         if line.startswith("btime "):
             try:
                 stamp = int(line.split()[1])
-                boot = datetime.fromtimestamp(stamp).strftime("%d. %B %Y, %H:%M Uhr")
+                dt = datetime.fromtimestamp(stamp)
+                boot = "%d. %s %d, %02d:%02d Uhr" % (
+                    dt.day,
+                    MONTHS[dt.month - 1],
+                    dt.year,
+                    dt.hour,
+                    dt.minute,
+                )
             except (ValueError, IndexError):
                 pass
             break

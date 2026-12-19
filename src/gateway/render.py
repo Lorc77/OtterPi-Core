@@ -295,7 +295,7 @@ def _card_performance(machine):
         "</div><span>%s °C</span></div>\n"
         "<p><b>CPU-Auslastung:</b></p>\n%s\n"
         "<p><b>CPU-Last:</b></p>\n%s\n"
-        "<p><b>CPU-Frequenz:</b><br>%s</p>\n"
+        '<p class="small"><b>CPU-Frequenz:</b><br>%s</p>\n'
         "<p><b>Prozesse:</b><br>%s gesamt</p>\n"
         "</div>"
         % (
