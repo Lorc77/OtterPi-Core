@@ -882,3 +882,27 @@ def test_render_findings_log_link():
         tab="diagnostics",
     )
     assert "/system/diagnostics/log?unit=test.service" in html
+
+
+def test_render_logs_card():
+    data = {
+        "groups": {"dienstlich": {"title": "D", "order": 1, "tier": "gateway"}},
+        "services": {
+            "app": {
+                "name": "Test-App",
+                "group": "dienstlich",
+                "kind": "app",
+                "node": "otterpi",
+                "unit": "test.service",
+            },
+        },
+    }
+    html = render(
+        data=data,
+        results={},
+        tier="system",
+        tab="diagnostics",
+    )
+    assert "Logs" in html
+    assert 'action="/system/diagnostics/log"' in html
+    assert 'value="test.service"' in html

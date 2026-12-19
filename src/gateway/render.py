@@ -928,6 +928,24 @@ def _card_history(history):
     return '<div class="card"><h2>🕘 Zustandswechsel</h2>\n%s\n</div>' % body
 
 
+def _card_logs(services):
+    options = "".join(
+        '<option value="%s">%s</option>'
+        % (escape(svc.get("unit")), escape(svc.get("name", name)))
+        for name, svc in sorted(
+            services.items(), key=lambda item: item[1].get("name", item[0])
+        )
+        if svc.get("unit")
+    )
+    return (
+        '<div class="card"><h2>📜 Logs</h2>\n'
+        '<form method="get" action="/system/diagnostics/log" class="log-form">'
+        '<select name="unit">%s</select>'
+        '<button type="submit" class="btn">Anzeigen</button>'
+        "</form>\n</div>" % options
+    )
+
+
 TABS = (
     ("overview", "🛡️ Übersicht", "/system"),
     ("performance", "⚡️ Leistung", "/system/performance"),
@@ -1056,7 +1074,10 @@ def render(
         )
     if tab == "diagnostics":
         sections.append(_card_findings(results, services))
-        sections.append(_card_history(history or []))
+        sections.append(
+            '<div class="card-grid">\n%s\n%s\n</div>'
+            % (_card_history(history or []), _card_logs(services))
+        )
 
     if not sections:
         sections.append(
