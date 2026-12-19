@@ -400,15 +400,6 @@ def test_frequency_multi_core(tmp_path, monkeypatch):
     assert result["avg_mhz"] == 1200
 
 
-def test_processes(tmp_path, monkeypatch):
-    for pid in ("1", "42", "1234"):
-        (tmp_path / pid).mkdir()
-    (tmp_path / "self").mkdir()
-    monkeypatch.setattr(machine, "PROC", tmp_path)
-    result = machine.collect(THRESHOLDS)
-    assert result["processes"]["count"] == 3
-
-
 def test_diskio(tmp_path, monkeypatch):
     stat = tmp_path / "diskstats"
     stat.write_text(

@@ -255,7 +255,6 @@ MACHINE_PERFORMANCE = {
         "avg_mhz": 795,
         "governor": "ondemand",
     },
-    "processes": {"count": 224},
 }
 
 
@@ -273,7 +272,6 @@ def test_render_performance_card():
     assert "jetzt: 1800 MHz" in html
     assert "min–max: 600–1800 MHz" in html
     assert "ondemand" in html
-    assert "224" in html
 
 
 def test_render_card_memory():

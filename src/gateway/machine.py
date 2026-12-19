@@ -610,17 +610,6 @@ def _frequency(state):
     }
 
 
-def _processes():
-    count = 0
-    try:
-        for entry in PROC.iterdir():
-            if entry.name.isdigit():
-                count += 1
-    except OSError:
-        return {"count": None}
-    return {"count": count}
-
-
 def _time_sync():
     rc, out = _run(["timedatectl", "show", "-p", "NTPSynchronized"])
     if rc != 0:
@@ -946,7 +935,6 @@ def collect(thresholds, state=None, units=None):
         "fan": _fan(),
         "disk": _disk(thresholds),
         "frequency": _frequency(state),
-        "processes": _processes(),
         "time_sync": _time_sync(),
         "failed_units": _failed_units(),
         "kernel_errors": _kernel_errors(),

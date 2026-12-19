@@ -197,8 +197,8 @@ def _card_network(machine):
     return (
         '<div class="card card-tight"><h2>🌐 Netzwerk</h2>\n%s\n'
         '<p style="margin-top:28px;"><b>Interfaces:</b></p>\n%s\n'
-        '<p class="small">Traffic seit Boot: %s · jetzt: %s</p>\n</div>'
-        % (body, lines, traffic_text, rate_text)
+        '<p class="small"><b>Traffic seit Boot:</b> %s · '
+        "<b>jetzt:</b> %s</p>\n</div>" % (body, lines, traffic_text, rate_text)
     )
 
 
@@ -234,7 +234,6 @@ def _card_performance(machine):
     load = machine.get("load", {})
     cpu = machine.get("cpu", {})
     freq = machine.get("frequency", {})
-    procs = machine.get("processes", {})
 
     temp_value = temp.get("value")
     temp_percent = min(temp_value or 0, 100)
@@ -296,7 +295,6 @@ def _card_performance(machine):
         "<p><b>CPU-Auslastung:</b></p>\n%s\n"
         "<p><b>CPU-Last:</b></p>\n%s\n"
         '<p class="small"><b>CPU-Frequenz:</b><br>%s</p>\n'
-        "<p><b>Prozesse:</b><br>%s gesamt</p>\n"
         "</div>"
         % (
             _fill_class(temp.get("status", "unknown")),
@@ -305,7 +303,6 @@ def _card_performance(machine):
             cpu_row,
             "\n".join(load_rows),
             freq_text,
-            procs.get("count") or "—",
         )
     )
 
@@ -754,7 +751,7 @@ def _card_overview(machine, results):
     return (
         '<div class="card"><h2><span>🛡️ Systemstatus</span>'
         '<span class="card-state">%s&nbsp; %s</span>'
-        '<span class="card-counts">Warnungen: %d · Fehler: %d</span></h2>\n'
+        '<span class="card-counts"><b>Warnungen: %d · Fehler: %d</b></span></h2>\n'
         '<div class="integrity-grid">\n'
         '<div class="integrity-list">\n<p><b>Integrität</b></p>\n%s\n</div>\n'
         '<div class="resource-list">\n<p><b>Betrieb</b></p>\n%s\n</div>\n'

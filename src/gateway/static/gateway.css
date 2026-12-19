@@ -380,7 +380,7 @@ footer {
     grid-template-columns: 65px 1fr auto;
     gap: 10px;
     align-items: center;
-    margin: 8px 0;
+    margin: 2px 0;
 }
 
 .load-bar {
