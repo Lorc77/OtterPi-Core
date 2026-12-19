@@ -48,7 +48,13 @@ h1 { text-align: center; margin-top: 0; font-size: 2.5rem; }
     display: flex;
     flex-direction: column;
     gap: 10px;
+    margin-bottom: 20px;
     transition: .2s;
+}
+
+.grid .card,
+.card-grid .card {
+    margin-bottom: 0;
 }
 
 .card:hover { border-color: rgba(147,197,253,.35); }
@@ -321,6 +327,10 @@ footer {
 
 .card p b {
     color: #d1d5db;
+}
+
+.card-tight p {
+    margin-bottom: 6px;
 }
 
 .network-line {

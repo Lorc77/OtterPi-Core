@@ -195,7 +195,7 @@ def _card_network(machine):
     rate_text = " / ".join(rate_parts) or "—"
 
     return (
-        '<div class="card"><h2>🌐 Netzwerk</h2>\n%s\n'
+        '<div class="card card-tight"><h2>🌐 Netzwerk</h2>\n%s\n'
         '<p style="margin-top:28px;"><b>Interfaces:</b></p>\n%s\n'
         '<p class="small">Traffic seit Boot: %s · jetzt: %s</p>\n</div>'
         % (body, lines, traffic_text, rate_text)
@@ -480,7 +480,8 @@ def _card_storage(machine):
         )
     ) + (
         '<div class="card"><h2>💾 SD-Karte</h2>\n'
-        '<div class="usage-line"><b>Modell: %s · Typ: %s (%s GB gesamt)</b>'
+        '<div class="usage-line" style="margin-top:0;">'
+        "<b>Modell: %s · Typ: %s (%s GB gesamt)</b>"
         '<span class="small"><b>Herstellung:</b> %s</span></div>\n'
         "%s\n"
         "<p>%s GB genutzt / %s GB verfügbar</p>\n"
@@ -838,7 +839,7 @@ def _card_system(machine):
         "<p><b>%s:</b><br>%s</p>" % (escape(label), escape(str(value or "—")))
         for label, value in rows
     )
-    return '<div class="card"><h2>🖥️ System</h2>\n%s\n</div>' % body
+    return '<div class="card card-tight"><h2>🖥️ System</h2>\n%s\n</div>' % body
 
 
 TABS = (
