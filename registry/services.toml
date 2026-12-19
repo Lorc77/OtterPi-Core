@@ -211,27 +211,11 @@ node     = "otterpi"
 unit     = "otterpi-gateway.service"
 port     = 8020
 bind     = "127.0.0.1"
-vhosts   = ["makki.route64.de"]
+vhosts   = ["makki.route64.de", "status.makki.route64.de"]
 path     = "/opt/otterpi-gateway"
 version_file = "/opt/otterpi-gateway/VERSION"
 critical = true
-notes    = "Löst das statische Portal ab. Kann sich nicht selbst prüfen – nginx 502 und der Healthcheck decken den Ausfall ab."
-
-[services.status]
-name     = "Systemstatus"
-icon     = "📊"
-subtitle = "Diagnose (CGI)"
-group    = "dienste"
-kind     = "platform"
-access   = "lan"
-node     = "otterpi"
-buttons  = [
-  { label = "Öffnen", url = "http://status.makki.route64.de/", access = "lan" },
-]
-vhosts   = ["status.makki.route64.de"]
-path     = "/var/www/status/cgi-bin/status.cgi"
-unit     = "fcgiwrap.service"
-notes    = "v3.4, 2856 Zeilen Shell – Ablösung geplant"
+notes    = "Löst das statische Portal und status.cgi ab. Kann sich nicht selbst prüfen – nginx 502 und der Healthcheck decken den Ausfall ab."
 
 [services.loggerpi-observer]
 name     = "LoggerPi Observer"
