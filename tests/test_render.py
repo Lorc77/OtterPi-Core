@@ -775,8 +775,25 @@ def test_render_overview_card_grid():
 
 
 def test_render_findings():
+    data = {
+        "groups": {"dienstlich": {"title": "D", "order": 1, "tier": "gateway"}},
+        "services": {
+            "app": {
+                "name": "Test-App",
+                "group": "dienstlich",
+                "kind": "app",
+                "node": "otterpi",
+            },
+            "infra": {
+                "name": "Test-Infra",
+                "group": "dienstlich",
+                "kind": "app",
+                "node": "otterpi",
+            },
+        },
+    }
     html = render(
-        data=DATA,
+        data=data,
         results={
             "app": {
                 "state": "red",
@@ -797,8 +814,19 @@ def test_render_findings():
 
 
 def test_render_findings_empty():
+    data = {
+        "groups": {"dienstlich": {"title": "D", "order": 1, "tier": "gateway"}},
+        "services": {
+            "app": {
+                "name": "Test-App",
+                "group": "dienstlich",
+                "kind": "app",
+                "node": "otterpi",
+            },
+        },
+    }
     html = render(
-        data=DATA,
+        data=data,
         results={"app": {"state": "green", "checks": {}}},
         tier="system",
         tab="diagnostics",

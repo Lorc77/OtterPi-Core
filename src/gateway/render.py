@@ -865,9 +865,8 @@ def _finding_text(check, detail):
 def _card_findings(results, services):
     order = {"red": 0, "yellow": 1, "grey": 2}
     rows = []
-    for name, res in sorted(
-        results.items(), key=lambda item: order.get(item[1].get("state"), 3)
-    ):
+    for name in services:
+        res = results.get(name, {})
         state = res.get("state", "grey")
         if state == "green":
             continue
@@ -882,6 +881,7 @@ def _card_findings(results, services):
             continue
         for check, detail in failed:
             rows.append((state, label, _finding_text(check, detail)))
+    rows.sort(key=lambda row: order.get(row[0], 3))
 
     if not rows:
         body = '<p class="placeholder">Keine Befunde.</p>'
