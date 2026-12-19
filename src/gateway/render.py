@@ -768,10 +768,10 @@ def _card_overview(machine, results):
     )
 
 
-def _card_services_head(machine, results):
+def _card_services_head(machine, results, services):
     counts = {"green": 0, "yellow": 0, "red": 0, "grey": 0}
-    for res in results.values():
-        state = res.get("state", "grey")
+    for name in services:
+        state = results.get(name, {}).get("state", "grey")
         counts[state] = counts.get(state, 0) + 1
 
     failed = machine.get("failed_units", {})
@@ -817,7 +817,7 @@ def _card_services_head(machine, results):
         '<div class="stat-label">Failed Units</div>'
         "</div>\n"
         "</div>\n</div>\n"
-        "%s\n</div>" % (states, len(results), escape(failed_text), list_html)
+        "%s\n</div>" % (states, len(services), escape(failed_text), list_html)
     )
 
 
@@ -886,7 +886,7 @@ def render(
 
     sections = []
     if tab == "services":
-        sections.append(_card_services_head(machine or {}, results))
+        sections.append(_card_services_head(machine or {}, results, services))
     for gname in sorted(by_group, key=group_key):
         title = groups.get(gname, {}).get("title", gname)
         cards = "\n".join(
