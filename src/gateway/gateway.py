@@ -133,6 +133,14 @@ def checker(state, interval):
         time.sleep(interval)
 
 
+def _option(value, label, current):
+    return '<option value="%s"%s>%s</option>' % (
+        value,
+        " selected" if value == current else "",
+        label,
+    )
+
+
 class Handler(BaseHTTPRequestHandler):
     state: State
 
@@ -223,6 +231,34 @@ class Handler(BaseHTTPRequestHandler):
         except (OSError, subprocess.SubprocessError):
             output = "Log-Abfrage fehlgeschlagen."
 
+        form = (
+            '<form method="get" class="log-form">'
+            '<input type="hidden" name="unit" value="%s">'
+            '<select name="since">%s</select>'
+            '<select name="priority">%s</select>'
+            '<button type="submit" class="btn">Anzeigen</button>'
+            "</form>"
+            % (
+                escape(unit),
+                "".join(
+                    _option(value, label, since)
+                    for value, label in (
+                        ("1h", "1 Stunde"),
+                        ("6h", "6 Stunden"),
+                        ("24h", "24 Stunden"),
+                    )
+                ),
+                "".join(
+                    _option(value, label, priority)
+                    for value, label in (
+                        ("err", "Fehler"),
+                        ("warning", "Warnungen"),
+                        ("info", "Info"),
+                    )
+                ),
+            )
+        )
+
         body = (
             "<!DOCTYPE html><html lang='de'><head><meta charset='UTF-8'>"
             "<meta name='viewport' content='width=device-width, initial-scale=1'>"
@@ -231,8 +267,9 @@ class Handler(BaseHTTPRequestHandler):
             "<link rel='stylesheet' href='/gateway.css'></head><body>"
             "<div class='container'><h1>Log: %s</h1>"
             "<p><a class='btn' href='/system/diagnostics'>← Zurück</a></p>"
+            "%s"
             "<pre class='log-output'>%s</pre></div></body></html>"
-            % (escape(unit), escape(unit), escape(output))
+            % (escape(unit), escape(unit), form, escape(output))
         ).encode("utf-8")
 
         self.send_response(200)
