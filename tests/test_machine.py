@@ -653,3 +653,13 @@ def test_mmc_errors_none(monkeypatch):
     result = machine._mmc_errors()
     assert result["count"] == 0
     assert result["last"] is None
+
+
+def test_desktop_memory(monkeypatch):
+    def fake_run(cmd, timeout=5):
+        return 0, "MemoryCurrent=212336640\nMemoryPeak=268435456\n"
+
+    monkeypatch.setattr(machine, "_run", fake_run)
+    result = machine._desktop_memory()
+    assert result["current_mb"] == 202.5
+    assert result["peak_mb"] == 256.0

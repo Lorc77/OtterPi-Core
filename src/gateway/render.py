@@ -417,6 +417,7 @@ def _card_storage(machine):
     mmc_errors = machine.get("mmc_errors", {})
     journal = machine.get("journal", {})
     diskio = machine.get("diskio", {})
+    desktop = machine.get("desktop_memory", {})
 
     ram_bar = _usage_bar(ram.get("percent"), ram.get("status", "unknown"), (70, 85))
     swap_bar = _usage_bar(
@@ -462,6 +463,8 @@ def _card_storage(machine):
         "<p>%s MB genutzt / %s MB verfügbar</p>\n"
         '<div class="inode-info"><b>Swap-Gerät:</b> %s · '
         "<b>Typ:</b> %s · <b>Status:</b> %s</div>\n"
+        '<div class="inode-info"><b>Desktop (user.slice):</b> %s · '
+        "<b>Peak:</b> %s</div>\n"
         "</div>"
         % (
             round((ram.get("total_mb") or 0) / 1024),
@@ -476,6 +479,8 @@ def _card_storage(machine):
             escape(swap.get("device") or "—"),
             escape(swap.get("type") or "—"),
             escape(swap.get("state") or "—"),
+            _value_text(desktop.get("current_mb"), "MB"),
+            _value_text(desktop.get("peak_mb"), "MB"),
         )
     ) + (
         '<div class="card"><h2>💾 SD-Karte</h2>\n'

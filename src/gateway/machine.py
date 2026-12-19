@@ -888,6 +888,28 @@ def service_memory(units):
     return result
 
 
+def _desktop_memory():
+    rc, out = _run(
+        [
+            "systemctl",
+            "show",
+            "-p",
+            "MemoryCurrent",
+            "-p",
+            "MemoryPeak",
+            "user.slice",
+        ]
+    )
+    if rc != 0:
+        return {"current_mb": None, "peak_mb": None}
+    values = {}
+    for line in out.splitlines():
+        if "=" in line:
+            key, _, value = line.partition("=")
+            values[key] = value
+    return _memory_values(values)
+
+
 def _uptime_value(entry):
     since = entry.get("ActiveEnterTimestamp") or None
     stamp = entry.get("ActiveEnterTimestampMonotonic", "")
@@ -953,6 +975,7 @@ def collect(thresholds, state=None, units=None):
         "netdev": _netdev(state),
         "journal": _journal(state),
         "backups": _backups(state),
+        "desktop_memory": _desktop_memory(),
     }
     if units:
         result["service_memory"] = service_memory(units)

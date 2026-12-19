@@ -154,6 +154,7 @@ MACHINE_STORAGE = {
     },
     "mmc_errors": {"count": 0, "last": None},
     "journal": {"size_mb": 12.3, "days": 10},
+    "desktop_memory": {"current_mb": 202.5, "peak_mb": 256.0},
     "diskio": {
         "read_mb": 2.0,
         "write_mb": 1.5,
@@ -180,6 +181,8 @@ def test_render_storage_card():
     assert "MMC-Fehler" in html
     assert "12.3 MB" in html
     assert "10 Tage" in html
+    assert "Desktop (user.slice)" in html
+    assert "202.5 MB" in html
     assert "seit Boot" in html
     assert "2.0 MB gelesen" in html
     assert "1.5 MB geschrieben" in html
